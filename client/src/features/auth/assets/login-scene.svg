@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="900" viewBox="0 0 860 900">
+<style>
+.petal { opacity: .9; }
+@media (prefers-reduced-motion: no-preference) {
+  .family { animation: swim 3.4s cubic-bezier(.2, .7, .3, 1) both; }
+  .bob { animation: bob 4.5s ease-in-out infinite; }
+  .bob.b { animation-delay: -1.4s; animation-duration: 3.4s; }
+  .bob.c { animation-delay: -2.6s; animation-duration: 3.8s; }
+  .drift { animation: drift 16s linear infinite; }
+  .drift.rev { animation-duration: 11s; animation-direction: reverse; }
+  .glint { animation: glint 5s ease-in-out infinite; }
+  .branch { transform-origin: 860px 0; animation: sway 7s ease-in-out infinite; }
+  .petal { animation: fall 13s linear infinite; }
+}
+@keyframes swim { from { transform: translateX(-420px); } }
+@keyframes bob { 50% { transform: translateY(6px); } }
+@keyframes drift { to { transform: translateX(-240px); } }
+@keyframes glint { 50% { opacity: .35; } }
+@keyframes sway { 50% { transform: rotate(-1.2deg); } }
+@keyframes fall {
+  from { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10%, 80% { opacity: .9; }
+  to { transform: translate(-260px, 620px) rotate(420deg); opacity: 0; }
+}
+</style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fff3f6"/><stop offset="1" stop-color="#ffc3d3"/></linearGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffd3df"/><stop offset="1" stop-color="#e8708f"/></linearGradient>
+    <linearGradient id="feather" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#ffd3df"/></linearGradient>
+
+    <g id="swan">
+      <path d="M232 46C230 30 212 22 198 30C180 40 182 66 194 90C206 114 212 130 200 146C186 160 160 150 132 146C98 140 60 138 22 108C24 128 30 140 40 150C32 148 24 146 16 140C30 186 80 212 140 212C200 212 238 190 242 152C246 118 214 92 212 70C211 60 218 56 226 56C230 55 233 51 232 46Z" fill="url(#feather)"/>
+      <path d="M230 41L264 57C254 64 238 61 227 56Z" fill="#f2a93b"/>
+      <path d="M221 42C226 36 232 39 233 44L228 56C224 53 221 48 221 42Z" fill="#4a1528"/>
+      <circle cx="216" cy="40" r="2.6" fill="#4a1528"/>
+      <path d="M34 136C70 112 146 118 190 156C168 192 92 194 34 136Z" fill="#fff"/>
+      <path d="M34 136C76 176 140 186 190 156M58 142C90 164 136 170 172 152M86 138C108 150 136 154 156 146" fill="none" stroke="#f7b3c6" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="chick">
+      <path d="M0 26C6 32 12 32 20 29C32 25 44 28 50 34C56 44 46 55 28 55C10 55 0 44 0 26Z" fill="#c9a3b0"/>
+      <path d="M44 42C58 34 46 22 53 12" fill="none" stroke="#c9a3b0" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="55" cy="11" rx="10.5" ry="9" fill="#c9a3b0"/>
+      <path d="M63 8C68 9 72 11 75 13C74 17 67 18 62 16Z" fill="#54506a"/><circle cx="58" cy="9" r="2" fill="#4a1528"/>
+      <path d="M10 38C20 32 34 34 42 41C34 50 18 50 10 38Z" fill="#b58796"/>
+    </g>
+    <path id="lp" d="M0 0C-17 -16 -13 -42 0 -58C13 -42 17 -16 0 0Z"/>
+    <g id="lotus">
+      <use href="#lp" transform="rotate(-72)" fill="#d94f7c"/><use href="#lp" transform="rotate(72)" fill="#d94f7c"/>
+      <use href="#lp" transform="rotate(-46)" fill="#ef87a6"/><use href="#lp" transform="rotate(46)" fill="#ef87a6"/>
+      <use href="#lp" transform="rotate(-22)" fill="#ffb7cb"/><use href="#lp" transform="rotate(22)" fill="#ffb7cb"/>
+      <use href="#lp" fill="#fff0f4"/>
+    </g>
+    <g id="pad"><ellipse rx="78" ry="20" fill="#7fae92"/><path d="M0 0L30 -19L52 -15Z" fill="#e8708f"/><path d="M0 0L-60 -6M0 0L-46 11M0 0L10 18M0 0L64 6" stroke="#a5cbb3" stroke-width="2.5"/></g>
+    <path id="bp" d="M0 0C-9 -6 -9 -18 -3 -21L0 -18L3 -21C9 -18 9 -6 0 0Z"/>
+    <g id="blossom">
+      <use href="#bp"/><use href="#bp" transform="rotate(72)"/><use href="#bp" transform="rotate(144)"/><use href="#bp" transform="rotate(216)"/><use href="#bp" transform="rotate(288)"/>
+      <circle r="4" fill="#f2a93b"/>
+    </g>
+  </defs>
+
+  <rect width="860" height="900" fill="url(#sky)"/>
+  <circle cx="590" cy="330" r="150" fill="#fff" opacity=".35"/><circle cx="590" cy="330" r="112" fill="#fff" opacity=".5"/><circle cx="590" cy="330" r="78" fill="#fff"/>
+  <g fill="#fff" opacity=".7"><path d="M70 300C78 276 112 274 124 290C140 268 182 276 184 300Z"/><path d="M330 220C336 204 360 202 370 214C382 198 412 204 414 220Z"/></g>
+
+  <path d="M0 470C90 400 170 390 270 450C350 390 440 380 540 450C640 390 760 380 860 440V570H0Z" fill="#fbb0c5"/>
+  <path d="M0 520C120 440 220 470 330 520C470 470 560 500 640 520C720 470 800 460 860 480V570H0Z" fill="#f18dab"/>
+  <path d="M0 548C60 530 160 536 230 552H0ZM620 552C700 526 790 522 860 530V560H620Z" fill="#d9608a"/>
+
+  <rect y="550" width="860" height="350" fill="url(#lake)"/>
+  <g class="glint" stroke="#fff" stroke-linecap="round" stroke-width="7" opacity=".85"><path d="M530 572H650M552 594H634M520 618H600M574 642H668M560 668H616"/></g>
+  <path class="drift" d="M0 640Q60 628 120 640T240 640T360 640T480 640T600 640T720 640T840 640T960 640T1080 640T1200 640" fill="none" stroke="#fff" stroke-width="3" opacity=".45"/>
+
+  <g class="family">
+    <g class="bob b"><use href="#chick" transform="translate(6 612) scale(1.35)"/></g>
+    <g class="bob c"><use href="#chick" transform="translate(112 626) scale(1.1)"/></g>
+    <use href="#swan" transform="translate(196 838) scale(1.25 -.55)" opacity=".28"/>
+    <g class="bob"><use href="#swan" transform="translate(196 452) scale(1.25)"/></g>
+    <path d="M190 704Q330 726 510 704M224 724Q340 740 470 724" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <path d="M22 690Q60 698 98 690M116 688Q148 696 182 688" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  </g>
+
+  <path class="drift rev" d="M0 770Q60 754 120 770T240 770T360 770T480 770T600 770T720 770T840 770T960 770T1080 770T1200 770V900H0Z" fill="#dc5c81" opacity=".45"/>
+  <g class="bob b"><use href="#pad" x="700" y="800"/><use href="#pad" transform="translate(600 850) scale(1.25)"/><use href="#lotus" transform="translate(690 796) scale(1.35)"/><use href="#lotus" transform="translate(590 842)"/></g>
+  <g class="bob c"><use href="#pad" transform="translate(90 842) scale(1.3)"/><use href="#pad" transform="translate(236 872) scale(.8)"/><use href="#lotus" transform="translate(96 836) scale(1.15)"/></g>
+
+  <g class="branch">
+    <path d="M880 30C800 42 750 80 664 90C606 97 556 128 520 178C562 142 608 120 666 113C756 109 806 86 880 74Z" fill="#6b2a41"/>
+    <path d="M752 84C728 112 718 150 682 200C728 162 744 126 774 92ZM830 58C786 36 744 24 694 30C744 37 784 54 804 74ZM656 94C634 84 616 74 596 56C608 82 624 98 642 104Z" fill="#6b2a41"/>
+    <g fill="#d94f7c"><circle cx="552" cy="140" r="8"/><circle cx="576" cy="138" r="7"/><circle cx="702" cy="166" r="8"/><circle cx="628" cy="82" r="7"/><circle cx="728" cy="28" r="8"/><circle cx="790" cy="90" r="7"/></g>
+    <g fill="#ffb7cb"><use href="#blossom" transform="translate(604 116) scale(1.45)"/><use href="#blossom" transform="translate(736 134) rotate(30) scale(1.35)"/><use href="#blossom" transform="translate(762 38) rotate(12) scale(1.3)"/><use href="#blossom" transform="translate(596 58) rotate(20) scale(1.2)"/></g>
+    <g fill="#f07a9c"><use href="#blossom" transform="translate(524 174) rotate(-20) scale(1.35)"/><use href="#blossom" transform="translate(666 102) rotate(36) scale(1.6)"/><use href="#blossom" transform="translate(684 198) scale(1.45)"/><use href="#blossom" transform="translate(696 30) rotate(-14) scale(1.4)"/><use href="#blossom" transform="translate(826 60) rotate(10) scale(1.7)"/></g>
+  </g>
+
+  <g fill="#f07a9c">
+    <g transform="translate(560 220)"><use class="petal" href="#bp"/></g>
+    <g transform="translate(700 260)"><use class="petal" href="#bp" style="animation-delay:-3s"/></g>
+    <g transform="translate(460 180)"><use class="petal" href="#bp" style="animation-delay:-6s"/></g>
+    <g transform="translate(780 180)"><use class="petal" href="#bp" style="animation-delay:-8s"/></g>
+    <g transform="translate(620 160)"><use class="petal" href="#bp" style="animation-delay:-11s"/></g>
+  </g>
+</svg>

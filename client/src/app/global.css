@@ -1,0 +1,36 @@
+:root {
+  --wine: #4a1528;
+  --soft: #8a4a61;
+  --rose: #c2255c;
+  --rose-dark: #a31c4b;
+  --petal: #fff0f4;
+  --control: #bf7890;
+  --good: #1b7a4b;
+  --bad: #b3261e;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; color: var(--wine); font: 400 17px/1.6 "Be Vietnam Pro", sans-serif; }
+h1 { font: 600 44px/1.15 "Bricolage Grotesque", sans-serif; }
+a { color: var(--rose); }
+.soft { color: var(--soft); }
+.error { color: var(--bad); }
+.success { color: var(--good); }
+:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+
+label { display: block; font-weight: 500; margin: 18px 0 6px; }
+input { width: 100%; font: inherit; color: inherit; border: 1.5px solid var(--control); border-radius: 10px; padding: 12px 14px; }
+input[aria-invalid="true"] { border-color: var(--bad); }
+input + p { font-size: 15px; margin-top: 4px; }
+
+button { font: 500 17px "Be Vietnam Pro", sans-serif; color: var(--wine); background: #fff; border: 1.5px solid var(--control); border-radius: 999px; padding: 15px 30px; cursor: pointer; }
+button:hover { background: var(--petal); }
+button.main { background: var(--rose); border-color: var(--rose); color: #fff; }
+button.main:hover { background: var(--rose-dark); }
+
+.logo { display: flex; align-items: flex-end; font: 700 40px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; }
+.logo svg { width: 38px; height: 48px; margin: 0 -3px -4px 1px; }
+
+@media (max-width: 960px) {
+  h1 { font-size: 36px; }
+}

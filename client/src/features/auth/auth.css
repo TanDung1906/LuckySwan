@@ -1,0 +1,20 @@
+.auth { display: grid; grid-template-columns: 1.35fr 1fr; min-height: 100vh; }
+.auth-scene { position: sticky; top: 0; height: 100vh; background: #ffdbe5; }
+.auth-scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.auth-scene .logo { position: absolute; left: 44px; top: 34px; }
+.auth-form { width: 100%; max-width: 560px; margin: auto; padding: 40px 24px; }
+.auth-form button { width: 100%; margin-top: 20px; }
+.auth-form .divider, .auth-form .switch { margin-top: 20px; }
+.auth-form .divider, .auth-form [role="status"] { text-align: center; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+
+@media (max-width: 1180px) {
+  .pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 960px) {
+  .auth { grid-template-columns: 1fr; grid-template-rows: 320px auto; }
+  .auth-scene { position: relative; height: auto; min-height: 0; }
+  .auth-scene img { position: absolute; }
+  .auth-scene .logo { z-index: 1; left: 24px; top: 20px; font-size: 32px; }
+  .auth-scene .logo svg { width: 31px; height: 39px; }
+}

@@ -1,0 +1,52 @@
+import { createHash, randomBytes } from "node:crypto";
+import type { CookieOptions, Request, Response } from "express";
+import { db } from "../../database/pool.js";
+
+const days = 30;
+const cookie: CookieOptions = {
+  httpOnly: true, // JavaScript in the page cannot read it
+  sameSite: "lax", // other websites cannot send it with their POST requests
+  secure: process.env.NODE_ENV === "production", // HTTPS only once deployed
+};
+
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+function readTokenHash(req: Request): string | undefined {
+  const token = req.headers.cookie?.match(/(?:^|; )session=([0-9a-f]{64})(?:;|$)/)?.[1];
+  return token && hashToken(token);
+}
+
+/** The browser keeps the token, the database keeps only its hash. */
+export async function startSession(res: Response, userId: string) {
+  const token = randomBytes(32).toString("hex");
+  await db.query("DELETE FROM sessions WHERE expires_at < now()");
+  await db.query(
+    "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))",
+    [hashToken(token), userId, days],
+  );
+  res.cookie("session", token, { ...cookie, maxAge: days * 24 * 60 * 60 * 1000 });
+}
+
+export async function me(req: Request, res: Response) {
+  const tokenHash = readTokenHash(req);
+  if (tokenHash) {
+    const { rows } = await db.query(
+      `SELECT display_name AS name, role
+       FROM sessions JOIN users ON users.id = sessions.user_id JOIN profiles ON profiles.user_id = users.id
+       WHERE token_hash = $1 AND expires_at > now()`,
+      [tokenHash],
+    );
+    if (rows[0]) {
+      res.json(rows[0]);
+      return;
+    }
+  }
+  res.status(401).json({ error: "Not signed in" });
+}
+
+export async function logout(req: Request, res: Response) {
+  const tokenHash = readTokenHash(req);
+  if (tokenHash) await db.query("DELETE FROM sessions WHERE token_hash = $1", [tokenHash]);
+  res.clearCookie("session", cookie);
+  res.status(204).end();
+}

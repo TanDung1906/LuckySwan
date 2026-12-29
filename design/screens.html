@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuckySwan screens draft</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Bricolage+Grotesque:wght@600&display=swap" rel="stylesheet">
+<style>
+:root { --wine: #4a1528; --soft: #8a4a61; --rose: #c2255c; --sky: #ffd6e2; --petal: #fff0f4; --pink: #f28bac; --edge: #ecc3d0; --control: #bf7890; --good: #1b7a4b; --bad: #b3261e; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; color: var(--wine); font: 400 17px/1.6 "Be Vietnam Pro", sans-serif; }
+h1, h2, .logo { font-family: "Bricolage Grotesque", sans-serif; font-weight: 600; line-height: 1.15; }
+h1 { font-size: 42px; text-wrap: balance; }
+h2 { font-size: 22px; margin-bottom: 14px; }
+.logo { font-size: 26px; }
+.big { font-size: 26px; line-height: 1.4; }
+.soft { color: var(--soft); }
+.good { color: var(--good); } .bad { color: var(--bad); }
+strong { font-weight: 500; }
+
+.note { background: var(--wine); color: #fff; padding: 10px 40px; font-size: 15px; }
+.screen { min-height: 760px; }
+.wrap { max-width: 1280px; margin-inline: auto; padding-inline: 40px; }
+.body { padding-block: 56px 72px; }
+.narrow { max-width: 860px; }
+.top { background: var(--sky); }
+.top.plain { background: #fff; border-bottom: 1px solid var(--edge); }
+.top > div { display: flex; justify-content: space-between; align-items: center; gap: 8px 36px; flex-wrap: wrap; padding-block: 22px; }
+nav { display: flex; gap: 36px; }
+nav a { color: inherit; text-decoration: none; padding: 4px 0; }
+nav a[aria-current] { font-weight: 500; border-bottom: 3px solid var(--rose); }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+button { font: 500 17px "Be Vietnam Pro", sans-serif; border-radius: 999px; padding: 14px 30px; cursor: pointer; border: 1.5px solid var(--control); background: #fff; color: var(--wine); }
+button:hover { background: var(--petal); }
+button.main { background: var(--rose); border-color: var(--rose); color: #fff; }
+button.main:hover { background: #a31c4b; }
+:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+label { display: block; font-weight: 500; margin: 18px 0 6px; }
+input, textarea, select { width: 100%; font: 400 17px/1.6 "Be Vietnam Pro", sans-serif; color: var(--wine); background: #fff; border: 1.5px solid var(--control); border-radius: 10px; padding: 11px 14px; }
+
+input[aria-invalid="true"] { border-color: var(--bad); }
+.line { display: flex; gap: 14px; align-items: center; padding: 10px 0; }
+.line > span:first-child { width: 96px; }
+.track { flex: 1; height: 10px; border-radius: 5px; background: #ffe4ec; }
+.track i { display: block; height: 100%; border-radius: 5px; background: #e8638f; }
+.rows > div { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px; padding: 18px 0; border-bottom: 1px solid var(--edge); }
+
+.choice { display: flex; gap: 16px; align-items: baseline; border: 1.5px solid var(--edge); border-radius: 12px; padding: 14px 18px; margin-top: 12px; }
+.choice.right { border-color: var(--good); background: #e9f6ef; }
+.choice.wrong { border-color: var(--bad); background: #fdeeec; }
+.choice em { margin-left: auto; font-style: normal; font-weight: 500; }
+.answers { list-style: none; padding: 0; }
+.answers label { font-weight: 400; margin: 0; padding: 7px 0; cursor: pointer; }
+.answers input { width: auto; margin-right: 10px; accent-color: var(--rose); }
+
+.login { display: grid; grid-template-columns: 1.2fr 1fr; }
+.admin { display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.scene { background: var(--sky); position: relative; min-height: 760px; overflow: hidden; }
+.scene .logo { position: absolute; left: 40px; top: 28px; }
+.scene svg { position: absolute; left: 26%; bottom: 24%; width: 48%; }
+.water { position: absolute; left: 0; right: -240px; bottom: 0; }
+.water.back { height: 33%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='15'%3E%3Cpath d='M0 7Q60 -5 120 7T240 7V14H0Z' fill='%23f7a8c0'/%3E%3C/svg%3E") repeat-x, linear-gradient(#f7a8c0, #f7a8c0) 0 13px no-repeat; }
+.water.front { height: 25%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='15'%3E%3Cpath d='M0 7Q60 -5 120 7T240 7V14H0Z' fill='%23f59bb7'/%3E%3C/svg%3E") repeat-x, linear-gradient(#f59bb7, #f59bb7) 0 13px no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene svg { animation: swim 2.6s cubic-bezier(.2, .7, .3, 1) both, bob 4s ease-in-out infinite; }
+  .water.back { animation: drift 14s linear infinite; }
+  .water.front { animation: drift 9s linear infinite reverse; }
+}
+@keyframes swim { from { translate: -45vw 0; } }
+@keyframes bob { 50% { transform: translateY(6px) rotate(-1.5deg); } }
+@keyframes drift { to { transform: translateX(-240px); } }
+.form { max-width: 440px; margin: auto; width: 100%; padding: 40px 20px; }
+.form button { width: 100%; margin-top: 22px; }
+.pick { border: 1.5px solid var(--edge); border-radius: 20px; padding: 32px; background: #fff; }
+.pick.on { border: 3px solid var(--rose); background: var(--petal); }
+.score { font: 600 104px/1 "Bricolage Grotesque", sans-serif; }
+.rec { width: 132px; height: 132px; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; font: 600 40px "Bricolage Grotesque", sans-serif; }
+
+@media (max-width: 960px) {
+  .wrap, .note { padding-inline: 20px; }
+  .cols, .three, .login { grid-template-columns: 1fr; gap: 40px; }
+  .admin { grid-template-columns: minmax(0, 1fr); }
+  .login { gap: 0; }
+  .scene { min-height: 260px; }
+  .screen { min-height: 0; }
+  .body { padding-block: 32px 48px; }
+  nav { gap: 20px; }
+  h1 { font-size: 34px; }
+  .score { font-size: 80px; }
+}
+</style>
+</head>
+<body>
+
+<p class="note">1. Sign in</p>
+<div class="screen login" id="s1">
+  <div class="scene">
+    <span class="logo">LuckySwan</span>
+    <div class="water back"></div>
+    <svg viewBox="0 0 122 96" aria-hidden="true">
+      <path d="M8 50C14 90 92 94 100 66C84 54 60 52 44 60C30 66 18 62 8 50Z" fill="#fff"/>
+      <path d="M90 72C114 56 78 40 93 19" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="95" cy="17" r="8.5" fill="#fff"/><path d="M102 13L117 20L102 22Z" fill="#f2a93b"/>
+      <circle cx="98" cy="15" r="1.6" fill="#4a1528"/><path d="M28 67C44 56 66 58 80 67C64 81 42 79 28 67Z" fill="#ffe4ec"/>
+    </svg>
+    <div class="water front"></div>
+  </div>
+  <div class="form">
+    <h1>Welcome back</h1>
+    <button>Continue with Google</button>
+    <p class="soft" style="margin-top:22px;text-align:center">or use your email</p>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
+    <button class="main">Sign in</button>
+    <p style="margin-top:22px">New here? <a href="#signup" style="color:var(--rose)">Create an account</a></p>
+  </div>
+</div>
+
+<p class="note">1b. Create an account, with an error</p>
+<div class="screen login" id="signup">
+  <div class="scene">
+    <span class="logo">LuckySwan</span>
+    <div class="water back"></div>
+    <svg viewBox="0 0 122 96" aria-hidden="true">
+      <path d="M8 50C14 90 92 94 100 66C84 54 60 52 44 60C30 66 18 62 8 50Z" fill="#fff"/>
+      <path d="M90 72C114 56 78 40 93 19" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="95" cy="17" r="8.5" fill="#fff"/><path d="M102 13L117 20L102 22Z" fill="#f2a93b"/>
+      <circle cx="98" cy="15" r="1.6" fill="#4a1528"/><path d="M28 67C44 56 66 58 80 67C64 81 42 79 28 67Z" fill="#ffe4ec"/>
+    </svg>
+    <div class="water front"></div>
+  </div>
+  <div class="form">
+    <h1>Create your account</h1>
+    <button>Continue with Google</button>
+    <p class="soft" style="margin-top:22px;text-align:center">or use your email</p>
+    <label for="new-name">Name</label><input id="new-name" autocomplete="name" value="Hong Phuoc">
+    <label for="new-email">Email</label><input id="new-email" type="email" autocomplete="email" value="phuoc@example.com" aria-invalid="true" aria-describedby="email-error">
+    <p class="bad" id="email-error" style="margin-top:6px">This email already has an account. <a href="#s1" style="color:inherit">Sign in</a></p>
+    <label for="new-password">Password</label><input id="new-password" type="password" autocomplete="new-password" aria-describedby="password-hint">
+    <p class="soft" id="password-hint" style="margin-top:6px">Use at least 8 characters.</p>
+    <button class="main">Create account</button>
+    <p style="margin-top:22px">Already have an account? <a href="#s1" style="color:var(--rose)">Sign in</a></p>
+  </div>
+</div>
+
+<p class="note">2. Choose a test</p>
+<div class="screen" id="s2">
+  <div class="top"><div class="wrap"><span class="logo">LuckySwan</span></div></div>
+  <div class="wrap body">
+    <h1>Which test are you preparing for?</h1>
+    <p class="soft" style="margin:10px 0 32px">You can change this later.</p>
+    <div class="cols" style="gap:32px">
+      <div class="pick on"><h2 style="font-size:32px">TOEIC</h2><p>English at work. Score from 10 to 990.</p><p class="good" style="margin-top:20px"><strong>Selected</strong></p></div>
+      <div class="pick"><h2 style="font-size:32px">IELTS</h2><p>For study and life abroad. Band from 0 to 9.</p></div>
+    </div>
+    <div class="actions"><button class="main">Start the placement test</button><button>I know my level</button></div>
+  </div>
+</div>
+
+<p class="note">3. Test, listening</p>
+<div class="screen" id="s3">
+  <div class="top plain"><div class="wrap"><span>Listening, Part 3</span><strong>38:12 left</strong></div></div>
+  <div class="wrap body">
+    <div class="line" style="margin-bottom:32px"><span style="width:auto">Audio plays once</span><div class="track"><i style="width:35%"></i></div></div>
+    <div class="three">
+      <div><strong>32. Where does the talk take place?</strong><div class="answers"><label><input type="radio" name="q32">At a hotel</label><label><input type="radio" name="q32" checked>At an airport</label><label><input type="radio" name="q32">In an office</label><label><input type="radio" name="q32">In a store</label></div></div>
+      <div><strong>33. What does the man need?</strong><div class="answers"><label><input type="radio" name="q33">A new room</label><label><input type="radio" name="q33">A receipt</label><label><input type="radio" name="q33">A map</label><label><input type="radio" name="q33">A phone</label></div></div>
+      <div><strong>34. What will the woman do next?</strong><div class="answers"><label><input type="radio" name="q34">Make a call</label><label><input type="radio" name="q34">Print a form</label><label><input type="radio" name="q34">Check a list</label><label><input type="radio" name="q34">Leave early</label></div></div>
+    </div>
+  </div>
+</div>
+
+<p class="note">4. Result and goal</p>
+<div class="screen" id="s4">
+  <div class="top"><div class="wrap"><span class="logo">LuckySwan</span></div></div>
+  <div class="wrap body cols">
+    <div>
+      <p>Your estimated TOEIC score</p>
+      <p class="score">520</p>
+      <p class="soft" style="margin-top:10px">Listening 240, Reading 280. About CEFR A2 to B1.</p>
+      <label for="goal" style="margin-top:36px">Your goal</label><input id="goal" type="number" min="10" max="990" step="5" value="800">
+      <label for="date">Test date, if you have one</label><input id="date" type="date">
+      <div class="actions"><button class="main">Set my goal</button></div>
+    </div>
+    <div>
+      <h2>Work on these first</h2>
+      <div class="line"><span>Part 2</span><div class="track"><i style="width:40%"></i></div><span>40%</span></div>
+      <div class="line"><span>Part 5</span><div class="track"><i style="width:48%"></i></div><span>48%</span></div>
+      <h2 style="margin-top:36px">You are doing better here</h2>
+      <div class="line"><span>Part 3</span><div class="track"><i style="width:56%"></i></div><span>56%</span></div>
+      <div class="line"><span>Part 7</span><div class="track"><i style="width:64%"></i></div><span>64%</span></div>
+    </div>
+  </div>
+</div>
+
+<p class="note">5. Practice, after a wrong answer</p>
+<div class="screen" id="s5">
+  <div class="top plain"><div class="wrap"><span>Part 5, question 8 of 20</span><button>Stop for now</button></div></div>
+  <div class="wrap body narrow">
+    <p class="big">The report must be submitted ____ Friday.</p>
+    <div style="margin-top:28px">
+      <div class="choice wrong"><span>A</span><span>until</span><em class="bad">Your answer</em></div>
+      <div class="choice right"><span>B</span><span>by</span><em class="good">Correct answer</em></div>
+      <div class="choice"><span>C</span><span>in</span></div>
+      <div class="choice"><span>D</span><span>at</span></div>
+    </div>
+    <h2 style="margin-top:32px;margin-bottom:6px">Why "by"?</h2>
+    <p>Friday is a deadline. "By Friday" means Friday at the latest. "Until" is for an action that continues.</p>
+    <div class="actions"><button class="main">Next question</button><button>Show in Vietnamese</button><button>Report a mistake</button></div>
+  </div>
+</div>
+
+<p class="note">6. Speaking, while recording</p>
+<div class="screen" id="s6">
+  <div class="top plain"><div class="wrap"><span>Speaking, question 5 of 11</span><button>Stop for now</button></div></div>
+  <div class="wrap body narrow">
+    <p class="big">How often do you eat out, and who do you usually go with?</p>
+    <div style="display:flex;align-items:center;gap:32px;margin-top:48px;flex-wrap:wrap">
+      <div class="rec">0:09</div>
+      <div><strong style="font-size:21px">Recording your answer</strong><p class="soft">It stops by itself after 15 seconds.</p></div>
+    </div>
+    <div class="actions" style="margin-top:44px"><button class="main">Finish now</button></div>
+  </div>
+</div>
+
+<p class="note">7. Writing</p>
+<div class="screen" id="s7">
+  <div class="top plain"><div class="wrap"><span>Writing, question 6 of 8</span><strong>7:42 left</strong></div></div>
+  <div class="wrap body cols">
+    <div>
+      <h2>Reply to this email</h2>
+      <div style="background:var(--petal);border-radius:12px;padding:24px">
+        <p><strong>From:</strong> Lan Tran, Office Manager</p><p><strong>Subject:</strong> New desks</p>
+        <p style="margin-top:14px">We are buying new desks for your team next month. Please tell me what you need and when I can visit your office.</p>
+      </div>
+      <p style="margin-top:20px">In your reply, ask <strong>one question</strong> and give <strong>two pieces of information</strong>.</p>
+    </div>
+    <div>
+      <label for="reply" style="margin-top:0">Your reply</label>
+      <textarea id="reply" rows="11">Dear Lan,
+
+Thank you for your email. My team need six desks.</textarea>
+      <p class="soft" style="margin-top:6px">12 words</p>
+      <div class="actions"><button class="main">Send for grading</button></div>
+    </div>
+  </div>
+</div>
+
+<p class="note">8. Feedback for writing and speaking</p>
+<div class="screen" id="s8">
+  <div class="top plain"><div class="wrap"><span>Writing, question 6 of 8</span><button>Back to today</button></div></div>
+  <div class="wrap body cols">
+    <div>
+      <h1>3 out of 4</h1>
+      <p class="soft" style="margin:8px 0 24px">Graded by AI. This is an estimate, not an official score.</p>
+      <div class="line"><span style="width:120px">Task</span><div class="track"><i style="width:75%"></i></div><span>3 / 4</span></div>
+      <div class="line"><span style="width:120px">Grammar</span><div class="track"><i style="width:50%"></i></div><span>2 / 4</span></div>
+      <div class="line"><span style="width:120px">Vocabulary</span><div class="track"><i style="width:75%"></i></div><span>3 / 4</span></div>
+    </div>
+    <div>
+      <h2>Fix this first</h2>
+      <div class="choice wrong"><span>My team <strong>need</strong> six desks.</span><em class="bad">You wrote</em></div>
+      <div class="choice right"><span>My team <strong>needs</strong> six desks.</span><em class="good">Better</em></div>
+      <p style="margin-top:16px">In TOEIC, treat "team" as one group, so the verb takes -s.</p>
+      <div class="actions"><button class="main">Try again</button><button>See a sample answer</button></div>
+    </div>
+  </div>
+</div>
+
+<p class="note">9. Tests</p>
+<div class="screen" id="s9">
+  <div class="top"><div class="wrap"><span class="logo">LuckySwan</span><nav aria-label="Main, Tests"><a href="#s9">Today</a><a href="#s9" aria-current="page">Tests</a><a href="#s9">Progress</a><a href="#s9">Profile</a></nav></div></div>
+  <div class="wrap body">
+    <h1>Full tests</h1>
+    <p class="soft" style="margin:10px 0 20px">2 hours, 200 questions. The audio plays once.</p>
+    <div class="rows">
+      <div><span><strong>Test 1</strong><br><span class="soft">Full test on this site</span></span><span>520 on December 23</span><button>See result</button></div>
+      <div><span><strong>Test 2</strong><br><span class="soft">Full test on this site</span></span><button class="main">Start test</button></div>
+      <div><span><strong>Test from my book</strong><br><span class="soft">Answer sheet only. Use your own copy of the book.</span></span><button>Open answer sheet</button></div>
+    </div>
+  </div>
+</div>
+
+<p class="note">10. Progress</p>
+<div class="screen" id="s10">
+  <div class="top"><div class="wrap"><span class="logo">LuckySwan</span><nav aria-label="Main, Progress"><a href="#s10">Today</a><a href="#s10">Tests</a><a href="#s10" aria-current="page">Progress</a><a href="#s10">Profile</a></nav></div></div>
+  <div class="wrap body">
+    <h1>Part 2 went from 30% to 40%</h1>
+    <p class="soft" style="margin:10px 0 40px">Your last 50 answers, compared with the 50 before.</p>
+    <div class="cols">
+      <div>
+        <h2>Correct answers by part</h2>
+        <div class="line"><span>Part 2</span><div class="track"><i style="width:40%"></i></div><span>40%</span></div>
+        <div class="line"><span>Part 5</span><div class="track"><i style="width:48%"></i></div><span>48%</span></div>
+        <div class="line"><span>Part 3</span><div class="track"><i style="width:56%"></i></div><span>56%</span></div>
+        <div class="line"><span>Part 7</span><div class="track"><i style="width:64%"></i></div><span>64%</span></div>
+      </div>
+      <div>
+        <h2>What tricks you most</h2>
+        <div class="rows"><div><span>Words that sound alike</span><span>14 times</span></div><div><span>Wrong preposition</span><span>8 times</span></div><div><span>Wrong verb tense</span><span>5 times</span></div></div>
+        <div class="actions"><button class="main">Practice my mistakes</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="note">11. Profile</p>
+<div class="screen" id="s11">
+  <div class="top"><div class="wrap"><span class="logo">LuckySwan</span><nav aria-label="Main, Profile"><a href="#s11">Today</a><a href="#s11">Tests</a><a href="#s11">Progress</a><a href="#s11" aria-current="page">Profile</a></nav></div></div>
+  <div class="wrap body cols">
+    <div>
+      <h1>Profile</h1>
+      <label for="name">Name</label><input id="name" value="Hong Phuoc">
+      <label for="zone">Time zone</label><select id="zone"><option>Ho Chi Minh City</option></select>
+      <p class="soft" style="margin-top:6px">Your streak day ends at midnight here.</p>
+      <div class="actions"><button class="main">Save changes</button></div>
+    </div>
+    <div>
+      <h2>My goals</h2>
+      <div class="rows"><div><span><strong>TOEIC</strong><br><span class="soft">565 now, goal 800</span></span><button>Change goal</button></div><div><span><strong>IELTS</strong><br><span class="soft">Not started</span></span><button>Add goal</button></div></div>
+      <div class="actions"><button>Sign out</button></div>
+    </div>
+  </div>
+</div>
+
+<p class="note">12. Admin, review questions</p>
+<div class="screen admin" id="s12">
+  <div style="background:var(--petal);padding:28px 20px">
+    <span class="logo">LuckySwan</span>
+    <h2 style="margin-top:32px">18 to review</h2>
+    <div class="rows"><div><strong>Part 5: verb form</strong></div><div>Part 5: preposition</div><div>Part 2: where</div><div>Part 2: when</div></div>
+  </div>
+  <div style="padding:40px 20px;max-width:860px">
+    <p class="soft">Part 5, B1, written by AI</p>
+    <label for="q">Question</label><textarea id="q" rows="2">The hotel requires that every guest ____ a valid ID at check-in.</textarea>
+    <div style="margin-top:20px">
+      <div class="choice right"><span>A</span><span>present</span><em class="good">Correct</em></div>
+      <div class="choice"><span>B</span><span>presents</span><em class="soft">Trap: normal verb form</em></div>
+      <div class="choice"><span>C</span><span>presented</span><em class="soft">Trap: past tense</em></div>
+      <div class="choice"><span>D</span><span>presenting</span><em class="soft">Trap: -ing form</em></div>
+    </div>
+    <label for="ex">Explanation</label><textarea id="ex" rows="2">After "require that", use the base form of the verb.</textarea>
+    <div class="actions"><button class="main">Approve</button><button>Save changes</button><button>Reject</button></div>
+  </div>
+</div>
+</body>
+</html>

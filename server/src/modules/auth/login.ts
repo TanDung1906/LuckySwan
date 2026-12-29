@@ -1,31 +1,29 @@
 import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
+import { parseEmail } from "./parse-email.js";
 import { verifyPassword } from "./password.js";
 import { startSession } from "./session.js";
-import { sendCode } from "./verify-email.js";
+import { getCodeStatus } from "./verify-email.js";
 
 export async function login(req: Request, res: Response) {
-  const { email, password } = req.body ?? {};
-  if (typeof email !== "string" || typeof password !== "string") {
-    res.status(400).json({ error: "Email and password are required" });
-    return;
-  }
+  const email = parseEmail(req.body?.email);
+  const password = req.body?.password;
+  const refuse = () => void res.status(401).json({ error: "Wrong email or password" });
+  if (!email || typeof password !== "string") return refuse();
 
-  const { rows } = await db.query<{ id: string; email: string; password_hash: string | null; email_verified_at: Date | null }>(
-    "SELECT id, email, password_hash, email_verified_at FROM users WHERE email = $1",
-    [email.trim().toLowerCase()],
+  const { rows } = await db.query<{ id: string; password_hash: string | null; email_verified_at: Date | null }>(
+    "SELECT id, password_hash, email_verified_at FROM users WHERE email = $1",
+    [email],
   );
   const user = rows[0];
 
   // password_hash is null when the account only uses Google.
   // Same answer for a wrong email and a wrong password, so it does not say which one was right.
-  if (!user?.password_hash || !(await verifyPassword(password, user.password_hash))) {
-    res.status(401).json({ error: "Wrong email or password" });
-    return;
-  }
+  if (!user?.password_hash || !(await verifyPassword(password, user.password_hash))) return refuse();
 
   if (!user.email_verified_at) {
-    res.status(403).json({ code: await sendCode(user.id, user.email) });
+    // Only report the current code. The user decides when to send a new one.
+    res.status(403).json({ code: await getCodeStatus(user.id) });
     return;
   }
 

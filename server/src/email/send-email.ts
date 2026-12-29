@@ -1,40 +1,21 @@
-let access = { token: "", expiresAt: 0 };
-
-/** The refresh token in .env lasts; the access token it buys lasts about an hour, so keep it until then. */
-async function getAccessToken(): Promise<string> {
-  if (Date.now() < access.expiresAt) return access.token;
-
-  const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    body: new URLSearchParams({
-      client_id: process.env.GOOGLE_CLIENT_ID ?? "",
-      client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-      refresh_token: process.env.GOOGLE_REFRESH_TOKEN ?? "",
-      grant_type: "refresh_token",
-    }),
-    signal: AbortSignal.timeout(10_000),
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(`Google sign-in failed: ${data.error}`);
-
-  access = { token: data.access_token, expiresAt: Date.now() + (data.expires_in - 60) * 1000 };
-  return access.token;
-}
+import nodemailer from "nodemailer";
 
 export async function sendEmail(to: string, subject: string, text: string) {
-  if (!process.env.GOOGLE_REFRESH_TOKEN) {
+  const { GMAIL_USER, GMAIL_APP_PASSWORD, NODE_ENV } = process.env;
+
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
     // Codes must never end up in the logs of the real website.
-    if (process.env.NODE_ENV === "production") throw new Error("Gmail is not connected.");
+    if (NODE_ENV === "production") throw new Error("Add GMAIL_USER and GMAIL_APP_PASSWORD.");
     console.log(`\nEmail to ${to}\n${subject}\n${text}\n`);
     return;
   }
 
-  const message = [`To: ${to}`, `Subject: ${subject}`, "Content-Type: text/plain; charset=utf-8", "", text].join("\r\n");
-  const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ raw: Buffer.from(message).toString("base64url") }),
-    signal: AbortSignal.timeout(10_000),
+  const gmail = nodemailer.createTransport({
+    service: "gmail",
+    // Google shows the password in groups of four, so remove the spaces.
+    auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD.replace(/\s/g, "") },
+    connectionTimeout: 10_000,
+    socketTimeout: 10_000,
   });
-  if (!response.ok) throw new Error(`Gmail refused the email: ${response.status} ${await response.text()}`);
+  await gmail.sendMail({ from: { name: "LuckySwan", address: GMAIL_USER }, to, subject, text });
 }

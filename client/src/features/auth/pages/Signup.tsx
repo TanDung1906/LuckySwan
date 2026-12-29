@@ -1,78 +1,64 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
+import { Field } from "../../../shared/components/Field";
+import { useForm } from "../../../shared/use-form";
 import scene from "../assets/signup-scene.svg";
 import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
-import { Field } from "../../../shared/components/Field";
+import { messages, rules } from "../rules";
 
-type Errors = Record<string, string | undefined>;
-
-const invalid: Errors = {
-  name: "Enter your name.",
-  email: "Enter a valid email.",
-  phone: "Use 10 digits, starting with 0.",
-  password: "Use at least 8 characters.",
-};
-const taken: Errors = {
+const taken: Record<string, string> = {
   email: "This email already has an account.",
   phone: "This phone number already has an account.",
 };
 
+const signupRules = {
+  ...rules,
+  passwordAgain: (value: string, values: Record<string, string>) => {
+    if (!value) return "Enter your password again.";
+    return value === values.password ? undefined : "The two passwords do not match.";
+  },
+};
+
 export function Signup() {
   const navigate = useNavigate();
-  const [errors, setErrors] = useState<Errors>({});
+  const { values, field, check, setServerErrors, formError } = useForm(signupRules);
   const [sending, setSending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (sending) return;
+    if (!check(event) || sending) return;
 
-    const { passwordAgain, ...account } = Object.fromEntries(new FormData(event.currentTarget));
-    if (account.password !== passwordAgain) {
-      setErrors({ passwordAgain: "The two passwords do not match." });
-      return;
-    }
-
-    setErrors({});
+    const { passwordAgain, ...account } = values;
     setSending(true);
     const { status, data } = await post<CodeReply & { field?: string }>("/api/auth/register", account);
-    const field = data?.field ?? "";
     setSending(false);
 
-    if (status === 201 && data) navigate("/verify", { state: toVerifyState(String(account.email), data) });
-    else if (status === 409 && taken[field]) setErrors({ [field]: taken[field] });
-    else if (status === 400 && invalid[field]) setErrors({ [field]: invalid[field] });
-    else setErrors({ form: "We could not create your account. Try again in a moment." });
+    const wrong = data?.field ?? "";
+    if (status === 201 && data) navigate("/verify", { state: toVerifyState(account.email, data) });
+    else if (status === 409 && taken[wrong]) setServerErrors({ [wrong]: taken[wrong] });
+    else if (status === 400 && messages[wrong]) setServerErrors({ [wrong]: messages[wrong] });
+    else setServerErrors({ form: "We could not create your account. Try again in a moment." });
   }
 
   return (
     <AuthLayout title="Create your account" scene={scene} divider="or fill in your details">
-      <form onSubmit={handleSubmit}>
-        <Field label="Full name" name="name" autoComplete="name" required error={errors.name} />
+      <form onSubmit={handleSubmit} noValidate>
+        <Field label="Full name" autoComplete="name" required {...field("name")} />
         <div className="pair">
-          <Field label="Email" name="email" type="email" autoComplete="email" required error={errors.email} />
-          <Field label="Phone number (optional)" name="phone" type="tel" autoComplete="tel" error={errors.phone} />
+          <Field label="Email" type="email" autoComplete="email" required {...field("email")} />
+          <Field label="Phone number (optional)" type="tel" autoComplete="tel" {...field("phone")} />
           <Field
             label="Password"
-            name="password"
             type="password"
             autoComplete="new-password"
-            minLength={8}
             required
             hint="Use at least 8 characters."
-            error={errors.password}
+            {...field("password")}
           />
-          <Field
-            label="Password again"
-            name="passwordAgain"
-            type="password"
-            autoComplete="new-password"
-            required
-            error={errors.passwordAgain}
-          />
+          <Field label="Password again" type="password" autoComplete="new-password" required {...field("passwordAgain")} />
         </div>
-        <p className="error" role="alert">{errors.form}</p>
+        <p className="error" role="alert">{formError}</p>
         <button className="main">{sending ? "Creating account..." : "Create account"}</button>
       </form>
       <p className="switch">

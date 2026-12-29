@@ -26,13 +26,13 @@ Then open http://localhost:5173.
 
 Sign-up codes appear in the `npm run server` terminal until you connect Gmail:
 
-1. In Google Cloud, enable the Gmail API and create an OAuth client (web application) with the redirect URI `http://localhost:3001/callback`.
-2. Put its ID and secret in `.env`.
-3. Run `npm run gmail`, open the link and allow access. Then restart the server.
+1. Turn on 2-Step Verification for the Gmail account that sends the codes.
+2. Create an app password at https://myaccount.google.com/apppasswords.
+3. Put the address in `GMAIL_USER` and the password in `GMAIL_APP_PASSWORD` in `.env`. Then restart the server.
 
 ## Check
 
-- `npm test`
+- `npm test`. The account tests that need a database are skipped unless `TEST_DATABASE_URL` points to a spare one with the migrations applied.
 - `npm run typecheck`
 
 ## Structure

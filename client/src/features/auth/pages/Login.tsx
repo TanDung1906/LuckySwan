@@ -1,38 +1,42 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
+import { Field } from "../../../shared/components/Field";
+import { useForm } from "../../../shared/use-form";
 import scene from "../assets/login-scene.svg";
 import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
-import { Field } from "../../../shared/components/Field";
+import { rules } from "../rules";
+
+const loginRules = {
+  email: rules.email,
+  password: (value: string) => (value ? undefined : "Enter your password."),
+};
 
 export function Login() {
   const navigate = useNavigate();
-  const [error, setError] = useState("");
+  const { values, field, check, setServerErrors, formError } = useForm(loginRules);
   const [sending, setSending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (sending) return;
+    if (!check(event) || sending) return;
 
-    const account = Object.fromEntries(new FormData(event.currentTarget));
-    setError("");
     setSending(true);
-    const { status, data } = await post<CodeReply>("/api/auth/login", account);
+    const { status, data } = await post<CodeReply>("/api/auth/login", values);
     setSending(false);
 
     if (status === 200) navigate("/");
-    else if (status === 403 && data) navigate("/verify", { state: toVerifyState(String(account.email), data) });
-    else if (status === 401) setError("The email or password is wrong.");
-    else setError("We could not sign you in. Try again in a moment.");
+    else if (status === 403 && data) navigate("/verify", { state: toVerifyState(values.email, data) });
+    else if (status === 401) setServerErrors({ form: "The email or password is wrong." });
+    else setServerErrors({ form: "We could not sign you in. Try again in a moment." });
   }
 
   return (
     <AuthLayout title="Welcome back" scene={scene} divider="or use your email">
-      <form onSubmit={handleSubmit}>
-        <Field label="Email" name="email" type="email" autoComplete="email" required />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" required />
-        <p className="error" role="alert">{error}</p>
+      <form onSubmit={handleSubmit} noValidate>
+        <Field label="Email" type="email" autoComplete="email" required {...field("email")} />
+        <Field label="Password" type="password" autoComplete="current-password" required {...field("password")} />
+        <p className="error" role="alert">{formError}</p>
         <button className="main">{sending ? "Signing in..." : "Sign in"}</button>
       </form>
       <p className="switch">

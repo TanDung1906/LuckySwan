@@ -3,7 +3,7 @@
 .auth-scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .auth-scene .logo { position: absolute; left: 44px; top: 34px; }
 .auth-form { width: 100%; max-width: 560px; margin: auto; padding: 40px 24px; }
-.auth-form button { width: 100%; margin-top: 20px; }
+.auth-form button:not(.eye) { width: 100%; margin-top: 20px; }
 .auth-form .divider, .auth-form .switch { margin-top: 20px; }
 .auth-form .divider, .auth-form [role="status"] { text-align: center; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }

@@ -22,13 +22,19 @@ a { color: var(--rose); }
 label { display: block; font-weight: 500; margin: 18px 0 6px; }
 input { width: 100%; font: inherit; color: inherit; border: 1.5px solid var(--control); border-radius: 10px; padding: 12px 14px; }
 input[aria-invalid="true"] { border-color: var(--bad); }
-input + p { font-size: 15px; margin-top: 4px; }
+.field { position: relative; }
+.field:has(.eye) input { padding-right: 52px; }
+input::-ms-reveal { display: none; } /* Edge adds its own eye */
+.field + p { font-size: 15px; margin-top: 4px; }
 
 button, .button { font: 500 17px "Be Vietnam Pro", sans-serif; color: var(--wine); background: #fff; border: 1.5px solid var(--control); border-radius: 999px; padding: 15px 30px; cursor: pointer; }
 button:hover, .button:hover { background: var(--petal); }
 button.main, .button.main { background: var(--rose); border-color: var(--rose); color: #fff; }
 button.main:hover, .button.main:hover { background: var(--rose-dark); }
 button:disabled { background: #fff; border-color: #e3c3ce; color: var(--soft); cursor: default; }
+button.eye { position: absolute; inset: 0 4px 0 auto; width: 44px; margin: 0; padding: 10px; border: 0; background: none; color: var(--soft); }
+button.eye:hover { color: var(--wine); }
+.eye svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .button { display: inline-block; text-decoration: none; }
 
 .logo { display: flex; align-items: flex-end; font: 700 40px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; }

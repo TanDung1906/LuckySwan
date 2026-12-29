@@ -22,8 +22,6 @@ export function CodeField({ value, onChange, error }: Props) {
           }}
           inputMode="numeric"
           autoComplete="one-time-code"
-          pattern={`[0-9]{${length}}`}
-          title={`${length} digits`}
           required
           autoFocus
           aria-invalid={error ? true : undefined}

@@ -6,6 +6,8 @@ import { type CodeReply, formatTime, toVerifyState, type VerifyState } from "../
 import { AuthLayout } from "../components/AuthLayout";
 import { CodeField } from "../components/CodeField";
 
+const incomplete = "Enter all 6 digits.";
+
 export function VerifyEmail() {
   const navigate = useNavigate();
   const state: VerifyState | null = useLocation().state;
@@ -25,11 +27,16 @@ export function VerifyEmail() {
   const { email, expiresAt, resendAt, sendsLeft } = state;
   const expiresIn = Math.max(0, Math.ceil((expiresAt - now) / 1000));
   const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const neverSent = sendsLeft === 3; // the first email failed
   const locked = sendsLeft <= 0 && resendIn > 0;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending) return;
+    if (code.length < 6) {
+      setError(incomplete);
+      return;
+    }
 
     setError("");
     setMessage("");
@@ -41,7 +48,16 @@ export function VerifyEmail() {
     else if (status === 400) {
       setCode("");
       setError("This code is wrong or no longer works. Use the code in the newest email.");
+    } else if (status === 429) {
+      setCode("");
+      setError("Too many wrong tries. This code is blocked. Send a new one when the time runs out.");
     } else setError("We could not check your code. Try again in a moment.");
+  }
+
+  function handleCode(next: string) {
+    setCode(next);
+    // Keep "enter all 6 digits" until there are 6. Any other error is about the old code.
+    if (error !== incomplete || next.length === 6) setError("");
   }
 
   async function sendAgain() {
@@ -66,11 +82,11 @@ export function VerifyEmail() {
 
   return (
     <AuthLayout title="Check your email" scene={scene}>
-      <p className="soft">We sent a 6-digit code to {email}.</p>
-      <form onSubmit={handleSubmit}>
-        <CodeField value={code} onChange={setCode} error={error || undefined} />
+      <p className="soft">{neverSent ? "We could not send a code to" : "We sent a 6-digit code to"} {email}.</p>
+      <form onSubmit={handleSubmit} noValidate>
+        <CodeField value={code} onChange={handleCode} error={error || undefined} />
         <p className={expiresIn > 0 ? "" : "error"}>
-          {expiresIn > 0 ? <>Code expires in <strong className="time">{formatTime(expiresIn)}</strong></> : "Your code has expired."}
+          {neverSent ? "Send a new code to try again." : expiresIn > 0 ? <>Code expires in <strong className="time">{formatTime(expiresIn)}</strong></> : "Your code has expired. Send a new one when you are ready."}
         </p>
         <button className="main">Confirm email</button>
       </form>

@@ -1,23 +1,28 @@
 import type { Request, Response } from "express";
 import pg from "pg";
 import { db } from "../../database/pool.js";
+import { parseEmail } from "./parse-email.js";
 import { hashPassword } from "./password.js";
 import { sendCode } from "./verify-email.js";
 
 export async function register(req: Request, res: Response) {
-  const { name, email, phone = "", password } = req.body ?? {};
+  const { name, phone = "", password } = req.body ?? {};
+  const email = parseEmail(req.body?.email);
   const invalid = (field: string) => void res.status(400).json({ field });
 
-  if (typeof name !== "string" || !name.trim()) return invalid("name");
-  if (typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email.trim())) return invalid("email");
+  if (typeof name !== "string" || !name.trim() || name.length > 100 || name.includes("\0")) return invalid("name");
+  if (!email) return invalid("email");
   if (typeof password !== "string" || password.length < 8) return invalid("password");
   if (typeof phone !== "string") return invalid("phone");
   const phoneDigits = phone.replace(/[\s.-]/g, "");
   if (phoneDigits && !/^0\d{9}$/.test(phoneDigits)) return invalid("phone");
 
-  const cleanEmail = email.trim().toLowerCase();
   let userId: string;
   try {
+    // An account that never confirmed its email, often one with a typo, must not hold the phone number.
+    if (phoneDigits) {
+      await db.query("UPDATE users SET phone = NULL WHERE phone = $1 AND email_verified_at IS NULL", [phoneDigits]);
+    }
     // One statement, so the user and the profile are saved together or not at all.
     const { rows } = await db.query<{ user_id: string }>(
       `WITH new_user AS (
@@ -26,7 +31,7 @@ export async function register(req: Request, res: Response) {
        INSERT INTO profiles (user_id, display_name) SELECT id, $4 FROM new_user
        RETURNING user_id`,
       // No phone is saved as null: the UNIQUE rule allows many nulls but only one "".
-      [cleanEmail, phoneDigits || null, await hashPassword(password), name.trim()],
+      [email, phoneDigits || null, await hashPassword(password), name.trim()],
     );
     userId = rows[0].user_id;
   } catch (error) {
@@ -37,5 +42,5 @@ export async function register(req: Request, res: Response) {
     }
     throw error;
   }
-  res.status(201).json({ code: await sendCode(userId, cleanEmail) });
+  res.status(201).json({ code: await sendCode(userId, email) });
 }

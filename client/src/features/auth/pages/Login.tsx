@@ -1,9 +1,10 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
+import { Cygnet } from "../../../shared/components/Cygnet";
 import { Field } from "../../../shared/components/Field";
 import { useForm } from "../../../shared/use-form";
-import scene from "../assets/login-scene.svg";
+import scene from "../assets/login-scene.svg?raw";
 import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
 import { rules } from "../rules";
@@ -16,17 +17,18 @@ const loginRules = {
 export function Login() {
   const navigate = useNavigate();
   const { values, field, check, setServerErrors, formError } = useForm(loginRules);
+  const [remember, setRemember] = useState(false);
   const [sending, setSending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     if (!check(event) || sending) return;
 
     setSending(true);
-    const { status, data } = await post<CodeReply>("/api/auth/login", values);
+    const { status, data } = await post<CodeReply>("/api/auth/login", { ...values, remember });
     setSending(false);
 
     if (status === 200) navigate("/");
-    else if (status === 403 && data) navigate("/verify", { state: toVerifyState(values.email, data) });
+    else if (status === 403 && data) navigate("/verify", { state: toVerifyState(values.email, data, remember) });
     else if (status === 401) setServerErrors({ form: "The email or password is wrong." });
     else setServerErrors({ form: "We could not sign you in. Try again in a moment." });
   }
@@ -36,8 +38,15 @@ export function Login() {
       <form onSubmit={handleSubmit} noValidate>
         <Field label="Email" type="email" autoComplete="email" required {...field("email")} />
         <Field label="Password" type="password" autoComplete="current-password" required {...field("password")} />
+        <div className="login-options">
+          <label className="remember">
+            <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+            Keep me signed in
+          </label>
+          <Link to="/forgot-password">Forgot your password?</Link>
+        </div>
         <p className="error" role="alert">{formError}</p>
-        <button className="main">{sending ? "Signing in..." : "Sign in"}</button>
+        <button className="main">{sending ? <><Cygnet />Signing in...</> : "Sign in"}</button>
       </form>
       <p className="switch">
         New here? <Link to="/signup">Create an account</Link>

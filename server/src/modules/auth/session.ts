@@ -2,7 +2,6 @@ import { createHash, randomBytes } from "node:crypto";
 import type { CookieOptions, Request, Response } from "express";
 import { db } from "../../database/pool.js";
 
-const days = 30;
 const cookie: CookieOptions = {
   httpOnly: true, // JavaScript in the page cannot read it
   sameSite: "lax", // other websites cannot send it with their POST requests
@@ -16,15 +15,19 @@ function readTokenHash(req: Request): string | undefined {
   return token && hashToken(token);
 }
 
-/** The browser keeps the token, the database keeps only its hash. */
-export async function startSession(res: Response, userId: string) {
+/**
+ * The browser keeps the token, the database keeps only its hash.
+ * Remembered: 30 days. Otherwise until the browser closes, and never more than 1 day.
+ */
+export async function startSession(res: Response, userId: string, remember: boolean) {
+  const days = remember ? 30 : 1;
   const token = randomBytes(32).toString("hex");
   await db.query("DELETE FROM sessions WHERE expires_at < now()");
   await db.query(
     "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))",
     [hashToken(token), userId, days],
   );
-  res.cookie("session", token, { ...cookie, maxAge: days * 24 * 60 * 60 * 1000 });
+  res.cookie("session", token, remember ? { ...cookie, maxAge: days * 24 * 60 * 60 * 1000 } : cookie);
 }
 
 export async function me(req: Request, res: Response) {

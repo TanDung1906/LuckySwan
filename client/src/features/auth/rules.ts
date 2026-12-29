@@ -12,3 +12,8 @@ export const rules = {
   phone: (value: string) => (/^(0\d{9})?$/.test(value.replace(/[\s.-]/g, "")) ? undefined : messages.phone),
   password: (value: string) => (value.length >= 8 ? undefined : messages.password),
 };
+
+export function passwordAgain(value: string, values: Record<string, string>) {
+  if (!value) return "Enter your password again.";
+  return value === values.password ? undefined : "The two passwords do not match.";
+}

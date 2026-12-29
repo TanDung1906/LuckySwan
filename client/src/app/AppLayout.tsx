@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { post } from "../shared/api";
+import { Cygnet } from "../shared/components/Cygnet";
 import { Logo } from "../shared/components/Logo";
 
 /** Header for signed-in pages. Sends visitors without a session to the sign-in page. */
@@ -40,6 +41,12 @@ export function AppLayout() {
         )}
       </header>
       <p className="wrap error" role="alert">{error}</p>
+      {!name && !error && (
+        <div className="loading" role="status">
+          <Cygnet />
+          Loading your page...
+        </div>
+      )}
       {name && <Outlet context={name} />}
     </>
   );

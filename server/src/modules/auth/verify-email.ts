@@ -25,7 +25,7 @@ export async function sendCode(userId: string, email: string): Promise<CodeStatu
 
   if (rowCount) {
     try {
-      await sendEmail(email, "Your LuckySwan code", `${code} is your code. It works for 3 minutes.`);
+      await sendEmail(email, "Your LuckySwan code", `${code} is your code. It works for 3 minutes. If you did not ask for it, ignore this email.`);
     } catch (error) {
       // The account is already saved, so do not fail the request. Nothing was sent, so do not count it.
       console.error("Could not send the code:", error);
@@ -52,10 +52,14 @@ export async function getCodeStatus(userId: string): Promise<CodeStatus> {
   return rows[0] ?? { expiresIn: 0, resendIn: 0, sendsLeft: 3 };
 }
 
-export async function verifyEmail(req: Request, res: Response) {
+/** Checks the email and code in the request. Returns the user id, or answers with the error itself. A code works once. */
+export async function redeemCode(req: Request, res: Response): Promise<string | undefined> {
   const email = parseEmail(req.body?.email);
   const code = req.body?.code;
-  const refuse = () => void res.status(400).json({ field: "code" });
+  const refuse = () => {
+    res.status(400).json({ field: "code" });
+    return undefined;
+  };
   if (!email || typeof code !== "string" || !/^\d{6}$/.test(code)) return refuse();
 
   // Count the attempt before checking it, so many requests at once cannot pass the limit of 5.
@@ -70,14 +74,22 @@ export async function verifyEmail(req: Request, res: Response) {
   const right = rows[0].attempts <= 5 && (await verifyPassword(code, rows[0].code_hash));
   if (!right && rows[0].attempts >= 5) {
     res.status(429).json({ error: "Too many wrong codes" });
-    return;
+    return undefined;
   }
   if (!right) return refuse();
 
-  const userId = rows[0].user_id;
+  const { user_id: userId, code_hash: hash } = rows[0];
+  // Two requests with the same code can both get here. Only the one that deletes it may go on.
+  const { rowCount } = await db.query("DELETE FROM email_codes WHERE user_id = $1 AND code_hash = $2", [userId, hash]);
+  return rowCount ? userId : refuse();
+}
+
+export async function verifyEmail(req: Request, res: Response) {
+  const userId = await redeemCode(req, res);
+  if (!userId) return;
+
   await db.query("UPDATE users SET email_verified_at = now() WHERE id = $1", [userId]);
-  await db.query("DELETE FROM email_codes WHERE user_id = $1", [userId]);
-  await startSession(res, userId);
+  await startSession(res, userId, req.body.remember === true);
   res.json({ ok: true });
 }
 

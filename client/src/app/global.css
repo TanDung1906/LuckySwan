@@ -37,6 +37,23 @@ button.eye:hover { color: var(--wine); }
 .eye svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .button { display: inline-block; text-decoration: none; }
 
+.cygnet { --down: #c9a3b0; --wing: #b58796; --water: var(--rose); width: 120px; }
+.cygnet .down { fill: var(--down); }
+.cygnet .neck { fill: none; stroke: var(--down); stroke-width: 12; stroke-linecap: round; }
+.cygnet .wing { fill: var(--wing); }
+.cygnet .water { fill: none; stroke: var(--water); stroke-width: 4; stroke-linecap: round; }
+button.main .cygnet { --down: #fff; --wing: #ffc3d3; --water: #fff; }
+button .cygnet { width: 36px; margin: -6px 10px -6px 0; vertical-align: middle; }
+.loading { display: grid; justify-items: center; gap: 12px; padding-block: 120px; }
+@media (prefers-reduced-motion: no-preference) {
+  .swimmer { transform-origin: 28px 50px; animation: paddle 1.2s ease-in-out infinite; }
+  .cygnet .water { animation: stream 1.2s linear infinite; }
+  .loading { animation: appear .3s .3s both; } /* a fast page never shows it */
+}
+@keyframes paddle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: translateY(3px) rotate(5deg); } }
+@keyframes stream { to { transform: translateX(-44px); } }
+@keyframes appear { from { opacity: 0; } }
+
 .logo { display: flex; align-items: flex-end; font: 700 40px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; }
 .logo svg { width: 38px; height: 48px; margin: 0 -3px -4px 1px; }
 

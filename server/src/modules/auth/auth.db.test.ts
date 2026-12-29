@@ -37,7 +37,8 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
     });
     const text = await response.text();
     const session = response.headers.get("set-cookie")?.split(";")[0] ?? "";
-    return { status: response.status, data: text.startsWith("{") ? JSON.parse(text) : undefined, session };
+    const maxAge = /Max-Age=(\d+)/.exec(response.headers.get("set-cookie") ?? "")?.[1];
+    return { status: response.status, data: text.startsWith("{") ? JSON.parse(text) : undefined, session, maxAge };
   }
   const me = async (cookie: string) => (await fetch(`${url}/api/auth/me`, { headers: { cookie } })).status;
   const change = (email: string, set: string) =>
@@ -193,6 +194,82 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
 
     await db.query("UPDATE sessions SET expires_at = now() FROM users WHERE user_id = id AND email = $1", [user.email]);
     assert.equal(await me(other), 401);
+  });
+
+  test("a session lasts 30 days only when the user asks to stay signed in", async () => {
+    const user = await verified();
+    const daysLeft = async () => {
+      const { rows } = await db.query(
+        `SELECT round(extract(epoch FROM max(expires_at) - now()) / 86400)::int AS days
+         FROM sessions JOIN users ON user_id = id WHERE email = $1`,
+        [user.email],
+      );
+      return rows[0].days;
+    };
+    assert.equal((await post("login", user)).maxAge, undefined); // the browser drops it when it closes
+    assert.equal((await post("login", { ...user, remember: "yes" })).maxAge, undefined);
+    assert.equal(await daysLeft(), 1);
+    assert.equal((await post("login", { ...user, remember: true })).maxAge, String(30 * 86400));
+    assert.equal(await daysLeft(), 30);
+
+    const late = newUser();
+    await post("register", late);
+    const reply = await post("verify-email", { email: late.email, code: latest(late.email), remember: true });
+    assert.equal(reply.maxAge, String(30 * 86400));
+  });
+
+  test("a new password needs the emailed code, and signs out every device", async () => {
+    const user = await verified();
+    const { email } = user;
+    assert.equal((await post("forgot-password", { email })).status, 200);
+    assert.equal(sent(email), 2);
+    const code = latest(email);
+    assert.equal(await me(user.session), 200); // asking for a code changes nothing yet
+
+    assert.equal((await post("reset-password", { email, code: wrong(email), password: "new password" })).status, 400);
+    const short = await post("reset-password", { email, code, password: "short" });
+    assert.deepEqual([short.status, short.data.field], [400, "password"]);
+    const { rows } = await db.query("SELECT attempts FROM email_codes JOIN users ON user_id = id WHERE email = $1", [email]);
+    assert.equal(rows[0].attempts, 1); // the short password did not use up a try
+
+    const replies = await Promise.all([1, 2, 3].map(() => post("reset-password", { email, code, password: "new password" })));
+    assert.deepEqual(replies.map((reply) => reply.status).sort(), [200, 400, 400]);
+    assert.equal(await me(user.session), 401);
+    assert.equal(await me(replies.find((reply) => reply.status === 200)!.session), 200);
+    assert.equal((await post("login", user)).status, 401);
+    assert.equal((await post("login", { email, password: "new password" })).status, 200);
+  });
+
+  test("codes for a new password follow the same limits", async () => {
+    const { email } = await verified();
+    await post("forgot-password", { email });
+    await post("forgot-password", { email });
+    assert.equal(sent(email), 2); // still waiting for the first to expire
+    await expire(email);
+    assert.equal((await post("reset-password", { email, code: latest(email), password: "new password" })).status, 400);
+    await post("forgot-password", { email });
+    await expire(email);
+    assert.equal((await post("forgot-password", { email })).data.code.sendsLeft, 0);
+    await expire(email);
+    await post("forgot-password", { email });
+    assert.equal(sent(email), 4);
+    await change(email, "expires_at = now() + interval '1 minute'");
+    for (let i = 0; i < 5; i++) await post("reset-password", { email, code: wrong(email), password: "new password" });
+    assert.equal((await post("reset-password", { email, code: latest(email), password: "new password" })).status, 429);
+  });
+
+  test("a new password also confirms the email, and only the owner's account changes", async () => {
+    const [user, other] = [newUser(), await verified()];
+    await post("register", user);
+    await expire(user.email);
+    await post("forgot-password", { email: user.email });
+    const reset = { email: other.email, code: latest(user.email), password: "new password" };
+    assert.equal((await post("reset-password", reset)).status, 400);
+    assert.equal((await post("reset-password", { ...reset, email: user.email })).status, 200);
+    assert.equal((await post("login", { email: user.email, password: "new password" })).status, 200);
+    assert.equal((await post("login", other)).status, 200);
+    assert.equal((await post("forgot-password", { email: `none.${run}@example.com` })).status, 404);
+    assert.equal((await post("forgot-password", { email: "not an email" })).status, 400);
   });
 
   test("resending never helps a confirmed or unknown email", async () => {

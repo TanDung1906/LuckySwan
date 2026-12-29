@@ -27,6 +27,6 @@ export async function login(req: Request, res: Response) {
     return;
   }
 
-  await startSession(res, user.id);
+  await startSession(res, user.id, req.body.remember === true);
   res.json({ ok: true });
 }

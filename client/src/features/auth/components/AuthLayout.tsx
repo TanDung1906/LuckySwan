@@ -4,6 +4,7 @@ import "../auth.css";
 
 type Props = {
   title: string;
+  /** SVG code from our own assets. It sits in the page, not in an <img>, so auth.css can move the chick. */
   scene: string;
   /** Text under the Google button. Leave it out to hide both. */
   divider?: string;
@@ -18,7 +19,7 @@ export function AuthLayout({ title, scene, divider, children }: Props) {
       <title>{`${title} - LuckySwan`}</title>
       <div className="auth-scene">
         <Logo />
-        <img src={scene} alt="" />
+        <div className="scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: scene }} />
       </div>
       <main className="auth-form">
         <h1>{title}</h1>

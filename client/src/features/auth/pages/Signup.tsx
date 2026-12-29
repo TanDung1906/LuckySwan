@@ -1,25 +1,20 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
+import { Cygnet } from "../../../shared/components/Cygnet";
 import { Field } from "../../../shared/components/Field";
 import { useForm } from "../../../shared/use-form";
-import scene from "../assets/signup-scene.svg";
+import scene from "../assets/signup-scene.svg?raw";
 import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
-import { messages, rules } from "../rules";
+import { messages, passwordAgain, rules } from "../rules";
 
 const taken: Record<string, string> = {
   email: "This email already has an account.",
   phone: "This phone number already has an account.",
 };
 
-const signupRules = {
-  ...rules,
-  passwordAgain: (value: string, values: Record<string, string>) => {
-    if (!value) return "Enter your password again.";
-    return value === values.password ? undefined : "The two passwords do not match.";
-  },
-};
+const signupRules = { ...rules, passwordAgain };
 
 export function Signup() {
   const navigate = useNavigate();
@@ -59,7 +54,7 @@ export function Signup() {
           <Field label="Password again" type="password" autoComplete="new-password" required {...field("passwordAgain")} />
         </div>
         <p className="error" role="alert">{formError}</p>
-        <button className="main">{sending ? "Creating account..." : "Create account"}</button>
+        <button className="main">{sending ? <><Cygnet />Creating account...</> : "Create account"}</button>
       </form>
       <p className="switch">
         Already have an account? <Link to="/login">Sign in</Link>

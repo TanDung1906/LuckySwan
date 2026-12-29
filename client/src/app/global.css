@@ -12,6 +12,7 @@
 * { box-sizing: border-box; margin: 0; }
 body { background: #fff; color: var(--wine); font: 400 17px/1.6 "Be Vietnam Pro", sans-serif; }
 h1 { font: 600 44px/1.15 "Bricolage Grotesque", sans-serif; }
+h2 { font: 600 22px/1.15 "Bricolage Grotesque", sans-serif; }
 a { color: var(--rose); }
 .soft { color: var(--soft); }
 .error { color: var(--bad); }
@@ -23,14 +24,30 @@ input { width: 100%; font: inherit; color: inherit; border: 1.5px solid var(--co
 input[aria-invalid="true"] { border-color: var(--bad); }
 input + p { font-size: 15px; margin-top: 4px; }
 
-button { font: 500 17px "Be Vietnam Pro", sans-serif; color: var(--wine); background: #fff; border: 1.5px solid var(--control); border-radius: 999px; padding: 15px 30px; cursor: pointer; }
-button:hover { background: var(--petal); }
-button.main { background: var(--rose); border-color: var(--rose); color: #fff; }
-button.main:hover { background: var(--rose-dark); }
+button, .button { font: 500 17px "Be Vietnam Pro", sans-serif; color: var(--wine); background: #fff; border: 1.5px solid var(--control); border-radius: 999px; padding: 15px 30px; cursor: pointer; }
+button:hover, .button:hover { background: var(--petal); }
+button.main, .button.main { background: var(--rose); border-color: var(--rose); color: #fff; }
+button.main:hover, .button.main:hover { background: var(--rose-dark); }
+button:disabled { background: #fff; border-color: #e3c3ce; color: var(--soft); cursor: default; }
+.button { display: inline-block; text-decoration: none; }
 
 .logo { display: flex; align-items: flex-end; font: 700 40px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; }
 .logo svg { width: 38px; height: 48px; margin: 0 -3px -4px 1px; }
 
+.wrap { max-width: 1280px; margin: 0 auto; padding-inline: 40px; }
+.app-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding-block: 16px; }
+.app-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; }
+.app-header nav a { color: inherit; text-decoration: none; padding: 4px 0; border-bottom: 3px solid transparent; }
+.app-header nav a:hover, .app-header nav a[aria-current] { border-color: var(--rose); }
+.app-header nav a[aria-current] { font-weight: 500; }
+.app-header nav button { padding: 8px 20px; }
+.not-ready { padding-block: 72px; }
+.not-ready .button { margin-top: 28px; }
+
 @media (max-width: 960px) {
   h1 { font-size: 36px; }
+  .wrap { padding-inline: 20px; }
+  .app-header .logo { font-size: 32px; }
+  .app-header .logo svg { width: 31px; height: 39px; }
+  .app-header nav { gap: 8px 20px; }
 }

@@ -1,0 +1,18 @@
+export type CodeReply = { code: { expiresIn: number; resendIn: number; sendsLeft: number } };
+
+/** Kept in the browser history, so the countdown is still right after a refresh. */
+export type VerifyState = { email: string; expiresAt: number; resendAt: number; sendsLeft: number };
+
+export function toVerifyState(email: string, { code }: CodeReply): VerifyState {
+  return {
+    email,
+    expiresAt: Date.now() + code.expiresIn * 1000,
+    resendAt: Date.now() + code.resendIn * 1000,
+    sendsLeft: code.sendsLeft,
+  };
+}
+
+/** 581 -> "9:41" */
+export function formatTime(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}

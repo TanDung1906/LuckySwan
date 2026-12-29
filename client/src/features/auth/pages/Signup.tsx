@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
 import scene from "../assets/signup-scene.svg";
+import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
 import { Field } from "../../../shared/components/Field";
 
@@ -35,10 +36,11 @@ export function Signup() {
 
     setErrors({});
     setSending(true);
-    const { status, field = "" } = await post("/api/auth/register", account);
+    const { status, data } = await post<CodeReply & { field?: string }>("/api/auth/register", account);
+    const field = data?.field ?? "";
     setSending(false);
 
-    if (status === 201) navigate("/login", { state: { accountCreated: true } });
+    if (status === 201 && data) navigate("/verify", { state: toVerifyState(String(account.email), data) });
     else if (status === 409 && taken[field]) setErrors({ [field]: taken[field] });
     else if (status === 400 && invalid[field]) setErrors({ [field]: invalid[field] });
     else setErrors({ form: "We could not create your account. Try again in a moment." });

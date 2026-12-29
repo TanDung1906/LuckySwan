@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="530" height="270" viewBox="0 478 530 270">
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .bob { animation: bob 4.5s ease-in-out infinite; }
+  .bob.b { animation-delay: -1.4s; animation-duration: 3.4s; }
+  .bob.c { animation-delay: -2.6s; animation-duration: 3.8s; }
+}
+@keyframes bob { 50% { transform: translateY(6px); } }
+</style>
+  <defs>
+    <linearGradient id="feather" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#ffd3df"/></linearGradient>
+    <g id="swan">
+      <path d="M232 46C230 30 212 22 198 30C180 40 182 66 194 90C206 114 212 130 200 146C186 160 160 150 132 146C98 140 60 138 22 108C24 128 30 140 40 150C32 148 24 146 16 140C30 186 80 212 140 212C200 212 238 190 242 152C246 118 214 92 212 70C211 60 218 56 226 56C230 55 233 51 232 46Z" fill="url(#feather)"/>
+      <path d="M230 41L264 57C254 64 238 61 227 56Z" fill="#f2a93b"/>
+      <path d="M221 42C226 36 232 39 233 44L228 56C224 53 221 48 221 42Z" fill="#4a1528"/>
+      <circle cx="216" cy="40" r="2.6" fill="#4a1528"/>
+      <path d="M34 136C70 112 146 118 190 156C168 192 92 194 34 136Z" fill="#fff"/>
+      <path d="M34 136C76 176 140 186 190 156M58 142C90 164 136 170 172 152M86 138C108 150 136 154 156 146" fill="none" stroke="#f7b3c6" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="chick">
+      <path d="M0 26C6 32 12 32 20 29C32 25 44 28 50 34C56 44 46 55 28 55C10 55 0 44 0 26Z" fill="#c9a3b0"/>
+      <path d="M44 42C58 34 46 22 53 12" fill="none" stroke="#c9a3b0" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="55" cy="11" rx="10.5" ry="9" fill="#c9a3b0"/>
+      <path d="M63 8C68 9 72 11 75 13C74 17 67 18 62 16Z" fill="#54506a"/><circle cx="58" cy="9" r="2" fill="#4a1528"/>
+      <path d="M10 38C20 32 34 34 42 41C34 50 18 50 10 38Z" fill="#b58796"/>
+    </g>
+  </defs>
+    <g class="bob b"><use href="#chick" transform="translate(6 612) scale(1.35)"/></g>
+    <g class="bob c"><use href="#chick" transform="translate(112 626) scale(1.1)"/></g>
+    <g class="bob"><use href="#swan" transform="translate(196 452) scale(1.25)"/></g>
+    <path d="M190 704Q330 726 510 704M224 724Q340 740 470 724" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <path d="M22 690Q60 698 98 690M116 688Q148 696 182 688" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+</svg>

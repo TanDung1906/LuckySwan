@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
 import { verifyPassword } from "./password.js";
 import { startSession } from "./session.js";
+import { sendCode } from "./verify-email.js";
 
 export async function login(req: Request, res: Response) {
   const { email, password } = req.body ?? {};
@@ -10,8 +11,8 @@ export async function login(req: Request, res: Response) {
     return;
   }
 
-  const { rows } = await db.query<{ id: string; password_hash: string | null }>(
-    "SELECT id, password_hash FROM users WHERE email = $1",
+  const { rows } = await db.query<{ id: string; email: string; password_hash: string | null; email_verified_at: Date | null }>(
+    "SELECT id, email, password_hash, email_verified_at FROM users WHERE email = $1",
     [email.trim().toLowerCase()],
   );
   const user = rows[0];
@@ -20,6 +21,11 @@ export async function login(req: Request, res: Response) {
   // Same answer for a wrong email and a wrong password, so it does not say which one was right.
   if (!user?.password_hash || !(await verifyPassword(password, user.password_hash))) {
     res.status(401).json({ error: "Wrong email or password" });
+    return;
+  }
+
+  if (!user.email_verified_at) {
+    res.status(403).json({ code: await sendCode(user.id, user.email) });
     return;
   }
 

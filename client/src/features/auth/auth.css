@@ -8,6 +8,15 @@
 .auth-form .divider, .auth-form [role="status"] { text-align: center; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
 
+.code { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.code input { position: absolute; inset: 0; height: 100%; opacity: 0; }
+.code span { display: grid; place-items: center; height: 64px; border: 1.5px solid var(--control); border-radius: 10px; font: 600 28px "Bricolage Grotesque", sans-serif; }
+.code input[aria-invalid="true"] ~ span { border-color: var(--bad); }
+.code input:focus ~ .next { outline: 3px solid var(--wine); outline-offset: 1px; }
+.code + p { font-size: 15px; margin-block: 6px; }
+.time { font-variant-numeric: tabular-nums; }
+.auth-form .note { margin-top: 8px; text-align: center; font-size: 15px; }
+
 @media (max-width: 1180px) {
   .pair { grid-template-columns: 1fr; }
 }

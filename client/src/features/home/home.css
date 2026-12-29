@@ -1,1 +1,37 @@
-.home { display: grid; justify-items: start; gap: 24px; max-width: 1280px; margin: 0 auto; padding: 34px 24px; }
+.lake { --swan: 330px; position: relative; height: max(380px, 26vw); overflow: hidden; background: #ffc3d3; }
+.lake-scene { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: right; }
+.lake .wrap { position: relative; height: 100%; }
+.lake-start, .lake-goal { position: absolute; bottom: 18px; }
+.lake-start { left: 40px; }
+.lake-goal { right: 40px; }
+.lake-swan { position: absolute; bottom: 14px; width: var(--swan); }
+.lake-swan img { display: block; width: 100%; }
+/* The label sits under the mother, not under the whole family. */
+.lake-swan span { display: block; margin-left: 32%; text-align: center; font-weight: 500; font-size: 21px; }
+
+.home { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 72px; padding-block: 56px 72px; }
+.home h1 { text-wrap: balance; margin-bottom: 10px; }
+.home h2 { margin-bottom: 14px; }
+.home .button { margin: 28px 0 20px; }
+.skill { display: flex; gap: 14px; align-items: center; padding: 10px 0; }
+.skill span:first-child { width: 56px; }
+.track { flex: 1; height: 10px; border-radius: 5px; background: #ffe4ec; }
+.track i { display: block; height: 100%; border-radius: 5px; background: #e8638f; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 14px; text-align: center; font-size: 14px; }
+.days i { display: block; aspect-ratio: 1; margin-bottom: 4px; border: 3px solid #f28bac; border-radius: 50%; }
+.days .done { background: #f28bac; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lake-swan { animation: swim 2.6s cubic-bezier(.2, .7, .3, 1) both; }
+  .track i { transform-origin: left; animation: fill 1s .3s ease-out both; }
+}
+@keyframes swim { from { translate: -40vw 0; } }
+@keyframes fill { from { transform: scaleX(0); } }
+
+@media (max-width: 960px) {
+  .lake { --swan: 230px; height: 320px; }
+  .lake-start { display: none; }
+  .lake-goal { right: 20px; }
+  .lake-swan span { font-size: 18px; }
+  .home { grid-template-columns: 1fr; gap: 44px; padding-block: 36px 56px; }
+}

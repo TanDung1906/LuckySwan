@@ -24,6 +24,12 @@ Open two terminals:
 
 Then open http://localhost:5173.
 
+Sign-up codes appear in the `npm run server` terminal until you connect Gmail:
+
+1. In Google Cloud, enable the Gmail API and create an OAuth client (web application) with the redirect URI `http://localhost:3001/callback`.
+2. Put its ID and secret in `.env`.
+3. Run `npm run gmail`, open the link and allow access. Then restart the server.
+
 ## Check
 
 - `npm test`
@@ -42,6 +48,7 @@ server/
   migrations/       database changes, in order; never edit one that has run
   src/
     database/       connection and migration runner
+    email/          sends email through Gmail
     modules/        one folder per feature: routes, logic, tests
       auth/
       health/

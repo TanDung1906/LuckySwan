@@ -33,3 +33,14 @@ test("me returns 401 without a valid session cookie", async () => {
     assert.equal(response.status, 401);
   }
 });
+
+test("verify refuses anything that is not a 6-digit code", async () => {
+  for (const code of ["12345", "1234567", "12345a", 123456, undefined]) {
+    const response = await fetch(`${url}/api/auth/verify-email`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", code }),
+    });
+    assert.equal(response.status, 400, String(code));
+  }
+});

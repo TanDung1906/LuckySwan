@@ -5,6 +5,7 @@ import { Login } from "../features/auth/pages/Login";
 import { ResetPassword } from "../features/auth/pages/ResetPassword";
 import { Signup } from "../features/auth/pages/Signup";
 import { VerifyEmail } from "../features/auth/pages/VerifyEmail";
+import { PlacementTest } from "../features/placement-test/PlacementTest";
 import { AppLayout } from "./AppLayout";
 import { NotReady } from "./NotReady";
 import { PageFade } from "./PageFade";
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route element={<AppLayout />}>
               <Route path="/" element={<Home />} />
+              <Route path="/placement-test" element={<PlacementTest />} />
               <Route path="*" element={<NotReady />} />
             </Route>
           </Routes>

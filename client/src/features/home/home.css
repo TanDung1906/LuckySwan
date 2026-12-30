@@ -1,37 +1,40 @@
 .lake { --swan: 330px; position: relative; height: max(380px, 26vw); overflow: hidden; background: #ffc3d3; }
 .lake-scene { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: right; }
 .lake .wrap { position: relative; height: 100%; }
-.lake-start, .lake-goal { position: absolute; bottom: 18px; }
-.lake-start { left: 40px; }
-.lake-goal { right: 40px; }
 .lake-swan { position: absolute; bottom: 14px; width: var(--swan); }
 .lake-swan img { display: block; width: 100%; }
-/* The label sits under the mother, not under the whole family. */
-.lake-swan span { display: block; margin-left: 32%; text-align: center; font-weight: 500; font-size: 21px; }
-
-.home { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 72px; padding-block: 56px 72px; }
+.home { display: grid; grid-template-columns: 1.3fr 1fr; gap: 72px; padding-block: 56px 72px; }
 .home h1 { text-wrap: balance; margin-bottom: 10px; }
-.home h2 { margin-bottom: 14px; }
-.home .button { margin: 28px 0 20px; }
-.skill { display: flex; gap: 14px; align-items: center; padding: 10px 0; }
-.skill span:first-child { width: 56px; }
-.track { flex: 1; height: 10px; border-radius: 5px; background: #ffe4ec; }
-.track i { display: block; height: 100%; border-radius: 5px; background: #e8638f; }
-.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 14px; text-align: center; font-size: 14px; }
-.days i { display: block; aspect-ratio: 1; margin-bottom: 4px; border: 3px solid #f28bac; border-radius: 50%; }
-.days .done { background: #f28bac; }
+.home h2 { margin-bottom: 18px; }
+.home .button, .home button { margin: 28px 12px 0 0; }
+
+.path { list-style: none; padding: 0; counter-reset: step; }
+.path li { position: relative; counter-increment: step; padding: 0 0 26px 52px; }
+.path li::before { content: counter(step); position: absolute; left: 0; top: 0; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--control); border-radius: 50%; background: #fff; font-weight: 500; }
+.path li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: #f7c4d2; }
+.path li.done::before { content: "\2713"; background: #f28bac; border-color: #f28bac; }
+.path li[aria-current]::before { background: var(--rose); border-color: var(--rose); color: #fff; }
+.path strong { font-weight: 500; }
+.path .soft { display: block; font-size: 15px; }
+
+.choose { width: min(520px, calc(100vw - 32px)); margin: auto; padding: 32px; border: 0; border-radius: 24px; color: inherit; }
+.choose::backdrop { background: rgb(74 21 40 / .45); }
+.choose .certificate { display: grid; gap: 2px; width: 100%; margin-top: 16px; padding: 18px 22px; border-radius: 16px; text-align: left; }
+.choose .certificate strong { font: 600 22px/1.3 "Bricolage Grotesque", sans-serif; }
+.choose .certificate span { font-weight: 400; font-size: 15px; }
+.choose .certificate[aria-pressed="true"] { border-color: var(--rose); background: var(--petal); }
+.choose-wait { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.choose-wait .cygnet { width: 64px; }
+.choose .error { margin-top: 12px; }
+.choose-close { width: 100%; margin-top: 12px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .lake-swan { animation: swim 2.6s cubic-bezier(.2, .7, .3, 1) both; }
-  .track i { transform-origin: left; animation: fill 1s .3s ease-out both; }
+  .lake-swan { transition: left 2.4s ease-in-out; }
 }
 @keyframes swim { from { translate: -40vw 0; } }
-@keyframes fill { from { transform: scaleX(0); } }
 
 @media (max-width: 960px) {
   .lake { --swan: 230px; height: 320px; }
-  .lake-start { display: none; }
-  .lake-goal { right: 20px; }
-  .lake-swan span { font-size: 18px; }
   .home { grid-template-columns: 1fr; gap: 44px; padding-block: 36px 56px; }
 }

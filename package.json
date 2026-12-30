@@ -6,6 +6,7 @@
     "server": "npm run dev -w server",
     "client": "npm run dev -w client",
     "migrate": "npm run migrate -w server",
+    "import-test": "npm run import-test -w server --",
     "test": "npm test -w server",
     "typecheck": "npm run typecheck --workspaces"
   }

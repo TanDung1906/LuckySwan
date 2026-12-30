@@ -17,6 +17,7 @@ a { color: var(--rose); }
 .soft { color: var(--soft); }
 .error { color: var(--bad); }
 .success { color: var(--good); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* for screen readers only */
 :focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
 
 label { display: block; font-weight: 500; margin: 18px 0 6px; }

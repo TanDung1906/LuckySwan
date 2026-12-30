@@ -1,19 +1,13 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import type { CookieOptions, Request, Response } from "express";
 import { db } from "../../database/pool.js";
+import { hashToken, readTokenHash } from "../../shared/current-user.js";
 
 const cookie: CookieOptions = {
   httpOnly: true, // JavaScript in the page cannot read it
   sameSite: "lax", // other websites cannot send it with their POST requests
   secure: process.env.NODE_ENV === "production", // HTTPS only once deployed
 };
-
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
-
-function readTokenHash(req: Request): string | undefined {
-  const token = req.headers.cookie?.match(/(?:^|; )session=([0-9a-f]{64})(?:;|$)/)?.[1];
-  return token && hashToken(token);
-}
 
 /**
  * The browser keeps the token, the database keeps only its hash.
@@ -34,8 +28,11 @@ export async function me(req: Request, res: Response) {
   const tokenHash = readTokenHash(req);
   if (tokenHash) {
     const { rows } = await db.query(
-      `SELECT display_name AS name, role
+      `SELECT display_name AS name, role, certificates.name AS certificate, asked_certificate AS "askedCertificate",
+         EXISTS (SELECT FROM attempts JOIN tests ON tests.id = test_id WHERE attempts.user_id = users.id AND is_placement
+           AND tests.certificate_id = profiles.certificate_id AND submitted_at IS NOT NULL) AS "testDone"
        FROM sessions JOIN users ON users.id = sessions.user_id JOIN profiles ON profiles.user_id = users.id
+         LEFT JOIN certificates ON certificates.id = certificate_id
        WHERE token_hash = $1 AND expires_at > now()`,
       [tokenHash],
     );

@@ -1,27 +1,32 @@
+import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router";
+import { post } from "../../shared/api";
+import type { UserContext } from "../../shared/user";
 import lake from "./assets/lake.svg";
 import swanFamily from "./assets/swan-family.svg";
+import { ChooseCertificate } from "./components/ChooseCertificate";
 import "./home.css";
-import { sample } from "./sample";
-
-const { startScore, score, goalScore, questionsToday, streak, skills } = sample;
-const progress = Math.min(1, Math.max(0, (score - startScore) / (goalScore - startScore)));
-
-/** The last seven days, today last. */
-function lastWeek() {
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date();
-    date.setDate(date.getDate() - 6 + index);
-    const daysAgo = 6 - index;
-    return {
-      name: date.toLocaleDateString("en", { weekday: "short" }),
-      done: daysAgo > 0 && daysAgo <= streak,
-    };
-  });
-}
 
 export function Home() {
-  const name = useOutletContext<string>();
+  const { user, setUser } = useOutletContext<UserContext>();
+  const { name, certificate, askedCertificate, testDone } = user;
+  const [choosing, setChoosing] = useState(!certificate && !askedCertificate);
+
+  // The pop-up opens by itself once per account. After that, only the buttons open it.
+  useEffect(() => {
+    if (askedCertificate) return;
+    post("/api/certificates/asked", {});
+    setUser({ ...user, askedCertificate: true });
+  }, []);
+
+  const steps = [
+    { title: "Choose a certificate", detail: certificate ?? "TOEIC first, IELTS later." },
+    { title: "Take a placement test", detail: "Find out your level and your weak parts." },
+    { title: "Set your goal", detail: "Pick a score and a date." },
+    { title: "Practice every day", detail: "More questions from your weak parts." },
+  ];
+  // shortcut: knows only the first two steps, count the others once goals are saved
+  const current = !certificate ? 0 : testDone ? 2 : 1;
 
   return (
     <>
@@ -29,42 +34,58 @@ export function Home() {
       <div className="lake">
         <img className="lake-scene" src={lake} alt="" />
         <div className="wrap">
-          <span className="lake-start">Start {startScore}</span>
-          <div className="lake-swan" style={{ left: `calc((100% - var(--swan)) * ${progress})` }}>
+          <div className="lake-swan" style={{ left: `calc((100% - var(--swan)) * ${current / (steps.length - 1)})` }}>
             <img src={swanFamily} alt="" />
-            <span>{score} now</span>
           </div>
-          <span className="lake-goal">Goal {goalScore}</span>
         </div>
       </div>
       <main className="wrap home">
         <section>
           <p>Hello, {name}</p>
-          <h1>{questionsToday} questions for today</h1>
-          <p className="soft">Mostly {skills[0].name}, your weakest part.</p>
-          <Link className="button main" to="/practice">Start practice</Link>
-          <p className="soft">These are sample numbers. Yours appear after your first test.</p>
+          {certificate && testDone ? (
+            <>
+              <h1>You know your {certificate} level</h1>
+              <p className="soft">Next, set your goal. We are still building that page.</p>
+              <Link className="button main" to="/placement-test">See your result</Link>
+            </>
+          ) : certificate ? (
+            <>
+              <h1>Find your {certificate} level</h1>
+              <p className="soft">Take a real test. Then we know what you should practice first.</p>
+              <Link className="button main" to="/placement-test">Take the placement test</Link>
+              <button type="button" onClick={() => setChoosing(true)}>Change certificate</button>
+            </>
+          ) : (
+            <>
+              <h1>What do you want to study for?</h1>
+              <p className="soft">Choose a certificate to start.</p>
+              <button type="button" className="main" onClick={() => setChoosing(true)}>Choose a certificate</button>
+            </>
+          )}
         </section>
         <section>
-          <h2>Your skills</h2>
-          {skills.map((skill) => (
-            <div className="skill" key={skill.name}>
-              <span>{skill.name}</span>
-              <div className="track"><i style={{ width: `${skill.correct}%` }} /></div>
-              <span>{skill.correct}%</span>
-            </div>
-          ))}
-        </section>
-        <section>
-          <h2>{streak} days in a row</h2>
-          <div className="days" aria-hidden="true">
-            {lastWeek().map((day) => (
-              <span key={day.name}><i className={day.done ? "done" : ""} />{day.name}</span>
+          <h2>Your path</h2>
+          <ol className="path">
+            {steps.map(({ title, detail }, index) => (
+              <li key={title} className={index < current ? "done" : ""} aria-current={index === current ? "step" : undefined}>
+                <strong>{title}</strong>
+                {index < current && <span className="hidden"> (done)</span>}
+                <span className="soft">{detail}</span>
+              </li>
             ))}
-          </div>
-          <p className="soft">Practice today to make it {streak + 1}.</p>
+          </ol>
         </section>
       </main>
+      {choosing && (
+        <ChooseCertificate
+          current={certificate}
+          onChoose={(chosen) => {
+            setUser({ ...user, certificate: chosen });
+            setChoosing(false);
+          }}
+          onClose={() => setChoosing(false)}
+        />
+      )}
     </>
   );
 }

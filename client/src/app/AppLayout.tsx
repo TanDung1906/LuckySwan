@@ -3,18 +3,19 @@ import { NavLink, Outlet, useNavigate } from "react-router";
 import { post } from "../shared/api";
 import { Cygnet } from "../shared/components/Cygnet";
 import { Logo } from "../shared/components/Logo";
+import type { User, UserContext } from "../shared/user";
 
 /** Header for signed-in pages. Sends visitors without a session to the sign-in page. */
 export function AppLayout() {
   const navigate = useNavigate();
-  const [name, setName] = useState("");
+  const [user, setUser] = useState<User>();
   const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadUser() {
       const response = await fetch("/api/auth/me");
       if (response.status === 401) navigate("/login", { replace: true });
-      else if (response.ok) setName((await response.json()).name);
+      else if (response.ok) setUser(await response.json());
       else throw new Error(`Status ${response.status}`);
     }
     loadUser().catch(() => setError("We could not load your page. Refresh to try again."));
@@ -30,7 +31,7 @@ export function AppLayout() {
     <>
       <header className="wrap app-header">
         <Logo />
-        {name && (
+        {user && (
           <nav aria-label="Main">
             <NavLink to="/" end>Today</NavLink>
             <NavLink to="/tests">Tests</NavLink>
@@ -41,13 +42,13 @@ export function AppLayout() {
         )}
       </header>
       <p className="wrap error" role="alert">{error}</p>
-      {!name && !error && (
+      {!user && !error && (
         <div className="loading" role="status">
           <Cygnet />
           Loading your page...
         </div>
       )}
-      {name && <Outlet context={name} />}
+      {user && <Outlet context={{ user, setUser } satisfies UserContext} />}
     </>
   );
 }

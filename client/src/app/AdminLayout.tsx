@@ -1,0 +1,40 @@
+import { Navigate, NavLink, Outlet } from "react-router";
+import { JobNote } from "../features/admin/components/JobNote";
+import { Cygnet } from "../shared/components/Cygnet";
+import { Logo } from "../shared/components/Logo";
+import { useSignedIn } from "./use-signed-in";
+
+/** Side menu for admin pages. The server checks the role again on every request. */
+export function AdminLayout() {
+  const { user, error, signOut } = useSignedIn();
+
+  if (user && user.role !== "admin") return <Navigate to="/" replace />;
+  return (
+    <div className="admin">
+      <header>
+        <Logo />
+        {user && (
+          <nav aria-label="Admin">
+            <NavLink to="/admin" end>Overview</NavLink>
+            <NavLink to="/admin/papers">Papers</NavLink>
+            <NavLink to="/admin/questions">Questions</NavLink>
+            <NavLink to="/admin/users">Users</NavLink>
+            <NavLink to="/admin/logs">Logs</NavLink>
+          </nav>
+        )}
+        {user && <JobNote />}
+        {user && (
+          <div className="admin-account">
+            <span>{user.name}</span>
+            <button type="button" onClick={signOut}>Sign out</button>
+          </div>
+        )}
+      </header>
+      <main>
+        <p className="error" role="alert">{error}</p>
+        {!user && !error && <div className="loading" role="status"><Cygnet />Loading your page...</div>}
+        {user && <Outlet />}
+      </main>
+    </div>
+  );
+}

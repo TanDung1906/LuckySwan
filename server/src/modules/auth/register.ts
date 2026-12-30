@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import pg from "pg";
 import { db } from "../../database/pool.js";
+import { log } from "../../shared/log.js";
 import { parseEmail } from "./parse-email.js";
 import { hashPassword } from "./password.js";
 import { sendCode } from "./verify-email.js";
@@ -42,5 +43,6 @@ export async function register(req: Request, res: Response) {
     }
     throw error;
   }
+  await log(userId, "Created an account");
   res.status(201).json({ code: await sendCode(userId, email) });
 }

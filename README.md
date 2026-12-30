@@ -39,6 +39,31 @@ Papers are private. Git ignores the `storage` folder, so they stay on your compu
    `answers.txt` has one answer per line, for example `1 A`.
 3. Run `npm run import-test toeic/ets-2023-test-1`. The newest paper becomes the placement test.
 
+### Turn a scanned book into questions
+
+1. Get a free key at Google AI Studio and add it to `.env` as `GEMINI_API_KEY`.
+2. Put the files of the book in one folder, anywhere on your computer, with these names. The Import page finds them by name.
+   Only the two Reading files are needed.
+
+   ```text
+   ETS 2026/
+     READING.pdf             all tests of the book
+     READING ANSWERS.pdf
+     LISTENING.pdf
+     LISTENING ANSWERS.pdf
+     EXPLAIN/
+       RC1.pdf ... RC10.pdf  Reading explanations, the number is the test
+       LC1.pdf ... LC10.pdf  Listening scripts
+     AUDIO/
+       Test 1/
+         01.mp3              question 1
+         32-34.mp3           questions 32 to 34
+   ```
+3. Sign in as an admin, open Papers, choose the certificate and the folder.
+4. Make the questions of one test, check the red questions, then publish.
+
+To make the first admin, run this in the database: `UPDATE users SET role = 'admin' WHERE email = 'you@example.com';`
+
 ## Check
 
 - `npm test`. The tests that need a database are skipped unless `TEST_DATABASE_URL` points to a spare one with the migrations applied.

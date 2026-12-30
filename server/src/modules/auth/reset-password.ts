@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
+import { log } from "../../shared/log.js";
 import { parseEmail } from "./parse-email.js";
 import { hashPassword } from "./password.js";
 import { startSession } from "./session.js";
@@ -38,6 +39,7 @@ export async function resetPassword(req: Request, res: Response) {
      UPDATE users SET password_hash = $2, email_verified_at = coalesce(email_verified_at, now()) WHERE id = $1`,
     [userId, await hashPassword(password)],
   );
+  await log(userId, "Set a new password");
   await startSession(res, userId, false);
   res.json({ ok: true });
 }

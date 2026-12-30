@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
-import { storage } from "./storage.js";
+import { log } from "../../shared/log.js";
+import { storage } from "../../shared/storage.js";
 
 type Paper = {
   testId: number;
@@ -121,7 +122,8 @@ export async function submitPlacement(_req: Request, res: Response) {
     res.status(409).json({ error: "Finish the Listening part first" });
     return;
   }
-  await db.query("UPDATE attempts SET submitted_at = now() WHERE id = $1 AND submitted_at IS NULL", [paper.attemptId]);
+  const { rowCount } = await db.query("UPDATE attempts SET submitted_at = now() WHERE id = $1 AND submitted_at IS NULL", [paper.attemptId]);
+  if (rowCount) await log(res.locals.userId, "Finished the placement test", paper.title);
   res.status(204).end();
 }
 

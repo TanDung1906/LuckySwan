@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "typecheck": "tsc"
   },
   "dependencies": {
@@ -13,9 +14,11 @@
     "react-router": "^7.18.8"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.7.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vite": "^6.4.6"
   }

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { db } from "../../database/pool.js";
 import { parseAnswerKey } from "./answer-key.js";
 import { saveToeicTest } from "./save-test.js";
-import { storage } from "./storage.js";
+import { storage } from "../../shared/storage.js";
 
 const folder = process.argv[2]?.replaceAll("\\", "/").replace(/^storage\//, "").replace(/\/$/, "");
 try {

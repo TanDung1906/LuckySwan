@@ -1,32 +1,14 @@
-import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router";
-import { post } from "../shared/api";
+import { Navigate, NavLink, Outlet } from "react-router";
 import { Cygnet } from "../shared/components/Cygnet";
 import { Logo } from "../shared/components/Logo";
-import type { User, UserContext } from "../shared/user";
+import type { UserContext } from "../shared/user";
+import { useSignedIn } from "./use-signed-in";
 
-/** Header for signed-in pages. Sends visitors without a session to the sign-in page. */
+/** Header for learners. Admins manage the site and do not study, so they go to their own pages. */
 export function AppLayout() {
-  const navigate = useNavigate();
-  const [user, setUser] = useState<User>();
-  const [error, setError] = useState("");
+  const { user, setUser, error, signOut } = useSignedIn();
 
-  useEffect(() => {
-    async function loadUser() {
-      const response = await fetch("/api/auth/me");
-      if (response.status === 401) navigate("/login", { replace: true });
-      else if (response.ok) setUser(await response.json());
-      else throw new Error(`Status ${response.status}`);
-    }
-    loadUser().catch(() => setError("We could not load your page. Refresh to try again."));
-  }, [navigate]);
-
-  async function signOut() {
-    const { status } = await post("/api/auth/logout", {});
-    if (status === 204) navigate("/login", { replace: true });
-    else setError("We could not sign you out. Try again in a moment.");
-  }
-
+  if (user?.role === "admin") return <Navigate to="/admin" replace />;
   return (
     <>
       <header className="wrap app-header">

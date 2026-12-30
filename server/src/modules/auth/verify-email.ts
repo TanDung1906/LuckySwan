@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
 import { sendEmail } from "../../email/send-email.js";
+import { log } from "../../shared/log.js";
 import { parseEmail } from "./parse-email.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import { startSession } from "./session.js";
@@ -29,6 +30,7 @@ export async function sendCode(userId: string, email: string): Promise<CodeStatu
     } catch (error) {
       // The account is already saved, so do not fail the request. Nothing was sent, so do not count it.
       console.error("Could not send the code:", error);
+      await log(userId, "Could not send a code by email", (error as Error).message, "error");
       await db.query(
         `UPDATE email_codes SET expires_at = now(), sends = sends - 1
          WHERE user_id = $1`,
@@ -89,6 +91,7 @@ export async function verifyEmail(req: Request, res: Response) {
   if (!userId) return;
 
   await db.query("UPDATE users SET email_verified_at = now() WHERE id = $1", [userId]);
+  await log(userId, "Confirmed the email");
   await startSession(res, userId, req.body.remember === true);
   res.json({ ok: true });
 }

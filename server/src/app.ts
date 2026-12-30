@@ -1,8 +1,12 @@
-import express from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
+import { adminRoutes } from "./modules/admin/admin.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { certificatesRoutes } from "./modules/certificates/certificates.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
+import { papersRoutes } from "./modules/papers/papers.routes.js";
 import { placementRoutes } from "./modules/tests/placement.routes.js";
+import { requireAdmin, requireUser } from "./shared/current-user.js";
+import { log } from "./shared/log.js";
 
 export const app = express();
 
@@ -12,3 +16,15 @@ app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/certificates", certificatesRoutes);
 app.use("/api/placement-test", placementRoutes);
+app.use("/api/admin", requireUser, requireAdmin, adminRoutes, papersRoutes);
+
+// Express calls this when a route fails. The browser gets no details, the Logs page does.
+app.use(async (error: Error & { status?: number }, req: Request, res: Response, next: NextFunction) => {
+  const status = error.status && error.status < 500 ? error.status : 500;
+  if (status === 500) {
+    console.error(error);
+    await log(res.locals.userId ?? null, "Server error", `${req.method} ${req.path}: ${error.message}`, "error");
+  }
+  if (res.headersSent) return next(error);
+  res.status(status).json({ error: status === 500 ? "Something went wrong" : "We could not read this request" });
+});

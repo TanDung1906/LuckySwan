@@ -24,10 +24,11 @@ export function Login() {
     if (!check(event) || sending) return;
 
     setSending(true);
-    const { status, data } = await post<CodeReply>("/api/auth/login", { ...values, remember });
+    const { status, data } = await post<CodeReply & { blocked?: boolean }>("/api/auth/login", { ...values, remember });
     setSending(false);
 
     if (status === 200) navigate("/");
+    else if (data?.blocked) setServerErrors({ form: "This account is blocked. Ask the admin for help." });
     else if (status === 403 && data) navigate("/verify", { state: toVerifyState(values.email, data, remember) });
     else if (status === 401) setServerErrors({ form: "The email or password is wrong." });
     else setServerErrors({ form: "We could not sign you in. Try again in a moment." });

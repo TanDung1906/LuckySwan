@@ -33,7 +33,7 @@ export async function me(req: Request, res: Response) {
            AND tests.certificate_id = profiles.certificate_id AND submitted_at IS NOT NULL) AS "testDone"
        FROM sessions JOIN users ON users.id = sessions.user_id JOIN profiles ON profiles.user_id = users.id
          LEFT JOIN certificates ON certificates.id = certificate_id
-       WHERE token_hash = $1 AND expires_at > now()`,
+       WHERE token_hash = $1 AND expires_at > now() AND blocked_at IS NULL`,
       [tokenHash],
     );
     if (rows[0]) {

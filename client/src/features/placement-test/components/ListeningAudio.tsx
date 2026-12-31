@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { clock } from "../clock";
+import { clock } from "../../../shared/clock";
 
 type Props = { secondsIn: number; onEnd: () => void };
 

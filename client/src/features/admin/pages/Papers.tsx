@@ -6,7 +6,7 @@ import { Swan } from "../../../shared/components/Logo";
 import { AddBook } from "../components/AddBook";
 import { Line } from "../components/Line";
 import { PublishAll } from "../components/PublishAll";
-import { useAsk } from "../components/use-ask";
+import { useAsk } from "../../../shared/components/use-ask";
 import { JobProgress } from "../job";
 import { useData } from "../use-data";
 import { type PaperState, stateWords } from "../words";

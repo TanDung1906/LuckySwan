@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { post } from "../../../shared/api";
-import { useAsk } from "./use-ask";
+import { useAsk } from "../../../shared/components/use-ask";
 
 type Props = { ready: { id: number; title: string }[]; red: number; checkLink?: string; onDone: () => Promise<void> };
 

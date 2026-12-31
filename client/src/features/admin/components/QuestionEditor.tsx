@@ -5,7 +5,7 @@ import { MarkedText } from "./MarkedText";
 import { type Box, PictureFrame } from "./PictureFrame";
 import { Problem } from "./Problem";
 import { Suggestion } from "./Suggestion";
-import { useAsk } from "./use-ask";
+import { useAsk } from "../../../shared/components/use-ask";
 
 type Question = {
   id: number;

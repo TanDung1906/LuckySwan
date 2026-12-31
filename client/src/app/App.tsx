@@ -13,6 +13,8 @@ import { Questions } from "../features/admin/pages/Questions";
 import { Review } from "../features/admin/pages/Review";
 import { ToCheck } from "../features/admin/pages/ToCheck";
 import { Users } from "../features/admin/pages/Users";
+import { Attempt } from "../features/tests/pages/Attempt";
+import { Tests } from "../features/tests/pages/Tests";
 import { AdminLayout } from "./AdminLayout";
 import { AppLayout } from "./AppLayout";
 import { NotReady } from "./NotReady";
@@ -44,6 +46,8 @@ export function App() {
             <Route element={<AppLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/placement-test" element={<PlacementTest />} />
+              <Route path="/tests" element={<Tests />} />
+              <Route path="/tests/:attemptId" element={<Attempt />} />
               <Route path="*" element={<NotReady />} />
             </Route>
           </Routes>

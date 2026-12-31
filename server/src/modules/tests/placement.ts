@@ -97,7 +97,7 @@ export async function saveAnswer(req: Request, res: Response) {
     `INSERT INTO answers (attempt_id, question_id, option_id)
      SELECT attempts.id, questions.id, options.id
      FROM attempts JOIN test_questions USING (test_id) JOIN questions ON questions.id = test_questions.question_id
-       JOIN parts ON parts.id = part_id JOIN options ON options.question_id = questions.id
+       JOIN parts ON parts.id = questions.part_id JOIN options ON options.question_id = questions.id
      WHERE attempts.id = $1 AND position = $2 AND label = $3 AND submitted_at IS NULL
        AND CASE skill WHEN 'listening' THEN reading_started_at IS NULL
          ELSE reading_started_at > now() - interval '76 minutes' END

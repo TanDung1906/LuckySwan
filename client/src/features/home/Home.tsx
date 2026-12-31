@@ -45,8 +45,9 @@ export function Home() {
           {certificate && testDone ? (
             <>
               <h1>You know your {certificate} level</h1>
-              <p className="soft">Next, set your goal. We are still building that page.</p>
-              <Link className="button main" to="/placement-test">See your result</Link>
+              <p className="soft">Now practice with real papers, one part at a time.</p>
+              <Link className="button main" to="/tests">Practice</Link>
+              <Link className="button" to="/placement-test">See your result</Link>
             </>
           ) : certificate ? (
             <>

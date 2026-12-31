@@ -79,6 +79,7 @@ client/src/
     auth/
     home/
     placement-test/
+    tests/          practice by part, and timed exams
   shared/           used by two or more features
 server/
   migrations/       database changes, in order; never edit one that has run

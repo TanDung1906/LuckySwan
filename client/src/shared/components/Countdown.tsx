@@ -4,7 +4,7 @@ import { clock } from "../clock";
 type Props = { seconds: number; onEnd: () => void };
 
 /** Counts down to a fixed moment, so a sleeping tab still shows the right time. */
-export function ReadingClock({ seconds, onEnd }: Props) {
+export function Countdown({ seconds, onEnd }: Props) {
   const [end] = useState(() => Date.now() + seconds * 1000);
   const [left, setLeft] = useState(seconds);
   const latestOnEnd = useRef(onEnd);

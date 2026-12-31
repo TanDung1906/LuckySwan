@@ -1,9 +1,9 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Cygnet } from "../../../shared/components/Cygnet";
+import { Cygnet } from "./Cygnet";
 
 export type Question = { title: string; text: ReactNode; list?: string[]; action: string };
 
-/** Asks before something important, in our own pop-up. `await ask(...)` is true when the admin agrees. Put `popup` on the page. */
+/** Asks before something important, in our own pop-up. `await ask(...)` is true when the user agrees. Put `popup` on the page. */
 export function useAsk() {
   const [open, setOpen] = useState<Question & { answer: (yes: boolean) => void }>();
   const ask = (question: Question) => new Promise<boolean>((answer) => setOpen({ ...question, answer }));

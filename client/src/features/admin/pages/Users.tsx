@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { post } from "../../../shared/api";
 import { SearchBox } from "../components/SearchBox";
-import { type Question, useAsk } from "../components/use-ask";
+import { type Question, useAsk } from "../../../shared/components/use-ask";
 import { useData } from "../use-data";
 import { formatTime } from "../words";
 import "../admin.css";

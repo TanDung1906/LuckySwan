@@ -3,7 +3,7 @@ import { post } from "../../../shared/api";
 import type { Placement } from "../types";
 import { AnswerSheet } from "./AnswerSheet";
 import { ListeningAudio } from "./ListeningAudio";
-import { ReadingClock } from "./ReadingClock";
+import { Countdown } from "../../../shared/components/Countdown";
 
 type Props = { placement: Placement; onNext: () => Promise<void> };
 
@@ -54,7 +54,7 @@ export function TestPaper({ placement, onNext }: Props) {
         <div className="test-top">
           <h2>{listening ? "Listening" : "Reading"}</h2>
           {listening && hasAudio && <ListeningAudio secondsIn={secondsIn ?? 0} onEnd={next} />}
-          {!listening && <ReadingClock seconds={secondsLeft ?? 0} onEnd={next} />}
+          {!listening && <Countdown seconds={secondsLeft ?? 0} onEnd={next} />}
           <p className="soft">{questions.length - empty} of {questions.length} answered</p>
           <p className="error" role="alert">{error}</p>
         </div>

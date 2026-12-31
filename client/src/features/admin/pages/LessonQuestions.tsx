@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { levels, stages } from "../../../shared/stages";
 import { LessonQuestion, type Question } from "../components/LessonQuestion";
-import { SearchBox } from "../components/SearchBox";
+import { SearchBox } from "../../../shared/components/SearchBox";
 import { useData } from "../use-data";
 import "../admin.css";
 

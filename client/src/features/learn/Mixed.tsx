@@ -5,14 +5,14 @@ import type { Word } from "./gap";
 import type { Question } from "./types";
 import { t, tName } from "../../shared/language";
 
-export type Block = { id: number; title: string; questions: Question[] };
+export type Block = { id: number; title: string; questions: Question[]; api?: string };
 export type Right = { right: number; total: number };
 
 /** Words and lessons in one practice: the words first, then each lesson. */
-export function Mixed({ words, lessons, onEnd }: { words: Word[]; lessons: Block[]; onEnd: (result: Right) => void }) {
+export function Mixed({ words, lessons, lastLabel = t("Finish"), onEnd }: { lastLabel?: string; words: Word[]; lessons: Block[]; onEnd: (result: Right) => void }) {
   const [at, setAt] = useState(words.length ? -1 : 0); // -1 is the words
   const [sum, setSum] = useState<Right>({ right: 0, total: 0 });
-  const endLabel = at === lessons.length - 1 ? t("Finish") : t("Next");
+  const endLabel = at === lessons.length - 1 ? lastLabel : t("Next");
   useEffect(() => { window.scrollTo(0, 0); }, [at]);
 
   function next(right: number, total: number) {
@@ -27,7 +27,7 @@ export function Mixed({ words, lessons, onEnd }: { words: Word[]; lessons: Block
   return (
     <>
       <p className="mixed-title">{tName(lesson.title)}</p>
-      <Practice key={lesson.id} api={`/api/lessons/${lesson.id}`} title={tName(lesson.title)} questions={lesson.questions} endLabel={endLabel} onEnd={(result) => next(result.right, result.total)} />
+      <Practice key={lesson.id} api={lesson.api ?? `/api/lessons/${lesson.id}`} title={tName(lesson.title)} questions={lesson.questions} endLabel={endLabel} onEnd={(result) => next(result.right, result.total)} />
     </>
   );
 }

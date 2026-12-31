@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { DucklingFromSide } from "../../../shared/components/Cygnet";
+import { Egg } from "../../../shared/components/Egg";
 import { t, type Text } from "../../../shared/language";
 import { levels } from "../../../shared/stages";
 import type { Today } from "../../../shared/today";
@@ -61,14 +62,6 @@ export function Progress({ progress, tasks }: { progress: Today["progress"]; tas
 
 /** Every finished thing hatches. */
 const Duckling = () => <svg viewBox="-6 -22 86 86" aria-hidden="true"><DucklingFromSide /></svg>;
-
-/** Not done yet: an egg like the ones in the nest. */
-const Egg = () => (
-  <svg viewBox="-38 -48 76 96" aria-hidden="true">
-    <path d="M0 -44C20 -44 33 -12 33 10C33 32 18 44 0 44S-33 32 -33 10C-33 -12 -20 -44 0 -44Z" fill="#fffaf0" stroke="#d9b08c" strokeWidth="5" />
-    <g fill="#ffc3d3"><circle cx="-12" cy="-14" r="6" /><circle cx="13" cy="4" r="7" /><circle cx="-10" cy="22" r="5" /></g>
-  </svg>
-);
 
 /** It walks to the right, one step for each day. */
 function Footprint() {

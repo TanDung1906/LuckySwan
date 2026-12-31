@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router";
 import { DucklingFromSide, RunningDuckling } from "../../shared/components/Cygnet";
 import type { UserContext } from "../../shared/user";
 import { Lily } from "./Lily";
-import { levels, stages } from "../../shared/stages";
+import { levels, parts, stages } from "../../shared/stages";
 import type { LessonItem } from "./types";
 import { t, tName, type Text } from "../../shared/language";
 import "./learn.css";
@@ -16,7 +16,7 @@ export function Learn() {
   const [data, setData] = useState<{ lessons: LessonItem[]; level: number; open: number; next: number | null }>();
   const [error, setError] = useState("");
   const [search, setSearch] = useSearchParams();
-  const list = useRef<HTMLOListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
 
   const asked = search.get("level");
   useEffect(() => {
@@ -39,7 +39,7 @@ export function Learn() {
   useEffect(() => {
     const row = list.current;
     const button = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (row && button) row.scrollLeft += button.getBoundingClientRect().left - row.getBoundingClientRect().left - 60;
+    if (row && button) row.scrollLeft += button.getBoundingClientRect().left - row.getBoundingClientRect().left - 130; // the name of the part stays in view
   }, [data, open]);
 
   if (!data) return error ? <p className="wrap error" role="alert">{error}</p> : <div className="loading" role="status"><RunningDuckling />{t("Loading your lessons...")}</div>;
@@ -58,6 +58,9 @@ export function Learn() {
   const isDone = (stage: number) => (stage === 1 ? user.testDone : inStage(stage).length > 0 && inStage(stage).every((lesson) => lesson.state === "known"));
   const shown = inStage(open);
   const ready = shown.filter((lesson) => lesson.ready).length;
+  const known = shown.filter((lesson) => lesson.state === "known").length;
+  // Who knows the basics takes the first test. After it, the next stage with lessons.
+  const after = inLevel.find((stage) => stage > open && inStage(stage).length > 0);
   const { name, about, link } = stages[open];
 
   return (
@@ -75,29 +78,41 @@ export function Learn() {
       <div className="levels">
         <div role="group" aria-label={t("Your score now and your goal")}>
           {levels.map(({ name, score }, index) => (
-            <button key={name} type="button" disabled={index + 1 > data.open} aria-pressed={index + 1 === level} onClick={() => setSearch({ level: String(index + 1) }, { replace: true })}>{t(name)}<small>{t(score)}</small></button>
+            <button key={name} type="button" disabled={index + 1 > data.open} aria-pressed={index + 1 === level} onClick={() => setSearch({ level: String(index + 1) }, { replace: true })}>{t(name)}{index + 1 > data.open && <Lock />}<small>{t(score)}</small></button>
           ))}
         </div>
-        <p className="soft">{t(levels[level - 1].about)}{data.open < 4 && ` ${t("Higher levels open when you finish this one, or take a test.")}`}</p>
+        <p className="soft">{level === data.open && level < 4 ? <>{t("Learn every lesson here once to open the next level, or")} <Link to="/tests">{t("take a test")}</Link>.</> : t(levels[level - 1].about)}</p>
       </div>
       <div className="learn-body">
-        <ol className="stages" ref={list}>
-          {inLevel.map((index, place) => ({ stage: stages[index], index, place })).map(({ stage, index, place }) => (
-            <li key={stage.name} className={isDone(index) ? "done" : index === current ? "now" : ""}>
-              <button type="button" aria-pressed={index === open} aria-label={`${t(stage.name)}${isDone(index) ? t(", done") : ""}`} onClick={() => setSearch({ level: String(level), stage: String(index) }, { replace: true })}>
-                <i>{isDone(index) ? "✓" : place + 1}</i>
-                <span>{t(stage.name)}</span>
-                {index === current && <svg viewBox="-6 -22 86 86" aria-hidden="true"><DucklingFromSide /></svg>}
-              </button>
-            </li>
-          ))}
-        </ol>
+        <div className="stages" ref={list}>
+          {parts.map(({ name, from, to }) => {
+            const own = inLevel.filter((index) => index >= from && index <= to);
+            return own.length > 0 && (
+              <section key={name} aria-label={t(name)}>
+                <h2>{t(name)}</h2>
+                <ol start={inLevel.indexOf(own[0]) + 1}>
+                  {own.map((index) => (
+                    <li key={index} className={isDone(index) ? "done" : index === current ? "now" : ""}>
+                      <button type="button" aria-pressed={index === open} aria-label={`${t(stages[index].name)}${isDone(index) ? t(", done") : ""}`} onClick={() => setSearch({ level: String(level), stage: String(index) }, { replace: true })}>
+                        <i>{isDone(index) ? "✓" : inLevel.indexOf(index) + 1}</i>
+                        <span>{t(stages[index].name)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            );
+          })}
+        </div>
         <section className="pond" aria-labelledby="stage">
           <div className="pond-top">
             <h2 id="stage">{t(name)}</h2>
-            {ready > 0 && <span>{t("{n} of {all} known", { n: shown.filter((lesson) => lesson.state === "known").length, all: shown.length })}</span>}
+            {ready > 0 && <span>{t("{n} of {all} known", { n: known, all: shown.length })}</span>}
           </div>
-          <p>{t(about)}</p>
+          {ready > 0 && <div className="bloom-bar" aria-hidden="true" style={{ "--done": known / shown.length } as CSSProperties}><Lily state={known === shown.length ? "known" : "once"} /></div>}
+          <p>{t(about)} {open === 0 && (!user.testDone
+            ? <Link className="button small" to="/tests">{t("Take the first test")}</Link>
+            : after && <Link className="button small" to={`/learn?level=${level}&stage=${after}`} replace>{t("Go to {name}", { name: t(stages[after].name) })}</Link>)}</p>
           {link && <Link className="button main" to={link.to}>{t(link.text)}</Link>}
           {shown.length > 0 && (ready > 0 ? (
             <div className="legend soft">
@@ -114,7 +129,8 @@ export function Learn() {
                     {lesson.ready ? (
                       <Link className={lesson.id === data.next ? "pad next-one" : "pad"} to={`/learn/${lesson.id}`}>
                         <Lily state={lesson.state} />
-                        <span>{tName(lesson.title)}{lesson.due && <small>{t("Review today")}</small>}<span className="hidden">, {t(words[lesson.state])}</span></span>
+                        <span>{tName(lesson.title)}{lesson.due ? <small>{t("Review today")}</small> : lesson.id === data.next && <small>{t("Next lesson")}</small>}<span className="hidden">, {t(words[lesson.state])}</span></span>
+                        {lesson.id === data.next && <svg className="pad-duck" viewBox="-6 -22 86 86" aria-hidden="true"><DucklingFromSide /></svg>}
                       </Link>
                     ) : <span className="pad"><Lily state="new" /><span>{tName(lesson.title)}<span className="hidden">{t(", not ready yet")}</span></span></span>}
                   </li>
@@ -127,3 +143,5 @@ export function Learn() {
     </main>
   );
 }
+
+const Lock = () => <svg className="lock" viewBox="0 0 14 16" aria-hidden="true"><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" /><rect x="1.5" y="7" width="11" height="8" rx="2.2" fill="currentColor" /></svg>;

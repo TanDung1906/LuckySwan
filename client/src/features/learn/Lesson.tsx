@@ -6,7 +6,8 @@ import { notify } from "../../shared/notify";
 import { LessonText } from "./LessonText";
 import { Lily } from "./Lily";
 import { Practice } from "./Practice";
-import type { LessonData, Question, Result } from "./types";
+import { Checked, QuickCheck } from "./QuickCheck";
+import type { CheckResult, LessonData, Question, Result } from "./types";
 import { t, tName } from "../../shared/language";
 import "./learn.css";
 
@@ -16,7 +17,7 @@ export function Lesson() {
   return <OneLesson key={lessonId} id={lessonId} />;
 }
 
-/** Read the lesson, practice it, then see how it went. */
+/** Read the lesson, practice it, answer a quick check, then see how it went. */
 function OneLesson({ id }: { id: string }) {
   const api = `/api/lessons/${encodeURIComponent(id)}`;
   const [lesson, setLesson] = useState<LessonData>();
@@ -24,6 +25,7 @@ function OneLesson({ id }: { id: string }) {
   const [error, setError] = useState("");
   const [questions, setQuestions] = useState<Question[]>(); // empty while reading the lesson
   const [result, setResult] = useState<Result>();
+  const [check, setCheck] = useState<CheckResult | null>(); // null when there was nothing to check
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ function OneLesson({ id }: { id: string }) {
       })
       .catch(() => setError(t("We could not load this lesson. Refresh to try again.")));
   }, [api]);
-  useEffect(() => { window.scrollTo(0, 0); }, [questions, result]);
+  useEffect(() => { window.scrollTo(0, 0); }, [questions, result, check]);
 
   async function start() {
     setBusy(true);
@@ -57,7 +59,7 @@ function OneLesson({ id }: { id: string }) {
 
   const { body } = lesson;
   const title = tName(lesson.title);
-  if (result) return <TheEnd title={title} result={result} onAgain={() => { setResult(undefined); setQuestions(undefined); }} />;
+  if (result && check !== undefined) return <TheEnd title={title} result={result} check={check} onAgain={() => { setResult(undefined); setCheck(undefined); setQuestions(undefined); }} />;
   return (
     <>
       <title>{`${title} - LuckySwan`}</title>
@@ -66,13 +68,14 @@ function OneLesson({ id }: { id: string }) {
           <Link className="button small" to="/learn">{t("All lessons")}</Link>
           <ol>
             <li aria-current={questions ? undefined : "step"}>{t("Learn")}</li>
-            <li aria-current={questions ? "step" : undefined}>{t("Practice")}</li>
+            <li aria-current={questions && !result ? "step" : undefined}>{t("Practice")}</li>
+            <li aria-current={result ? "step" : undefined}>{t("Quick check")}</li>
           </ol>
         </div>
       </div>
       <main className="wrap">
         <div className={questions ? "lesson practicing" : "lesson"}>
-          {questions ? <Practice api={api} title={title} questions={questions} onEnd={setResult} /> : (
+          {result ? <QuickCheck lessonId={lesson.id} onEnd={(one) => setCheck(one ?? null)} /> : questions ? <Practice<Result> api={api} title={title} questions={questions} endLabel={t("Next")} onEnd={setResult} /> : (
             <>
               <LessonText title={title} body={body} />
               <button type="button" className="main" disabled={busy} onClick={start}>{t("Practice")}</button>
@@ -84,14 +87,15 @@ function OneLesson({ id }: { id: string }) {
   );
 }
 
-function TheEnd({ title, result, onAgain }: { title: string; result: Result; onAgain: () => void }) {
+function TheEnd({ title, result, check, onAgain }: { title: string; result: Result; check: CheckResult | null; onAgain: () => void }) {
   const { right, total, passed, state, next } = result;
+  const Heading = check ? "h2" : "h1";
   return (
     <main className="wrap">
       <title>{`${title} - LuckySwan`}</title>
       <div className="lesson the-end">
-        <Lily state={state} />
-        <h1>{!passed ? t("Almost there") : state === "known" ? t("Your flower is open") : t("You have a bud")}</h1>
+        {check ? <Checked result={check} /> : <Lily state={state} />}
+        <Heading className="flower-title">{check && <Lily state={state} />}{!passed ? t("Almost there") : state === "known" ? t("Your flower is open") : t("You have a bud")}</Heading>
         <p>{t("{title}: {n} of {all} right the first time.", { title, n: right, all: total })}</p>
         <p className="soft">
           {!passed ? t("You need 80% right. Read the lesson once more.") : state === "known" ? t("We ask you again in a few days, so you do not forget it.") : t("Do well again on another day and the flower opens.")}

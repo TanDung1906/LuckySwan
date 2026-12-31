@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { SearchBox } from "../components/SearchBox";
+import { SearchBox } from "../../../shared/components/SearchBox";
 import { useData } from "../use-data";
 import "../admin.css";
 

@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getLanguage, setLanguage, t, tName } from "./language";
+import { getLanguage, meaningOf, setLanguage, t, tName } from "./language";
 import { vi } from "./vi";
 
 test("shows Vietnamese first, and English after a change", () => {
   assert.equal(getLanguage(), "vi");
   assert.equal(t("Word {n} of {all}", { n: 2, all: 12 }), "Từ 2/12");
-  assert.deepEqual([tName("Contracts"), tName("However, therefore")], ["Hợp đồng", "However, therefore"]);
+  assert.deepEqual([tName("Nouns"), tName("However, therefore")], ["Danh từ", "However, therefore"]);
   setLanguage("en");
   assert.equal(t("Word {n} of {all}", { n: 2, all: 12 }), "Word 2 of 12");
-  assert.equal(tName("Contracts"), "Contracts");
+  assert.equal(tName("Nouns"), "Nouns");
+  assert.equal(meaningOf("Company rules"), "Nội quy công ty");
   setLanguage("vi");
 });
 

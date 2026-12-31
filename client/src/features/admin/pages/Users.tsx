@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { act } from "../../../shared/notify";
-import { SearchBox } from "../components/SearchBox";
+import { SearchBox } from "../../../shared/components/SearchBox";
 import { type Question, useAsk } from "../../../shared/components/use-ask";
 import { useData } from "../use-data";
 import { formatTime } from "../words";

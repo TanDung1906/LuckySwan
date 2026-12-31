@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /** Searches a moment after the last key, not on every key. */
-export function SearchBox({ label, onSearch }: { label: string; onSearch: (text: string) => void }) {
+export function SearchBox({ label, placeholder, onSearch }: { label: string; placeholder?: string; onSearch: (text: string) => void }) {
   const [text, setText] = useState<string>();
   useEffect(() => {
     if (text === undefined) return;
@@ -13,7 +13,7 @@ export function SearchBox({ label, onSearch }: { label: string; onSearch: (text:
   return (
     <label>
       {label}
-      <input type="search" value={text ?? ""} maxLength={100} onChange={(event) => setText(event.target.value)} />
+      <input type="search" placeholder={placeholder} value={text ?? ""} maxLength={100} onChange={(event) => setText(event.target.value)} />
     </label>
   );
 }

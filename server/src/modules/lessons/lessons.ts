@@ -58,7 +58,7 @@ export async function getLessons(req: Request, res: Response) {
   res.json({ lessons: lessons.map(({ days, ...lesson }) => lesson), level, open, next: findNext(lessons, level) });
 }
 
-const idOf = (req: Request) => (/^\d{1,9}$/.test(String(req.params.id)) ? Number(req.params.id) : 0);
+export const idOf = (req: Request) => (/^\d{1,9}$/.test(String(req.params.id)) ? Number(req.params.id) : 0);
 
 export async function getLesson(req: Request, res: Response) {
   const { rows } = await db.query(
@@ -70,7 +70,7 @@ export async function getLesson(req: Request, res: Response) {
   else res.status(404).json({ error: "This lesson is not ready yet" });
 }
 
-type Row = {
+export type Row = {
   id: string;
   part: string;
   kind: Kind;
@@ -85,12 +85,15 @@ type Row = {
   hasPicture: boolean;
 };
 
+/** What a page needs to show and grade a question. */
+export const QUESTION = `questions.id, parts.name AS part, kind, prompt, accepted, explanation,
+  coalesce((SELECT json_agg(json_build_object('label', label, 'content', content, 'correct', is_correct) ORDER BY label) FROM options WHERE question_id = questions.id), '[]') AS choices,
+  passage_id AS "passageId", passages.content AS text, passages.audio_path IS NOT NULL AS "hasAudio", passages.image_path IS NOT NULL AS "hasPicture"`;
+
 /** The questions of one practice: those the user has seen least come first. The same ones come back after a refresh. */
 async function getQuestions({ attemptId, lessonId, size }: Work, userId: string) {
   const { rows } = await db.query<Row>(
-    `SELECT questions.id, parts.name AS part, kind, prompt, accepted, explanation, coalesce(options.is_correct, answers.is_right) AS "isRight",
-       coalesce((SELECT json_agg(json_build_object('label', label, 'content', content, 'correct', is_correct) ORDER BY label) FROM options WHERE question_id = questions.id), '[]') AS choices,
-       passage_id AS "passageId", passages.content AS text, passages.audio_path IS NOT NULL AS "hasAudio", passages.image_path IS NOT NULL AS "hasPicture"
+    `SELECT ${QUESTION}, coalesce(options.is_correct, answers.is_right) AS "isRight"
      FROM questions JOIN parts ON parts.id = part_id LEFT JOIN passages ON passages.id = passage_id
        LEFT JOIN answers ON answers.question_id = questions.id AND attempt_id = $1 LEFT JOIN options ON options.id = option_id
      WHERE lesson_id = $2 AND status = 'reviewed'
@@ -103,6 +106,33 @@ async function getQuestions({ attemptId, lessonId, size }: Work, userId: string)
 
 /** Part 1 and 2 are only heard, and the script of a talk would give the answers away. */
 const onlyHeard = (row: Row) => row.part === "Part 1" || row.part === "Part 2";
+
+/** A question for the page. The right answer stays on the server. */
+export const withoutAnswer = (row: Row) => ({
+  id: row.id,
+  kind: row.kind,
+  prompt: onlyHeard(row) ? null : row.prompt,
+  answered: row.isRight,
+  choices: row.choices.map(({ label, content }) => ({ label, content: onlyHeard(row) ? null : content })),
+  passage: row.passageId && { id: row.passageId, text: row.hasAudio ? null : row.text, hasAudio: row.hasAudio, hasPicture: row.hasPicture },
+});
+
+/** Whether the answer is right, or undefined with an error when it is not an answer to this question. */
+export function grade(question: Row | undefined, { label, text }: { label?: unknown; text?: unknown }, res: Response) {
+  const isTyped = question !== undefined && question.kind !== "choice";
+  const isFine = isTyped ? typeof text === "string" && text.trim() !== "" && text.length <= 300 : question?.choices.some((choice) => choice.label === label);
+  if (question && isFine) return isTyped ? isAccepted(text as string, question.accepted) : question.choices.some((choice) => choice.correct && choice.label === label);
+  res.status(400).json({ error: isTyped ? "Write an answer" : "Choose an answer" });
+}
+
+/** What the page shows after an answer. */
+export const explain = (question: Row, isRight: boolean) => ({
+  isRight,
+  correct: question.kind !== "choice" ? question.accepted[0] : (question.choices.find((choice) => choice.correct)?.label ?? null),
+  explanation: question.explanation,
+  heard: onlyHeard(question) ? { prompt: question.prompt, choices: question.choices.map((choice) => choice.content) } : null,
+  script: question.hasAudio && !onlyHeard(question) ? question.text : null,
+});
 
 async function findOpen(userId: string, lessonId: number): Promise<Work | undefined> {
   const { rows } = await db.query<Work>(`SELECT id AS "attemptId", lesson_id AS "lessonId", size FROM attempts WHERE user_id = $1 AND lesson_id = $2 AND submitted_at IS NULL`, [userId, lessonId]);
@@ -124,14 +154,7 @@ export async function openPractice(userId: string, lessonId: number, size: numbe
     [userId, lessonId, size],
   );
   const work = await findOpen(userId, lessonId);
-  return work && (await getQuestions(work, userId)).map((row) => ({
-    id: row.id,
-    kind: row.kind,
-    prompt: onlyHeard(row) ? null : row.prompt,
-    answered: row.isRight,
-    choices: row.choices.map(({ label, content }) => ({ label, content: onlyHeard(row) ? null : content })),
-    passage: row.passageId && { id: row.passageId, text: row.hasAudio ? null : row.text, hasAudio: row.hasAudio, hasPicture: row.hasPicture },
-  }));
+  return work && (await getQuestions(work, userId)).map(withoutAnswer);
 }
 
 export async function startPractice(req: Request, res: Response) {
@@ -146,13 +169,9 @@ export async function answerPractice(req: Request, res: Response) {
   const work = await findWork(req, res);
   if (!work) return;
   const question = (await getQuestions(work, res.locals.userId)).find((one) => one.id === questionId);
-  const isTyped = question !== undefined && question.kind !== "choice";
-  const isFine = isTyped ? typeof text === "string" && text.trim() !== "" && text.length <= 300 : question?.choices.some((choice) => choice.label === label);
-  if (!question || !isFine) {
-    res.status(400).json({ error: isTyped ? "Write an answer" : "Choose an answer" });
-    return;
-  }
-  const isRight = isTyped ? isAccepted(text, question.accepted) : question.choices.some((choice) => choice.correct && choice.label === label);
+  const isRight = grade(question, { label, text }, res);
+  if (!question || isRight === undefined) return;
+  const isTyped = question.kind !== "choice";
   await db.query(
     isTyped
       ? "INSERT INTO answers (attempt_id, question_id, text_answer, is_right) VALUES ($1, $2, $3, $4) ON CONFLICT (attempt_id, question_id) DO NOTHING"
@@ -160,13 +179,7 @@ export async function answerPractice(req: Request, res: Response) {
          ON CONFLICT (attempt_id, question_id) DO NOTHING`,
     isTyped ? [work.attemptId, questionId, text, isRight] : [work.attemptId, questionId, label],
   );
-  res.json({
-    isRight,
-    correct: isTyped ? question.accepted[0] : (question.choices.find((choice) => choice.correct)?.label ?? null),
-    explanation: question.explanation,
-    heard: onlyHeard(question) ? { prompt: question.prompt, choices: question.choices.map((choice) => choice.content) } : null,
-    script: question.hasAudio && !onlyHeard(question) ? question.text : null,
-  });
+  res.json(explain(question, isRight));
 }
 
 /** The sound or picture of a question. The path comes from the database, never from the address. */

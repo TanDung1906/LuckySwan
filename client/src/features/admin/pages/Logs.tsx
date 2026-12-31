@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { SearchBox } from "../components/SearchBox";
+import { SearchBox } from "../../../shared/components/SearchBox";
 import { useData } from "../use-data";
 import { formatTime } from "../words";
 import "../admin.css";

@@ -198,3 +198,14 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
   .app > .chat-button { right: 14px; bottom: 12px; width: 72px; height: 75px; }
   #root:has(.chat-button) .notices { bottom: 98px; }
 }
+
+/* A name that stays in English, and what it means. */
+.english { position: relative; display: inline-block; }
+.gloss { font-weight: 400; }
+@media (hover: hover) {
+  .gloss { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: max-content; padding: 5px 12px; border-radius: 10px; background: var(--wine); color: #fff; font: 400 14px/1.4 "Be Vietnam Pro", sans-serif; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .english:hover .gloss, a:hover .gloss, summary:hover .gloss, :focus-visible .gloss { opacity: 1; transition-delay: 1s; } /* not while the mouse only passes by */
+}
+@media (hover: none) {
+  .gloss { display: block; font-size: 14px; line-height: 1.4; opacity: .75; }
+}

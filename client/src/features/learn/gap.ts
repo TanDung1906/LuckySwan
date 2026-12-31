@@ -1,5 +1,8 @@
+import type { State } from "./types";
+
 export type Word = { id: number; topic: string; word: string; kind: string; sound: string; meaning: string; example: string; translation: string };
 export type Topic = { number: number; topic: string; total: number; learned: number; known: number; isToday: boolean };
+export type FoundWord = Word & { number: number; state: State };
 export type TopicWords = Topic & { words: (Word & { learned: boolean })[] };
 
 /** Cuts the example around the word, whatever its capitals. */

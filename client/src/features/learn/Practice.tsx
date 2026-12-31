@@ -7,7 +7,7 @@ import type { Answer, Question, Result } from "./types";
 import { t } from "../../shared/language";
 
 /** One question at a time. A wrong one comes back at the end, until it is right. */
-export function Practice({ api, title, questions, endLabel = t("See result"), onEnd }: { api: string; title: string; questions: Question[]; endLabel?: string; onEnd: (result: Result) => void }) {
+export function Practice<T extends { right: number; total: number } = Result>({ api, title, questions, endLabel = t("See result"), onEnd }: { api: string; title: string; questions: Question[]; endLabel?: string; onEnd: (result: T) => void }) {
   // After a refresh, the practice goes on with what is left.
   const [line, setLine] = useState(() => [...questions.filter((one) => one.answered === null), ...questions.filter((one) => one.answered === false)]);
   const [missed, setMissed] = useState(() => new Set(questions.filter((one) => one.answered === false).map((one) => one.id)));
@@ -33,7 +33,7 @@ export function Practice({ api, title, questions, endLabel = t("See result"), on
       return;
     }
     setBusy(true);
-    const { status, data } = await post<Result>(`${api}/finish`, {});
+    const { status, data } = await post<T>(`${api}/finish`, {});
     if (status === 200 && data) return onEnd(data);
     notify(t("We could not save your result. Your answers are safe. Try again."), "error");
     setBusy(false);

@@ -30,7 +30,7 @@ export function Landing() {
           <h2>{t("How it works")}</h2>
           <ol className="path">
             <li><strong>{t("Find your level")}</strong><span className="soft">{t("One full test with Listening and Reading.")}</span></li>
-            <li><strong>{t("Learn a little every day")}</strong><span className="soft">{t("Twelve words and one lesson. You see the right answer at once, like here.")}</span></li>
+            <li><strong>{t("Learn a little every day")}</strong><span className="soft">{t("One topic of words and one lesson. You see the right answer at once, like here.")}</span></li>
             <li><strong>{t("Test yourself again")}</strong><span className="soft">{t("With a clock, like on the real day.")}</span></li>
           </ol>
         </section>

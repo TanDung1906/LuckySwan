@@ -23,4 +23,6 @@ export type Answer = {
   heard: { prompt: string | null; choices: (string | null)[] } | null; // what the speaker said in Part 1 and 2
   script: string | null;
 };
+export type Quiz = { id: string; questions: Question[] };
+export type CheckResult = { right: number; total: number; again: { id: number; title: string }[] };
 export type Result = { right: number; total: number; passed: boolean; state: State; next: number | null };

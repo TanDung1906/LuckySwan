@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router";
+import { EnglishName } from "../../shared/components/EnglishName";
 import { post } from "../../shared/api";
 import { useAsk } from "../../shared/components/use-ask";
 import { notify } from "../../shared/notify";
@@ -121,14 +122,15 @@ export function Home() {
   );
 }
 
-type Step = { title: string; detail: string; done?: boolean; note?: string; action?: ReactNode };
+type Step = { title: string; detail: ReactNode; done?: boolean; note?: string; action?: ReactNode };
 
 /** What there is to do today, old things first. */
-function planOf({ review, words, lesson }: Today): Step[] {
+function planOf({ review, words, lesson, quiz }: Today): Step[] {
   return [
     ...(review.waits || review.done ? [{ title: t(reviewNames[review.kind]), detail: t("See what you still know."), done: review.done }] : []),
-    ...(words ? [{ title: t("New words"), detail: tName(words.topic), done: words.left === 0, note: t("{n}/{all} words", { n: words.total - words.left, all: words.total }) }] : []),
+    ...(words ? [{ title: t("New words"), detail: <EnglishName>{words.topic}</EnglishName>, done: words.left === 0, note: t("{n}/{all} words", { n: words.total - words.left, all: words.total }) }] : []),
     ...(lesson ? [{ title: t("New lesson"), detail: tName(lesson.title), done: lesson.done, note: `· ${tName(lesson.title)}` }] : []),
+    ...(quiz ? [{ title: t("Quick check"), detail: tName(quiz.title), done: false }] : []),
   ];
 }
 

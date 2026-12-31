@@ -10,7 +10,7 @@ export function Lily({ state }: { state: State }) {
   const isNew = state === "new";
   return (
     <svg className="lily" viewBox="0 13 64 44" aria-hidden="true">
-      <path d="M32 35L58.3 31.2A28 11 0 1 1 51.8 27.2Z" fill={isNew ? "#fff" : "#7fae90"} stroke={isNew ? "#e09db1" : "#5f9374"} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M32 35L58.3 31.2A28 11 0 1 1 51.8 27.2Z" fill={isNew ? "#e3f1e5" : "#7fae90"} stroke={isNew ? "#9cc6a9" : "#5f9374"} strokeWidth="1.6" strokeLinejoin="round" />
       {!isNew && <path d="M32 35L12 38M32 35L26 44M32 35L46 42" stroke="#a9cdb5" strokeWidth="1.4" strokeLinecap="round" />}
       <g className="lily-flower">
         {!isNew && (state === "once" ? bud : flower).map(([angle, color]) => (

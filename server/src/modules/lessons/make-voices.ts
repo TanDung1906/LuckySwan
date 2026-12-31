@@ -60,7 +60,7 @@ async function make(lines: Line[], part: "word" | "example", accent: Accent) {
 }
 
 for (const folder of ["us", "uk", "temp"]) await mkdir(join(storage, "words", folder), { recursive: true });
-const { rows } = await db.query<{ id: number; word: string; example: string }>("SELECT id, word, example FROM words ORDER BY position");
+const { rows } = await db.query<{ id: number; word: string; example: string }>("SELECT id, word, example FROM words WHERE NOT is_hidden ORDER BY position");
 await db.end();
 const jobs: (() => Promise<void>)[] = [];
 for (const part of ["word", "example"] as const) {

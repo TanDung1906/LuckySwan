@@ -26,10 +26,12 @@ test("reviews move further apart, and an early one does not count", () => {
   assert.equal(remember(long, 107).due, true);
 });
 
-test("a bad review closes the flower until the next good day", () => {
-  assert.deepEqual(remember([good(10), good(11), bad(14)], 14), { state: "once", due: false });
-  assert.deepEqual(remember([good(10), good(11), bad(14)], 15), { state: "once", due: true });
-  assert.deepEqual(remember([good(10), good(11), bad(14), good(15)], 15), { state: "known", due: false });
+test("a bad review keeps the flower open, and brings the next review closer", () => {
+  assert.deepEqual(remember([good(10), good(11), bad(14)], 14), { state: "known", due: false });
+  assert.deepEqual(remember([good(10), good(11), bad(14)], 15), { state: "known", due: true });
+  assert.deepEqual(remember([good(10), good(11), bad(14), good(15)], 17), { state: "known", due: false });
+  assert.deepEqual(remember([good(10), good(11), bad(14), good(15)], 18), { state: "known", due: true });
+  assert.deepEqual(remember([good(10), bad(11)], 12), { state: "once", due: true });
 });
 
 test("a word waits longer each time it is right, and starts again when it is wrong", () => {

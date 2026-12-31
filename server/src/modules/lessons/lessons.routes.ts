@@ -2,8 +2,9 @@ import { Router } from "express";
 import { requireTest, requireUser } from "../../shared/current-user.js";
 import { answerPractice, finishPractice, getLesson, getLessons, sendMedia, startPractice } from "./lessons.js";
 import { countLessons, getLessonQuestions, saveLessonQuestion, setHidden } from "./manage.js";
+import { answerQuiz, finishQuiz, sendQuizMedia, startQuiz } from "./quiz.js";
 import { finishReview, getToday, startReview } from "./today.js";
-import { answerWord, getTopic, getWords, saveAccent, sendSound } from "./words.js";
+import { answerWord, findWords, getTopic, getWords, saveAccent, sendSound } from "./words.js";
 
 export const lessonsRoutes = Router();
 
@@ -13,13 +14,23 @@ lessonsRoutes.get("/:id", getLesson);
 lessonsRoutes.post("/:id/start", startPractice);
 lessonsRoutes.post("/:id/answer", answerPractice);
 lessonsRoutes.post("/:id/finish", finishPractice);
+lessonsRoutes.post("/:id/quiz", startQuiz);
 lessonsRoutes.get("/:id/audio/:passageId", sendMedia("audio"));
 lessonsRoutes.get("/:id/picture/:passageId", sendMedia("image"));
+
+export const quizzesRoutes = Router();
+
+quizzesRoutes.use(requireUser, requireTest);
+quizzesRoutes.post("/:id/answer", answerQuiz);
+quizzesRoutes.post("/:id/finish", finishQuiz);
+quizzesRoutes.get("/:id/audio/:passageId", sendQuizMedia("audio"));
+quizzesRoutes.get("/:id/picture/:passageId", sendQuizMedia("image"));
 
 export const wordsRoutes = Router();
 
 wordsRoutes.use(requireUser, requireTest);
 wordsRoutes.get("/", getWords);
+wordsRoutes.get("/find", findWords);
 wordsRoutes.get("/topics/:number", getTopic);
 wordsRoutes.post("/answer", answerWord);
 wordsRoutes.post("/accent", saveAccent);

@@ -7,6 +7,7 @@ export type Today = {
   review: { kind: "day" | "week" | "month"; waits: boolean; done: boolean };
   words: { number: number; topic: string; total: number; left: number } | null;
   lesson: { id: number; title: string; done: boolean } | null;
+  quiz: { id: number; title: string } | null; // the quick check of the lesson of today, while it waits
   progress: {
     best: { id: string; total: number; more: number } | null; // the best of the last three tests, and how much more than the first test
     level: number; // 1 to 4, from the best score, or from the lessons when there is none

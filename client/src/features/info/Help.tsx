@@ -16,7 +16,7 @@ function English() {
       </details>
       <details>
         <summary>What do the flowers in Learn mean?</summary>
-        <p>A leaf is a new lesson. Get 80% right and it grows a bud. Do well again on another day and the flower opens: now you know it. Later we ask you again, so you do not forget.</p>
+        <p>A leaf is a new lesson. Get 80% right and it grows a bud. Do well again on another day and the flower opens: now you know it. Later we ask you again, so you do not forget. A bad day never closes a flower.</p>
       </details>
       <details>
         <summary>Why do I see only the test?</summary>
@@ -24,7 +24,7 @@ function English() {
       </details>
       <details>
         <summary>What do I do each day?</summary>
-        <p>First we ask you what you learned before. Then you get twelve new words and one new lesson, and you practice both together. On the weekend we go over the whole week, and on the last weekend of a month over the whole month.</p>
+        <p>First we ask you what you learned before. Then you get one topic of new words and one new lesson, and you practice both together. On the weekend we go over the whole week, and on the last weekend of a month over the whole month.</p>
       </details>
       <details>
         <summary>I closed the page during a test. Is my work lost?</summary>
@@ -59,7 +59,7 @@ function Vietnamese() {
       </details>
       <details>
         <summary>Những bông hoa trong Bài học nghĩa là gì?</summary>
-        <p>Chiếc lá là bài mới. Làm đúng 80% thì lá mọc nụ. Hôm khác làm tốt lần nữa thì hoa nở, nghĩa là bạn đã thuộc. Sau đó mình vẫn hỏi lại để bạn không quên.</p>
+        <p>Chiếc lá là bài mới. Làm đúng 80% thì lá mọc nụ. Hôm khác làm tốt lần nữa thì hoa nở, nghĩa là bạn đã thuộc. Sau đó mình vẫn hỏi lại để bạn không quên. Hôm nào làm chưa tốt thì hoa vẫn nở.</p>
       </details>
       <details>
         <summary>Sao mình chỉ thấy bài test?</summary>
@@ -67,7 +67,7 @@ function Vietnamese() {
       </details>
       <details>
         <summary>Mỗi ngày mình học những gì?</summary>
-        <p>Đầu tiên là kiểm tra bài cũ. Sau đó bạn học mười hai từ mới, một bài mới, rồi luyện cả hai cùng nhau. Cuối tuần ôn lại cả tuần, cuối tuần cuối cùng của tháng ôn lại cả tháng.</p>
+        <p>Đầu tiên là kiểm tra bài cũ. Sau đó bạn học một chủ đề từ mới, một bài mới, rồi luyện cả hai cùng nhau. Cuối tuần ôn lại cả tuần, cuối tuần cuối cùng của tháng ôn lại cả tháng.</p>
       </details>
       <details>
         <summary>Mình lỡ đóng trang khi đang làm bài thi. Có mất bài không?</summary>

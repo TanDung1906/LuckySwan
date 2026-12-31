@@ -1,4 +1,4 @@
-/** Vietnamese for names in the database: lessons and their groups, topics, kinds of words, certificates. A name that shows English words, such as "However, therefore", is not here. */
+/** Vietnamese for names in the database: lessons and their groups, kinds of words, certificates. A name that shows English words, such as "However, therefore", is not here. */
 export const names: Record<string, string> = {
   "English at work. Listening and Reading, up to 990 points.": "Tiếng Anh trong công việc. Listening và Reading, tối đa 990 điểm.",
   "English for study abroad. Four skills, up to band 9.": "Tiếng Anh để du học. Bốn kỹ năng, tối đa band 9.",
@@ -7,8 +7,8 @@ export const names: Record<string, string> = {
 
   // Basics
   "Sentences": "Câu", "Subject and verb": "Chủ ngữ và động từ", "Be and other verbs": "Động từ be và động từ thường", "Yes/no and wh- questions": "Câu hỏi yes/no và câu hỏi wh-",
-  "Small words": "Các từ nhỏ", "One or many": "Số ít hay số nhiều",
-  "Words": "Từ vựng", "Numbers, times, prices": "Số, giờ và giá tiền", "People, office, shopping": "Con người, văn phòng, mua sắm",
+  "Grammar words": "Từ nhỏ hay dùng", "One or many": "Số ít hay số nhiều",
+  "Everyday words": "Từ thông dụng", "Words": "Từ vựng", "Numbers, times, prices": "Số, giờ và giá tiền", "People, office, shopping": "Con người, văn phòng, mua sắm",
 
   // Grammar
   "Sentence patterns": "Mẫu câu", "Verbs that need no object": "Động từ không cần tân ngữ", "Verb + object": "Động từ + tân ngữ", "Phrases and clauses": "Cụm từ và mệnh đề",
@@ -43,10 +43,14 @@ export const names: Record<string, string> = {
   "Grammar or meaning": "Ngữ pháp hay nghĩa", "Link two sentences": "Nối hai câu", "Who is it, what is this": "Từ này chỉ ai, chỉ cái gì", "Choose a whole sentence": "Chọn cả câu",
   "See the kind of text": "Nhận ra loại văn bản", "Find the right place": "Tìm đúng chỗ", "Find the proof": "Tìm bằng chứng", "Same idea in the text": "Cùng ý trong bài", "Main idea and purpose": "Ý chính và mục đích", "Details": "Chi tiết", "What it suggests": "Ý suy ra", "Not and except": "Câu hỏi not và except", "Word meaning in a text": "Nghĩa của từ trong bài", "Put a sentence in": "Chèn câu vào bài", "Chats": "Tin nhắn", "Two and three texts": "Bài hai và ba đoạn", "Use your time": "Chia thời gian",
 
-  // Topics of words
-  "Accounting": "Kế toán", "Airlines": "Hàng không", "Applying and interviewing": "Ứng tuyển và phỏng vấn", "Banking": "Ngân hàng", "Board meetings and committees": "Họp hội đồng và uỷ ban", "Business planning": "Lập kế hoạch kinh doanh", "Car rentals": "Thuê xe", "Computers": "Máy tính", "Conferences": "Hội nghị", "Contracts": "Hợp đồng",
-  "Cooking as a career": "Nghề nấu ăn", "Correspondence": "Thư từ", "Dentist's office": "Phòng khám nha khoa", "Doctor's office": "Phòng khám bác sĩ", "Eating out": "Ăn ngoài", "Electronics": "Đồ điện tử", "Events": "Sự kiện", "Financial statements": "Báo cáo tài chính", "General travel": "Du lịch", "Health insurance": "Bảo hiểm y tế",
-  "Hiring and training": "Tuyển dụng và đào tạo", "Hospitals": "Bệnh viện", "Hotels": "Khách sạn", "Inventory": "Hàng tồn kho", "Investments": "Đầu tư", "Invoices": "Hoá đơn", "Job advertising and recruiting": "Đăng tuyển và tìm người", "Marketing": "Tiếp thị", "Media": "Truyền thông", "Movies": "Phim ảnh",
-  "Museums": "Bảo tàng", "Music": "Âm nhạc", "Office procedures": "Quy trình văn phòng", "Office technology": "Thiết bị văn phòng", "Ordering lunch": "Đặt bữa trưa", "Ordering supplies": "Đặt vật tư", "Pharmacy": "Nhà thuốc", "Product development": "Phát triển sản phẩm", "Promotions, pensions and awards": "Thăng chức, lương hưu và khen thưởng", "Property and departments": "Mặt bằng và phòng ban",
-  "Quality control": "Kiểm soát chất lượng", "Renting and leasing": "Thuê và cho thuê", "Salaries and benefits": "Lương và phúc lợi", "Selecting a restaurant": "Chọn nhà hàng", "Shipping": "Vận chuyển", "Shopping": "Mua sắm", "Taxes": "Thuế", "Theater": "Nhà hát", "Trains": "Tàu hoả", "Warranties": "Bảo hành",
+  // Stages and topics of words. They stay in English, this is what the mouse shows.
+  "Finding a job": "Tìm việc", "The first week": "Tuần đầu tiên", "Everyday work": "Việc hằng ngày", "Meetings and projects": "Họp và dự án", "Customers": "Khách hàng", "Money": "Tiền bạc", "Business trips": "Đi công tác", "Life and moving up": "Sống và tiến lên",
+  "Reading job ads": "Đọc tin tuyển dụng", "Writing your application": "Viết hồ sơ", "Setting up an interview": "Hẹn phỏng vấn", "Answering interview questions": "Trả lời phỏng vấn", "Accepting a job offer": "Nhận lời mời làm việc",
+  "Meeting your coworkers": "Gặp đồng nghiệp", "Company rules": "Nội quy công ty", "Your own desk": "Bàn làm việc của mình", "Asking for help": "Hỏi và nhờ giúp", "Getting to work": "Đường đi làm",
+  "Writing emails": "Viết email", "Making phone calls": "Gọi điện thoại", "Planning your week": "Sắp xếp lịch", "When machines break": "Máy móc trục trặc", "Meeting a deadline": "Kịp hạn chót",
+  "Getting ready for a meeting": "Chuẩn bị cuộc họp", "Giving your opinion": "Nêu ý kiến", "Sharing the work": "Chia việc", "Reporting results": "Báo cáo kết quả",
+  "Showing a product": "Giới thiệu sản phẩm", "Giving a price": "Báo giá", "Orders and shipping": "Nhận đơn và giao hàng", "Handling complaints": "Xử lý phàn nàn", "Keeping customers": "Giữ chân khách",
+  "Getting paid": "Nhận lương", "At the bank": "Ra ngân hàng", "Paying the bills": "Trả hóa đơn", "Company costs": "Chi phí công ty", "Reading the numbers": "Đọc con số",
+  "Booking a trip": "Đặt vé", "At the airport": "Ở sân bay", "At the hotel": "Nhận phòng", "When a trip is late": "Chuyến đi bị trễ", "Dinner with a partner": "Ăn tối với đối tác",
+  "Weekend shopping": "Mua sắm cuối tuần", "Seeing a doctor": "Đi khám", "Renting a home": "Thuê nhà", "Learning more": "Học thêm", "Getting promoted": "Được thăng chức",
 };

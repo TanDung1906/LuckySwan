@@ -38,5 +38,8 @@ export function t(text: Text, values: Record<string, string | number> = {}): str
   return (language === "vi" ? vi[text] : text).replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all));
 }
 
-/** Names that come from the database, such as lessons and topics. One without a translation stays in English. */
+/** Names that come from the database, such as lessons. One without a translation stays in English. */
 export const tName = (name: string) => (language === "vi" && names[name]) || name;
+
+/** What a name means in Vietnamese, for names that stay in English, such as the topics of words. */
+export const meaningOf = (name: string): string | undefined => names[name];

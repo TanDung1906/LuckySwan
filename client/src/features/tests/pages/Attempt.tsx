@@ -1,5 +1,5 @@
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useNavigate, useOutletContext, useParams } from "react-router";
 import { post } from "../../../shared/api";
 import { notify } from "../../../shared/notify";
 import { Countdown } from "../../../shared/components/Countdown";
@@ -8,8 +8,9 @@ import { useAsk } from "../../../shared/components/use-ask";
 import { AttemptResult } from "../components/AttemptResult";
 import { ExamAudio } from "../components/ExamAudio";
 import { SetView } from "../components/SetView";
-import { examQuestion, start } from "../start";
-import type { AttemptData, Question, QuestionSet } from "../types";
+import type { UserContext } from "../../../shared/user";
+import type { AttemptData, Question } from "../types";
+import { t } from "../../../shared/language";
 import "../tests.css";
 
 /** Another attempt is another page, so nothing of the last one stays. */
@@ -18,12 +19,11 @@ export function Attempt() {
   return <Work key={attemptId} id={attemptId} />;
 }
 
-const saveFailed = "We could not save your answer. Check your connection and choose it again.";
-
-/** Practice, an exam, or the result of one, one set of questions at a time. */
+/** One half of an exam, or its result, one set of questions at a time. */
 function Work({ id }: { id: string }) {
   const api = `/api/tests/attempts/${encodeURIComponent(id)}`;
   const navigate = useNavigate();
+  const { user, setUser } = useOutletContext<UserContext>();
   const [attempt, setAttempt] = useState<AttemptData>();
   const [at, setAt] = useState(0);
   const [missing, setMissing] = useState(false);
@@ -38,14 +38,14 @@ function Work({ id }: { id: string }) {
       if (response.status === 404) return setMissing(true);
       if (!response.ok) throw new Error(`Status ${response.status}`);
       const data: AttemptData = await response.json();
-      const first = data.reached && !data.part
+      const first = data.reached
         ? data.sets.findIndex((set) => set.questions.some((question) => question.number === data.reached))
         : data.sets.findIndex((set) => set.questions.some((question) => !question.chosen));
       setAt(data.done ? 0 : Math.max(0, first));
       setAttempt(data);
       setError("");
     } catch {
-      setError("We could not load this page. Refresh to try again.");
+      setError(t("We could not load this page. Refresh to try again."));
     }
   }, [api]);
   useEffect(() => void load(), [load]);
@@ -53,16 +53,17 @@ function Work({ id }: { id: string }) {
   if (missing) {
     return (
       <main className="wrap not-ready">
-        <h1>This test is not here any more</h1>
-        <Link className="button main" to="/tests">Back to tests</Link>
+        <h1>{t("This test is not here any more")}</h1>
+        <Link className="button main" to="/tests">{t("Back to tests")}</Link>
       </main>
     );
   }
-  if (!attempt) return error ? <p className="wrap error" role="alert">{error}</p> : <div className="loading" role="status"><RunningDuckling />Loading your questions...</div>;
+  if (!attempt) return error ? <p className="wrap error" role="alert">{error}</p> : <div className="loading" role="status"><RunningDuckling />{t("Loading your questions...")}</div>;
 
-  const { sets, part, section, done } = attempt;
-  const isExam = !part && !done;
-  const isListeningExam = isExam && section === "listening";
+  if (attempt.goesOn) return <Navigate to={`/tests/${attempt.otherId}`} replace />;
+
+  const { sets, section, done } = attempt;
+  const isListening = section === "listening";
   const set = sets[at];
   const waiting = sets.flatMap((one) => one.questions).filter((question) => !question.chosen).length;
 
@@ -76,53 +77,49 @@ function Work({ id }: { id: string }) {
     });
   }
 
-  const change = (number: number, next: (set: QuestionSet) => QuestionSet) =>
-    setAttempt((now) => now && { ...now, sets: now.sets.map((one) => (one.questions.some((question) => question.number === number) ? next(one) : one)) });
   const setChosen = (number: number, chosen: string | null) =>
-    change(number, (one) => ({ ...one, questions: one.questions.map((question) => (question.number === number ? { ...question, chosen } : question)) }));
+    setAttempt((now) => now && { ...now, sets: now.sets.map((one) => ({ ...one, questions: one.questions.map((question) => (question.number === number ? { ...question, chosen } : question)) })) });
 
   function choose(number: number, label: string) {
     const before = sets.flatMap((one) => one.questions).find((question) => question.number === number)!.chosen;
     setChosen(number, label);
     saving.current = saving.current.then(async () => {
-      const { status, data } = await post<QuestionSet>(`${api}/answer`, { number, label });
-      if (status === 200 && data) change(number, () => data);
-      else if (status === 409) return load(); // another tab answered it, or the time is over
-      else if (status !== 204) {
+      const { status } = await post(`${api}/answer`, { number, label });
+      if (status === 409) return load(); // the time is over
+      if (status !== 204) {
         setChosen(number, before);
-        return setError(saveFailed);
+        return setError(t("We could not save your answer. Check your connection and choose it again."));
       }
       setError("");
     });
   }
 
   async function finish(sure = false) {
-    if (!sure && (waiting || isExam) && !(await ask({
-      title: isExam ? "Hand in your exam?" : "Finish now?",
-      text: waiting ? `${waiting} ${waiting === 1 ? "question has" : "questions have"} no answer.` : "Every question has an answer.",
-      action: isExam ? "Hand in" : "Finish",
+    if (!sure && !(await ask({
+      title: isListening ? t("Go to Reading?") : t("Hand in your test?"),
+      text: `${t(waiting === 1 ? "1 question has no answer." : waiting ? "{n} questions have no answer." : "Every question has an answer.", { n: waiting })}${isListening ? ` ${t("You cannot come back to Listening.")}` : ""}`,
+      action: isListening ? t("Start Reading") : t("Hand in"),
     }))) return;
     setFinishing(true);
     await saving.current;
-    const { status } = await post(`${api}/finish`, {});
-    if (status === 204) {
-      notify(sure ? "The time is over. Your exam is handed in." : isExam ? "Your exam is handed in." : "Well done! Here is your result.");
+    const { status, data } = await post<{ next: string | null }>(`${api}/finish`, {});
+    if (status === 200 && data?.next) {
+      notify(t("Reading has started. You have 75 minutes."));
+      return navigate(`/tests/${data.next}`, { replace: true });
+    }
+    if (status === 200) {
+      notify(sure ? t("The time is over. Your test is handed in.") : t("Your test is handed in."));
+      setUser({ ...user, testDone: true, canLearn: true });
       await load();
       window.scrollTo(0, 0);
-    } else setError("We could not reach LuckySwan. Your answers are safe. Try again.");
+    } else setError(t("We could not reach LuckySwan. Your answers are safe. Try again."));
     setFinishing(false);
   }
 
   async function leave(event: MouseEvent) {
     event.preventDefault();
-    const text = section === "listening" ? "Your answers are saved. The sound goes on when you come back." : "Your answers are saved, but the clock does not stop.";
-    if (await ask({ title: "Leave the exam?", text, action: "Leave" })) navigate(`/tests?skill=${section}`);
-  }
-
-  async function begin(testId: number, exam: "listening" | "reading" | null) {
-    if (exam && !(await ask(examQuestion(exam)))) return;
-    const page = await start(testId, exam ? null : part);
-    if (page) navigate(page);
+    const text = isListening ? t("Your answers are saved. The sound goes on when you come back.") : t("Your answers are saved, but the clock does not stop.");
+    if (await ask({ title: t("Leave the test?"), text, action: t("Leave") })) navigate("/tests");
   }
 
   const look = (question: Question, index: number) =>
@@ -132,14 +129,14 @@ function Work({ id }: { id: string }) {
 
   return (
     <main className="wrap attempt">
-      <title>{`Test ${attempt.number} ${part ?? section} - LuckySwan`}</title>
+      <title>{`${t("Test {number}", { number: attempt.number })} ${isListening ? "Listening" : "Reading"} - LuckySwan`}</title>
       {popup}
       <div className="attempt-top">
         <div>
-          <Link to={`/tests?skill=${section}`} onClick={isExam ? leave : undefined}>All tests</Link>
-          <strong>{attempt.book} Test {attempt.number}, {part ?? (section === "listening" ? "Listening" : "Reading")}</strong>
+          <Link className="button small" to="/tests" onClick={done ? undefined : leave}>{done ? t("All tests") : t("Leave")}</Link>
+          <strong>{attempt.book} {t("Test {number}", { number: attempt.number })}, {isListening ? "Listening" : "Reading"}</strong>
         </div>
-        {isListeningExam && (
+        {isListening && !done && (
           <ExamAudio
             sets={sets}
             files={api}
@@ -150,25 +147,24 @@ function Work({ id }: { id: string }) {
             }}
           />
         )}
-        {isExam && attempt.secondsLeft !== null && <Countdown seconds={attempt.secondsLeft} onEnd={() => finish(true)} />}
-        {isExam && <button type="button" disabled={finishing} onClick={() => finish()}>Hand in</button>}
+        {!done && attempt.secondsLeft !== null && <Countdown seconds={attempt.secondsLeft} onEnd={() => finish(true)} />}
+        {!done && <button type="button" disabled={finishing} onClick={() => finish()}>{isListening ? t("Go to Reading") : t("Hand in")}</button>}
       </div>
       <p className="error" role="alert">{error}</p>
-      {done && (
-        <AttemptResult attempt={attempt}>
-          {!part && section === "listening" && attempt.otherId && <button type="button" className="main" onClick={() => begin(attempt.otherId!, "reading")}>Go on to Reading</button>}
-          <button type="button" className={part ? "main" : ""} onClick={() => begin(attempt.testId, part ? null : section)}>{part ? "Practice again" : "Take it again"}</button>
+      {done && attempt.score && (
+        <AttemptResult attempt={attempt} score={attempt.score}>
+          <Link className="button main" to="/">{t("Back to Today")}</Link>
+          {attempt.otherId && <Link className="button" to={`/tests/${attempt.otherId}`}>{isListening ? t("See Reading") : t("See Listening")}</Link>}
         </AttemptResult>
       )}
-      <SetView key={at} set={set} files={api} controls={!isExam} locked={(chosen) => done || (part !== null && chosen !== null)} onChoose={choose} />
+      <SetView key={at} set={set} files={api} controls={done} locked={done} onChoose={choose} />
       <div className="attempt-buttons">
-        {at > 0 && <button type="button" onClick={() => show(at - 1)}>Back</button>}
-        {at < sets.length - 1 && <button type="button" className="main" onClick={() => show(at + 1)}>Next</button>}
-        {at === sets.length - 1 && !done && !isExam && <button type="button" className="main" disabled={finishing} onClick={() => finish()}>See result</button>}
+        {at > 0 && <button type="button" onClick={() => show(at - 1)}>{t("Back")}</button>}
+        {at < sets.length - 1 && <button type="button" className="main" onClick={() => show(at + 1)}>{t("Next")}</button>}
       </div>
-      <nav className="numbers" aria-label="Questions">
+      <nav className="numbers" aria-label={t("Questions")}>
         {sets.flatMap((one, index) => one.questions.map((question) => (
-          <button key={question.number} type="button" className={look(question, index)} aria-label={`Question ${question.number}, ${state(question)}`} onClick={() => show(index, question.number)}>
+          <button key={question.number} type="button" className={look(question, index)} aria-label={`${t("Question {number}", { number: question.number })}, ${t(state(question))}`} onClick={() => show(index, question.number)}>
             {question.number}
           </button>
         )))}

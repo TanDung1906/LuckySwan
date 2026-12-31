@@ -34,7 +34,7 @@ export function Overview() {
       </dl>
       {data.errors > 0 && (
         <p className="error">
-          {data.errors} {data.errors === 1 ? "error" : "errors"} in the last 7 days. <Link to="/admin/logs?level=error">See the logs</Link>
+          {data.errors} {data.errors === 1 ? "error" : "errors"} in the last 7 days. <Link className="button small" to="/admin/logs?level=error">See the logs</Link>
         </p>
       )}
       {data.questions === 0 && data.work.length === 0 && (
@@ -75,7 +75,7 @@ export function Overview() {
                 </li>
               ))}
             </ul>
-            <p><Link to="/admin/logs">See all logs</Link></p>
+            <p><Link className="button small" to="/admin/logs">See all logs</Link></p>
           </section>
         </div>
         <section>

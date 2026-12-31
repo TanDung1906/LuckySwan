@@ -4,6 +4,8 @@
 .auth-scene .logo { position: absolute; left: 44px; top: 34px; }
 .auth-form { width: 100%; max-width: 560px; margin: auto; padding: 40px 24px; }
 .auth-form button:not(.eye) { width: 100%; margin-top: 20px; }
+.auth-form .languages { margin: 0 0 24px auto; }
+.auth-form .languages button { width: auto; margin: 0; }
 .auth-form .divider, .auth-form .switch { margin-top: 20px; }
 .auth-form .small { margin-top: 8px; font-size: 15px; }
 .auth-form .divider, .auth-form [role="status"] { text-align: center; }

@@ -101,8 +101,8 @@ function Eye({ x, y }: { x: number; y: number }) {
 /** It runs to the right while the ground slides away under it. Only for waiting, always with text next to it. */
 export function RunningDuckling() {
   return (
-    <svg className="cygnet runner" viewBox="0 -10 214 230" aria-hidden="true">
-      <path className="ground" d="M4 215H210" />
+    <svg className="cygnet runner" viewBox="0 -10 214 236" aria-hidden="true">
+      <path className="ground" d="M4 221H210" />
       <Leg x={86} far />
       <Leg x={94} />
       <g className="runner-body"><SideBody /></g>
@@ -112,7 +112,7 @@ export function RunningDuckling() {
 
 function Leg({ x, far }: { x: number; far?: boolean }) {
   return (
-    <g transform={`translate(${x} 174)`}>
+    <g transform={`translate(${x} 180)`}>
       <path className={far ? "leg far" : "leg"} {...orange} fill={far ? "#e8812c" : orange.fill} d="M-4 0V28C-8 32 -7 38 -3 39C1 41 4 40 5 38C8 41 13 41 15 38C18 40 22 39 23 36C19 30 11 28 4 27V0Z" />
     </g>
   );
@@ -121,18 +121,32 @@ function Leg({ x, far }: { x: number; far?: boolean }) {
 function SideBody() {
   return (
     <>
+      <path {...white} fill="#ffe3eb" d="M20 156C26 134 60 130 92 130S160 136 164 156Z" />
       <path {...down} d="M28 128C38 138 50 134 62 126C84 112 130 114 138 146C142 176 114 190 86 189C52 188 30 164 28 128Z" />
       <path {...down} className="wing" d="M98 140C78 128 56 130 42 140C46 146 52 149 58 150C70 160 90 160 100 154Z" />
-      <path {...white} d="M34 152C18 148 10 136 12 124C24 128 38 138 44 148Z" />
-      <SwanNeck d="M144 164C172 160 156 134 174 128" x={180} y={123} />
-      <path {...white} d="M26 156C24 180 58 188 94 184S162 172 160 154C156 146 146 146 138 152C124 162 104 164 86 164S54 160 44 150C36 144 28 148 26 156Z" />
-      <path {...white} fill="none" stroke="#fff" strokeWidth="15" d="M144 164C169 160 157 136 174 128" />
+      <SideRing />
       <path {...down} fill="none" strokeWidth="4" d="M94 22C84 16 76 14 70 16M102 20C94 10 88 6 80 5M110 20C106 10 102 4 96 0" />
       <path {...down} d="M106 20C144 20 168 46 168 80C168 114 140 130 106 130S42 112 42 78C42 44 70 20 106 20Z" />
       <Eye x={136} y={82} />
       <ellipse cx="118" cy="101" rx="11" ry="7" fill="#ffa9b8" />
       <path {...orange} fill="#c9571c" strokeWidth="2" d="M160 97Q168 107 176 98Z" />
       <path {...orange} d="M159 87C168 83 181 89 186 96C178 102 166 102 157 98Z" />
+    </>
+  );
+}
+
+/** A round swim ring with the head of a swan, a little darker below so it looks full of air. The far side is drawn first in SideBody, behind the duckling. */
+function SideRing() {
+  const ring = "M10 164C10 149 24 143 38 151C58 161 106 163 130 153C142 148 150 146 154 138C157 130 154 122 160 114C166 106 180 104 188 111C195 117 195 127 189 133C183 139 178 142 178 150C178 181 136 194 92 194C46 194 10 186 10 164Z";
+  return (
+    <>
+      <path {...white} d="M18 160C6 154 -1 142 2 130C14 131 28 140 36 152Z" />
+      <path d={ring} fill="#fff" />
+      <path fill="#ffdbe5" d="M12 174C26 187 58 185 92 185C134 185 164 174 178 154C176 182 136 194 92 194C50 194 17 187 12 174Z" />
+      <path {...white} fill="none" d={ring} />
+      <path {...orange} strokeWidth="2" d="M190 114C197 115 203 119 205 124C200 128 194 128 189 127Z" />
+      <circle cx="179" cy="118" r="3.4" fill="#3b1a28" />
+      <ellipse cx="172" cy="126" rx="4.5" ry="3" fill="#ffb7cb" />
     </>
   );
 }

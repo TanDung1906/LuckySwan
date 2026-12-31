@@ -6,6 +6,7 @@ import { ChatButton } from "./ChatButton";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { useSignedIn } from "./use-signed-in";
+import { t } from "../shared/language";
 
 type Props = {
   /** Everyone can read these pages. */
@@ -28,11 +29,11 @@ export function AppLayout({ isOpen = false, visitorPage }: Props) {
       {!page && !error && (
         <div className="loading" role="status">
           <RunningDuckling />
-          Loading your page...
+          {t("Loading your page...")}
         </div>
       )}
       {page}
-      {page && <Footer />}
+      {page && <Footer user={user} />}
       {user && <ChatButton />}
     </div>
   );

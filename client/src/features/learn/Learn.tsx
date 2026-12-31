@@ -3,16 +3,17 @@ import { Link, useOutletContext, useSearchParams } from "react-router";
 import { DucklingFromSide, RunningDuckling } from "../../shared/components/Cygnet";
 import type { UserContext } from "../../shared/user";
 import { Lily } from "./Lily";
-import { levels, stages } from "./stages";
+import { levels, stages } from "../../shared/stages";
 import type { LessonItem } from "./types";
+import { t, tName, type Text } from "../../shared/language";
 import "./learn.css";
 
-const words = { new: "new", once: "learned once", known: "known" };
+const words: Record<LessonItem["state"], Text> = { new: "new", once: "learned once", known: "known" };
 
 /** The way to the exam on the left, the lessons of one stage on the pond. */
 export function Learn() {
   const { user } = useOutletContext<UserContext>();
-  const [data, setData] = useState<{ lessons: LessonItem[]; level: number; next: number | null }>();
+  const [data, setData] = useState<{ lessons: LessonItem[]; level: number; open: number; next: number | null }>();
   const [error, setError] = useState("");
   const [search, setSearch] = useSearchParams();
   const list = useRef<HTMLOListElement>(null);
@@ -22,7 +23,7 @@ export function Learn() {
     fetch(`/api/lessons${asked ? `?level=${encodeURIComponent(asked)}` : ""}`)
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`Status ${response.status}`))))
       .then(setData)
-      .catch(() => setError("We could not load the lessons. Refresh to try again."));
+      .catch(() => setError(t("We could not load the lessons. Refresh to try again.")));
   }, [asked]);
 
   const level = data?.level ?? 1;
@@ -41,14 +42,14 @@ export function Learn() {
     if (row && button) row.scrollLeft += button.getBoundingClientRect().left - row.getBoundingClientRect().left - 60;
   }, [data, open]);
 
-  if (!data) return error ? <p className="wrap error" role="alert">{error}</p> : <div className="loading" role="status"><RunningDuckling />Loading your lessons...</div>;
+  if (!data) return error ? <p className="wrap error" role="alert">{error}</p> : <div className="loading" role="status"><RunningDuckling />{t("Loading your lessons...")}</div>;
   if (!all.length) {
     return (
       <main className="wrap not-ready">
-        <title>Learn - LuckySwan</title>
-        <h1>There are no lessons here yet</h1>
-        <p className="soft">{user.certificate ? `We are still preparing the ${user.certificate} lessons.` : "Choose a certificate first."}</p>
-        <Link className="button main" to="/">Back to Today</Link>
+        <title>{`${t("Learn")} - LuckySwan`}</title>
+        <h1>{t("There are no lessons here yet")}</h1>
+        <p className="soft">{user.certificate ? t("We are still preparing the {certificate} lessons.", { certificate: user.certificate }) : t("Choose a certificate first.")}</p>
+        <Link className="button main" to="/">{t("Back to Today")}</Link>
       </main>
     );
   }
@@ -61,31 +62,31 @@ export function Learn() {
 
   return (
     <main className="wrap learn">
-      <title>Learn - LuckySwan</title>
+      <title>{`${t("Learn")} - LuckySwan`}</title>
       <div className="learn-top">
-        <h1>Learn</h1>
+        <h1>{t("Learn")}</h1>
         {next ? (
           <div className="learn-next">
-            <p><span className="soft">{next.due ? "Time to review" : "Next lesson"}</span><strong>{next.title}</strong></p>
-            <Link className="button main" to={`/learn/${next.id}`}>{next.due ? "Review" : "Start"}</Link>
+            <p><span className="soft">{next.due ? t("Time to review") : t("Next lesson")}</span><strong>{tName(next.title)}</strong></p>
+            <Link className="button main" to={`/learn/${next.id}`}>{next.due ? t("Review") : t("Start")}</Link>
           </div>
-        ) : <p className="soft">Nothing to review today. Come back tomorrow.</p>}
+        ) : <p className="soft">{t("Nothing to review today. Come back tomorrow.")}</p>}
       </div>
       <div className="levels">
-        <div role="group" aria-label="Your score now and your goal">
+        <div role="group" aria-label={t("Your score now and your goal")}>
           {levels.map(({ name, score }, index) => (
-            <button key={name} type="button" aria-pressed={index + 1 === level} onClick={() => setSearch({ level: String(index + 1) }, { replace: true })}>{name}<small>{score}</small></button>
+            <button key={name} type="button" disabled={index + 1 > data.open} aria-pressed={index + 1 === level} onClick={() => setSearch({ level: String(index + 1) }, { replace: true })}>{t(name)}<small>{t(score)}</small></button>
           ))}
         </div>
-        <p className="soft">{levels[level - 1].about}</p>
+        <p className="soft">{t(levels[level - 1].about)}{data.open < 4 && ` ${t("Higher levels open when you finish this one, or take a test.")}`}</p>
       </div>
       <div className="learn-body">
         <ol className="stages" ref={list}>
           {inLevel.map((index, place) => ({ stage: stages[index], index, place })).map(({ stage, index, place }) => (
             <li key={stage.name} className={isDone(index) ? "done" : index === current ? "now" : ""}>
-              <button type="button" aria-pressed={index === open} aria-label={`${stage.name}${isDone(index) ? ", done" : ""}`} onClick={() => setSearch({ level: String(level), stage: String(index) }, { replace: true })}>
+              <button type="button" aria-pressed={index === open} aria-label={`${t(stage.name)}${isDone(index) ? t(", done") : ""}`} onClick={() => setSearch({ level: String(level), stage: String(index) }, { replace: true })}>
                 <i>{isDone(index) ? "✓" : place + 1}</i>
-                <span>{stage.name}</span>
+                <span>{t(stage.name)}</span>
                 {index === current && <svg viewBox="-6 -22 86 86" aria-hidden="true"><DucklingFromSide /></svg>}
               </button>
             </li>
@@ -93,29 +94,29 @@ export function Learn() {
         </ol>
         <section className="pond" aria-labelledby="stage">
           <div className="pond-top">
-            <h2 id="stage">{name}</h2>
-            {ready > 0 && <span>{shown.filter((lesson) => lesson.state === "known").length} of {shown.length} known</span>}
+            <h2 id="stage">{t(name)}</h2>
+            {ready > 0 && <span>{t("{n} of {all} known", { n: shown.filter((lesson) => lesson.state === "known").length, all: shown.length })}</span>}
           </div>
-          <p>{about}</p>
-          {link && <Link className="button main" to={link.to}>{link.text}</Link>}
+          <p>{t(about)}</p>
+          {link && <Link className="button main" to={link.to}>{t(link.text)}</Link>}
           {shown.length > 0 && (ready > 0 ? (
             <div className="legend soft">
-              <span><Lily state="new" />New</span><span><Lily state="once" />Learned once</span><span><Lily state="known" />Known</span>
-              {ready < shown.length && <span>{ready} {ready === 1 ? "lesson is" : "lessons are"} ready, more will come.</span>}
+              <span><Lily state="new" />{t("New")}</span><span><Lily state="once" />{t("Learned once")}</span><span><Lily state="known" />{t("Known")}</span>
+              {ready < shown.length && <span>{t(ready === 1 ? "1 lesson is ready, more will come." : "{n} lessons are ready, more will come.", { n: ready })}</span>}
             </div>
-          ) : <p className="soft">We are still writing these lessons.</p>)}
+          ) : <p className="soft">{t("We are still writing these lessons.")}</p>)}
           {[...new Set(shown.map((lesson) => lesson.group))].map((group) => (
             <div className="pads-group" key={group}>
-              <h3>{group}</h3>
+              <h3>{tName(group)}</h3>
               <ul className="pads">
                 {shown.filter((lesson) => lesson.group === group).map((lesson) => (
                   <li key={lesson.id}>
                     {lesson.ready ? (
                       <Link className={lesson.id === data.next ? "pad next-one" : "pad"} to={`/learn/${lesson.id}`}>
                         <Lily state={lesson.state} />
-                        <span>{lesson.title}{lesson.due && <small>Review today</small>}<span className="hidden">, {words[lesson.state]}</span></span>
+                        <span>{tName(lesson.title)}{lesson.due && <small>{t("Review today")}</small>}<span className="hidden">, {t(words[lesson.state])}</span></span>
                       </Link>
-                    ) : <span className="pad"><Lily state="new" /><span>{lesson.title}<span className="hidden">, not ready yet</span></span></span>}
+                    ) : <span className="pad"><Lily state="new" /><span>{tName(lesson.title)}<span className="hidden">{t(", not ready yet")}</span></span></span>}
                   </li>
                 ))}
               </ul>

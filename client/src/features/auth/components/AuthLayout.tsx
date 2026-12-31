@@ -1,5 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { Logo } from "../../../shared/components/Logo";
+import { ChooseLanguage } from "../../../shared/components/ChooseLanguage";
+import { t } from "../../../shared/language";
 import "../auth.css";
 
 type Props = {
@@ -22,14 +24,15 @@ export function AuthLayout({ title, scene, divider, children }: Props) {
         <div className="scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: scene }} />
       </div>
       <main className="auth-form">
+        <ChooseLanguage />
         <h1>{title}</h1>
         {divider && (
           <>
             <button type="button" onClick={() => setGoogleClicked(true)}>
-              Continue with Google
+              {t("Continue with Google")}
             </button>
             <p className="soft" role="status">
-              {googleClicked && "Google sign-in is not ready yet. Please use your email."}
+              {googleClicked && t("Google sign-in is not ready yet. Please use your email.")}
             </p>
             <p className="soft divider">{divider}</p>
           </>

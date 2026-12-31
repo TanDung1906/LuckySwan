@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAsk } from "../shared/components/use-ask";
 import { act } from "../shared/notify";
+import { getLanguage, setLanguage, t } from "../shared/language";
 import type { User } from "../shared/user";
 
 /** Loads the signed-in user. Sends visitors without a session to the sign-in page, unless they may stay. */
@@ -19,15 +20,20 @@ export function useSignedIn(visitorsMayStay = false) {
         if (visitorsMayStay) setIsVisitor(true);
         else navigate("/login", { replace: true });
       }
-      else if (response.ok) setUser(await response.json());
+      else if (response.ok) {
+        const user: User = await response.json();
+        if (user.role === "admin") setLanguage("en", false);
+        else setLanguage(user.language ?? getLanguage());
+        setUser(user);
+      }
       else throw new Error(`Status ${response.status}`);
     }
-    loadUser().catch(() => setError("We could not load your page. Refresh to try again."));
+    loadUser().catch(() => setError(t("We could not load your page. Refresh to try again.")));
   }, [navigate, visitorsMayStay]);
 
   async function signOut() {
-    if (!(await ask({ title: "Sign out?", text: "Your work is saved.", action: "Sign out" }))) return;
-    if (await act("/api/auth/logout", {}, "You are signed out.")) navigate("/login", { replace: true });
+    if (!(await ask({ title: t("Sign out?"), text: t("Your work is saved."), action: t("Sign out") }))) return;
+    if (await act("/api/auth/logout", {}, t("You are signed out."))) navigate("/login", { replace: true });
   }
 
   return { user, setUser, isVisitor, error, signOut, popup };

@@ -4,9 +4,10 @@ import { Marked, Passage } from "../../shared/components/Passage";
 import { notify } from "../../shared/notify";
 import { Typed } from "./Typed";
 import type { Answer, Question, Result } from "./types";
+import { t } from "../../shared/language";
 
 /** One question at a time. A wrong one comes back at the end, until it is right. */
-export function Practice({ api, title, questions, onEnd }: { api: string; title: string; questions: Question[]; onEnd: (result: Result) => void }) {
+export function Practice({ api, title, questions, endLabel = t("See result"), onEnd }: { api: string; title: string; questions: Question[]; endLabel?: string; onEnd: (result: Result) => void }) {
   // After a refresh, the practice goes on with what is left.
   const [line, setLine] = useState(() => [...questions.filter((one) => one.answered === null), ...questions.filter((one) => one.answered === false)]);
   const [missed, setMissed] = useState(() => new Set(questions.filter((one) => one.answered === false).map((one) => one.id)));
@@ -20,7 +21,7 @@ export function Practice({ api, title, questions, onEnd }: { api: string; title:
     setBusy(true);
     const { status, data } = await post<Answer>(`${api}/answer`, { questionId: question.id, [question.kind === "choice" ? "label" : "text"]: chosen });
     if (status === 200 && data) setAnswer({ chosen, ...data });
-    else notify(status === 409 ? "This practice ended in another tab. Refresh to start again." : "We could not save your answer. Try again.", "error");
+    else notify(status === 409 ? t("This practice ended in another tab. Refresh to start again.") : t("We could not save your answer. Try again."), "error");
     setBusy(false);
   }
   async function next() {
@@ -34,12 +35,12 @@ export function Practice({ api, title, questions, onEnd }: { api: string; title:
     setBusy(true);
     const { status, data } = await post<Result>(`${api}/finish`, {});
     if (status === 200 && data) return onEnd(data);
-    notify("We could not save your result. Your answers are safe. Try again.", "error");
+    notify(t("We could not save your result. Your answers are safe. Try again."), "error");
     setBusy(false);
   }
 
   // Every answer was given before a refresh, only the result is missing.
-  if (!question) return <><h1>{title}</h1><p>You answered every question.</p><button type="button" className="main" disabled={busy} onClick={next}>See result</button></>;
+  if (!question) return <><h1>{title}</h1><p>{t("You answered every question.")}</p><button type="button" className="main" disabled={busy} onClick={next}>{endLabel}</button></>;
   const { id, kind, passage, choices } = question;
   const mark = (label: string) => (!answer ? "" : label === answer.correct ? "right" : label === answer.chosen ? "wrong" : "");
   const said = question.prompt ?? answer?.heard?.prompt;
@@ -47,36 +48,36 @@ export function Practice({ api, title, questions, onEnd }: { api: string; title:
   return (
     <div className={passage && (passage.hasPicture || !passage.hasAudio) ? "practice beside" : "practice"}>
       {passage && (
-        <div className="practice-source">
+        <div className="practice-source" lang="en">
           {passage.hasAudio && <audio key={passage.id} controls autoPlay src={`${api}/audio/${passage.id}`} />}
-          {passage.hasPicture && <img src={`${api}/picture/${passage.id}`} alt="What the question is about" />}
+          {passage.hasPicture && <img src={`${api}/picture/${passage.id}`} alt={t("What the question is about")} />}
           {script && <Passage content={script} />}
         </div>
       )}
       <div>
-        <p className="soft">{missed.has(id) ? "Try this one again" : `Question ${questions.length - line.filter((one) => !missed.has(one.id)).length + 1} of ${questions.length}`}</p>
-        <h1 className="prompt" ref={prompt} tabIndex={-1}>{said ? <Marked text={said} /> : passage?.hasAudio ? "Listen and choose" : "Choose the best answer"}</h1>
+        <p className="soft">{missed.has(id) ? t("Try this one again") : t("Question {n} of {all}", { n: questions.length - line.filter((one) => !missed.has(one.id)).length + 1, all: questions.length })}</p>
+        <h1 className="prompt" ref={prompt} tabIndex={-1} lang={said ? "en" : undefined}>{said ? <Marked text={said} /> : passage?.hasAudio ? t("Listen and choose") : t("Choose the best answer")}</h1>
         {kind === "choice" ? (
-          <div className="picks">
+          <div className="picks" lang="en">
             {choices.map(({ label, content }, index) => (
               <button key={label} type="button" className={mark(label)} disabled={busy || Boolean(answer)} onClick={() => send(label)}>
                 <i>{label}</i>{content ?? answer?.heard?.choices[index]}
               </button>
             ))}
           </div>
-        ) : <Typed key={`${id}-${line.length}`} isSentence={kind === "write"} label={kind === "write" ? "Write the sentence" : "Type the missing words"} busy={busy} answer={answer} onSend={send} />}
+        ) : <Typed key={`${id}-${line.length}`} isSentence={kind === "write"} label={kind === "write" ? t("Write the sentence") : t("Type the missing words")} busy={busy} answer={answer} onSend={send} />}
         <div className="after" role="status">
           {answer && (
             <>
               <p>
-                <strong className={answer.isRight ? "success" : "error"}>{answer.isRight ? "Right." : kind === "choice" ? `The answer is ${answer.correct}.` : <>The answer: {answer.correct}</>}</strong>{" "}
+                <strong className={answer.isRight ? "success" : "error"}>{answer.isRight ? t("Right.") : kind === "choice" ? t("The answer is {answer}.", { answer: answer.correct }) : t("The answer: {answer}", { answer: answer.correct })}</strong>{" "}
                 <span lang="vi">{answer.explanation}</span>
               </p>
-              {!answer.isRight && <p className="soft">You get this one again at the end.</p>}
+              {!answer.isRight && <p className="soft">{t("You get this one again at the end.")}</p>}
             </>
           )}
         </div>
-        {answer && <button type="button" className="main" autoFocus disabled={busy} onClick={next}>{answer.isRight && line.length === 1 ? "See result" : "Next"}</button>}
+        {answer && <button type="button" className="main" autoFocus disabled={busy} onClick={next}>{answer.isRight && line.length === 1 ? endLabel : t("Next")}</button>}
       </div>
     </div>
   );

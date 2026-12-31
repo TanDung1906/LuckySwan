@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { CookieOptions, Request, Response } from "express";
 import { db } from "../../database/pool.js";
-import { hashToken, readTokenHash } from "../../shared/current-user.js";
+import { hashToken, readTokenHash, CAN_LEARN, TEST_DONE } from "../../shared/current-user.js";
 
 const cookie: CookieOptions = {
   httpOnly: true, // JavaScript in the page cannot read it
@@ -28,9 +28,8 @@ export async function me(req: Request, res: Response) {
   const tokenHash = readTokenHash(req);
   if (tokenHash) {
     const { rows } = await db.query(
-      `SELECT display_name AS name, role, certificates.name AS certificate, asked_certificate AS "askedCertificate",
-         EXISTS (SELECT FROM attempts JOIN tests ON tests.id = test_id WHERE attempts.user_id = users.id AND is_placement
-           AND tests.certificate_id = profiles.certificate_id AND submitted_at IS NOT NULL) AS "testDone"
+      `SELECT display_name AS name, role, accent, language, certificates.name AS certificate, asked_certificate AS "askedCertificate",
+         ${TEST_DONE} AS "testDone", ${CAN_LEARN} AS "canLearn"
        FROM sessions JOIN users ON users.id = sessions.user_id JOIN profiles ON profiles.user_id = users.id
          LEFT JOIN certificates ON certificates.id = certificate_id
        WHERE token_hash = $1 AND expires_at > now() AND blocked_at IS NULL`,

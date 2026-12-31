@@ -7,7 +7,8 @@
 .levels { margin-bottom: 32px; }
 .levels div { display: flex; flex-wrap: wrap; gap: 8px 28px; }
 .levels button { padding: 4px 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font: 600 22px/1.4 "Bricolage Grotesque", sans-serif; color: var(--soft); text-align: left; }
-.levels button:hover { color: var(--wine); }
+.levels button:hover:enabled { color: var(--wine); background: none; }
+.levels button:disabled { background: none; opacity: .55; }
 .levels button[aria-pressed="true"] { border-color: var(--rose); color: var(--wine); }
 .levels small { display: block; font: 400 15px/1.4 "Be Vietnam Pro", sans-serif; }
 .levels p { margin-top: 8px; }
@@ -25,6 +26,7 @@
 .stages .now i { border-color: var(--rose); background: var(--rose); color: #fff; }
 .stages svg { width: 48px; margin: -16px -4px -8px auto; }
 
+.lily { overflow: visible; }
 .pond { min-height: 360px; padding: 30px 36px 36px; border-radius: 28px; background: linear-gradient(#ffeaf0, #ffdbe5); }
 .pond-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
 .pond-top h2 { font-size: 30px; }
@@ -33,34 +35,39 @@
 .legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; font-size: 15px; }
 .legend span { display: flex; align-items: center; gap: 8px; }
 .legend .lily { width: 38px; }
-.pads-group { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 20px; padding-top: 20px; margin-top: 20px; border-top: 2px solid #ffc9d7; }
-.pads-group h3 { padding-top: 13px; font: 600 18px/1.3 "Bricolage Grotesque", sans-serif; }
-.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 12px; padding: 0; list-style: none; }
-.pad { display: flex; align-items: center; gap: 12px; height: 100%; padding: 6px 14px 6px 6px; border-radius: 16px; color: var(--soft); font-size: 16px; line-height: 1.35; text-decoration: none; }
-.pad .lily { flex: none; width: 56px; }
+.pads-group { margin-top: 24px; }
+.pads-group h3 { margin-bottom: 10px; font: 600 18px/1.3 "Bricolage Grotesque", sans-serif; }
+.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; padding: 0; list-style: none; }
+.pad { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 60px; padding: 8px 14px 8px 12px; border-radius: 16px; background: rgb(255 255 255 / .5); color: var(--soft); font-size: 16px; line-height: 1.35; text-decoration: none; }
+.pad .lily { flex: none; width: 46px; }
 span.pad .lily { opacity: .5; }
 a.pad { color: inherit; }
-a.pad:hover { background: rgb(255 255 255 / .6); }
+a.pad:hover { background: #fff; }
 a.pad.next-one { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(--rose); }
 .pad small { display: block; color: var(--rose-dark); font-size: 14px; font-weight: 400; }
 
 .lesson-bar { position: sticky; top: var(--header); z-index: 2; border-bottom: 2px solid #f7c4d2; background: #fff; }
 .lesson-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; }
-.lesson-bar a { margin-right: auto; font-size: 16px; }
+.lesson-bar a { margin-right: auto; }
 .lesson-bar ol { display: flex; gap: 28px; margin-bottom: -2px; padding: 0; list-style: none; }
 .lesson-bar li { padding: 15px 0; border-bottom: 3px solid transparent; color: var(--soft); font-size: 16px; }
+.lesson-bar li:has(button) { padding: 0; }
+.lesson-bar button { padding: 15px 0; border: 0; border-radius: 0; background: none; color: inherit; font-size: 16px; font-weight: inherit; }
+.lesson-bar button:hover { color: var(--rose); }
 .lesson-bar li[aria-current] { border-color: var(--rose); color: var(--rose); font-weight: 500; }
 
 .lesson { max-width: 860px; margin: 0 auto; padding-block: 40px 88px; }
 .lesson h1 { margin-bottom: 10px; font-size: 38px; text-wrap: balance; }
+.lesson:has(.cards-one) { padding-block: 24px 40px; }
 .lesson button.main { margin-top: 28px; }
 .cards { display: grid; grid-template-columns: 1fr 1fr; margin-block: 26px 24px; overflow: hidden; border-radius: 24px; }
 .cards > div { padding: 24px 28px; background: var(--petal); }
 .cards > div:nth-child(4n + 2), .cards > div:nth-child(4n + 3) { background: #ffdbe5; }
 .cards h2 { color: var(--rose-dark); font-size: 28px; }
 .example { display: flex; align-items: start; gap: 10px; margin-top: 12px; line-height: 1.5; }
-.example button { display: grid; flex: none; place-items: center; width: 34px; height: 34px; margin-top: -4px; padding: 0; }
-.example svg { width: 11px; fill: var(--rose); }
+.listen { display: grid; flex: none; place-items: center; width: 34px; height: 34px; padding: 0; }
+.listen svg { width: 11px; fill: var(--rose); }
+.example .listen { margin-top: -4px; }
 .example mark { margin-inline: -2px; padding: 1px 2px; border-radius: 4px; background: #fff; color: inherit; font-weight: 500; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
 .lesson .prompt { margin: 6px 0 20px; font: 500 22px/1.5 "Be Vietnam Pro", sans-serif; text-wrap: wrap; }
@@ -98,14 +105,42 @@ a.pad.next-one { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(-
 .typed input.right { border-color: var(--good); }
 .typed input.wrong { border-color: var(--bad); }
 
-.words { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 48px; margin-top: 20px; padding: 0; list-style: none; }
-.words li { padding: 20px 0; border-top: 1.5px solid #f7c4d2; }
-.words h2 { color: var(--rose-dark); font-size: 26px; }
-.words strong { font-weight: 500; }
-.words mark { background: #ffdbe5; }
-.words .example + p { margin-left: 44px; }
-.words .soft { font-size: 16px; }
-.words-count { float: right; }
+.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 20px; margin-top: 28px; padding: 24px; border-radius: 28px; background: linear-gradient(#ffeaf0, #ffdbe5); list-style: none; }
+.topics a { display: flex; align-items: center; gap: 14px; height: 100%; padding: 9px 14px 9px 10px; border-radius: 16px; color: inherit; font-size: 16px; line-height: 1.35; text-decoration: none; }
+.topics a:hover { background: rgb(255 255 255 / .6); }
+.topics i { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
+.topics .done i { background: #f28bac; }
+.topics small { display: block; font-size: 14px; }
+.topics [aria-current] a { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(--rose); }
+.topics [aria-current] small { font-weight: 400; }
+.topics [aria-current] i { background: var(--rose); color: #fff; }
+.topics svg { width: 48px; margin: -12px 0 -8px auto; }
+
+.lesson .cards-title { max-width: 620px; margin: 0 auto 4px; font-size: 30px; }
+.cards-one { max-width: 620px; margin: 0 auto; }
+.cards-top { display: flex; align-items: center; justify-content: space-between; }
+.voice { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 400; font-size: 16px; }
+.voice select { padding: 6px 10px; border: 1.5px solid var(--control); border-radius: 999px; background: #fff; color: inherit; font: inherit; }
+.after .listen { display: inline-grid; margin-left: 8px; vertical-align: middle; }
+.card { margin-top: 20px; perspective: 1400px; cursor: pointer; }
+.card-sides { display: grid; transform-style: preserve-3d; }
+.card-sides.turned { transform: rotateX(180deg); }
+.card-side { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: clamp(220px, 100svh - 390px, 340px); padding: 28px 44px; border-radius: 28px; background: linear-gradient(#ffeaf0, #ffdbe5); text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card-side + .card-side { transform: rotateX(180deg); background: #fff; box-shadow: inset 0 0 0 2px #f7a8be; }
+.card h2 { color: var(--rose-dark); font-size: 46px; overflow-wrap: anywhere; }
+.card .listen { width: 56px; height: 56px; margin-top: 12px; }
+.card .listen svg { width: 17px; }
+.card .example { margin-top: 8px; text-align: left; }
+.card .example .listen { width: 34px; height: 34px; margin-top: -4px; }
+.card .example .listen svg { width: 11px; }
+.card mark { background: #ffdbe5; }
+.card-meaning { font: 600 28px/1.35 "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; }
+.card-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.card-buttons button, .lesson .card-buttons button.main { margin: 0; padding-inline: 12px; }
+.mixed-title { margin-bottom: 14px; color: var(--rose-dark); font: 600 22px/1.3 "Bricolage Grotesque", sans-serif; }
+@media (prefers-reduced-motion: no-preference) {
+  .card-sides { transition: transform .45s cubic-bezier(.3, .8, .3, 1); }
+}
 .words-bar { display: block; width: 100%; height: 8px; margin-top: 10px; border: 0; border-radius: 8px; overflow: hidden; background: #ffdbe5; appearance: none; }
 .words-bar::-webkit-progress-bar { background: #ffdbe5; }
 .words-bar::-webkit-progress-value { background: var(--rose); }
@@ -138,17 +173,20 @@ a.pad.next-one { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(-
   .stages button[aria-pressed="false"] span { display: none; }
   .stages button[aria-pressed="true"] { background: #fff; }
   .pond { margin-inline: -20px; padding: 24px 20px 32px; border-radius: 0; }
-  .pads-group { grid-template-columns: minmax(0, 1fr); }
-  .pads-group h3 { padding-top: 0; }
   .lesson { padding-block: 28px 72px; }
   .lesson h1 { font-size: 30px; }
   .practice.beside { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .practice.beside .practice-source { position: static; max-height: none; padding: 0; }
 }
 @media (max-width: 640px) {
-  .words-count { float: none; display: block; }
+  .card-side { min-height: clamp(220px, 100svh - 460px, 300px); padding: 24px 22px; }
+  .card h2 { font-size: 36px; }
+  .topics { grid-template-columns: 1fr; margin-inline: -20px; padding: 16px 12px; border-radius: 0; }
+  .lesson-bar .wrap { padding-top: 8px; }
+  .lesson-bar ol { gap: 20px; }
+  .lesson-bar button { padding: 11px 0; }
   .lesson-bar li { padding: 11px 0; }
-  .cards, .picks, .words, .mistakes li { grid-template-columns: 1fr; }
+  .cards, .picks, .mistakes li { grid-template-columns: 1fr; }
   .cards > div:nth-child(n) { background: var(--petal); }
   .cards > div:nth-child(even) { background: #ffdbe5; }
 }

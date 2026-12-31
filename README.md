@@ -30,19 +30,20 @@ Sign-up codes appear in the `npm run server` terminal until you connect Gmail:
 2. Create an app password at https://myaccount.google.com/apppasswords.
 3. Put the address in `GMAIL_USER` and the password in `GMAIL_APP_PASSWORD` in `.env`. Then restart the server.
 
-## Add a TOEIC paper
+## Add TOEIC papers
 
 Papers are private. Git ignores the `storage` folder, so they stay on your computer.
-
-1. Create a folder such as `storage/toeic/ets-2023-test-1`.
-2. Put in `listening.pdf`, `reading.pdf`, `audio.mp3` (optional) and `answers.txt`.
-   `answers.txt` has one answer per line, for example `1 A`.
-3. Run `npm run import-test toeic/ets-2023-test-1`. The newest paper becomes the placement test.
+Learners need at least one published Listening and one Reading paper. Their first exam opens Learn and Words.
 
 ### Add questions from a practice book
 
 Put them in `storage/books/<name>/questions.json`, next to their sounds and pictures (the format is in `server/src/modules/lessons/book-file.ts`), then run
-`npm run import-book <name> "<Title of the book>"`. Run it again after correcting the file.
+`npm run import-book <name> "<Title of the book>"`. Run it again after correcting the file. Questions an admin changed on the Lessons page stay as they are.
+
+### Make the voices of the words
+
+`npm run make-voices` makes an American and a British sound for each word and example, with the free Gemini key and ffmpeg. Files that are there are skipped.
+The free plan stops after some recordings each day: run it again the next day. Until then the browser reads the missing ones.
 
 ### Turn a scanned book into questions
 
@@ -83,8 +84,8 @@ client/src/
   features/         one folder per feature: pages, components, styles, images
     auth/
     home/
-    placement-test/
-    tests/          practice by part, and timed exams
+    learn/          the day, lessons and word cards
+    tests/          one full exam with papers drawn by chance
   shared/           used by two or more features
 server/
   migrations/       database changes, in order; never edit one that has run

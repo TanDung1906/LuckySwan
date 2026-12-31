@@ -1,5 +1,6 @@
 export type Word = { id: number; topic: string; word: string; kind: string; sound: string; meaning: string; example: string; translation: string };
-export type Today = { total: number; learned: number; known: number; due: Word[]; fresh: Word[] };
+export type Topic = { number: number; topic: string; total: number; learned: number; known: number; isToday: boolean };
+export type TopicWords = Topic & { words: (Word & { learned: boolean })[] };
 
 /** Cuts the example around the word, whatever its capitals. */
 export function around({ word, example }: Pick<Word, "word" | "example">) {

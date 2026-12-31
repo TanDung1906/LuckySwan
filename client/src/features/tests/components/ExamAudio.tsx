@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { QuestionSet } from "../types";
+import { t } from "../../../shared/language";
 
 type Props = { sets: QuestionSet[]; files: string; start: number; onSet: (index: number) => void };
 
@@ -28,7 +29,7 @@ export function ExamAudio({ sets, files, start, onSet }: Props) {
     play();
   }, [index]);
 
-  if (!set) return <p role="status">The sound is over. Check your answers, then hand in.</p>;
+  if (!set) return <p role="status">{t("The sound is over. Go to Reading when you are ready.")}</p>;
   const numbers = set.questions.map((question) => question.number);
   return (
     <div className="exam-audio">
@@ -41,16 +42,16 @@ export function ExamAudio({ sets, files, start, onSet }: Props) {
       {stopped
         ? (
           <>
-            <span role="alert">{stopped === "blocked" ? "Your exam is waiting." : "We could not play this sound."}</span>
+            <span role="alert">{stopped === "blocked" ? t("Your exam is waiting.") : t("We could not play this sound.")}</span>
             <button type="button" className="main" onClick={() => {
               if (stopped === "broken") player.current?.load();
               play();
-            }}>{stopped === "blocked" ? "Go on" : "Try again"}</button>
+            }}>{stopped === "blocked" ? t("Continue") : t("Try again")}</button>
           </>
         )
-        : <span>Playing {numbers.length > 1 ? `${numbers[0]} to ${numbers.at(-1)}` : numbers[0]}</span>}
+        : <span>{t(numbers.length > 1 ? "Playing {n} to {last}" : "Playing {n}", { n: numbers[0], last: numbers.at(-1)! })}</span>}
       <label>
-        Volume
+        {t("Volume")}
         <input type="range" min="0" max="1" step="0.05" defaultValue="1" onChange={(event) => { player.current!.volume = event.target.valueAsNumber; }} />
       </label>
     </div>

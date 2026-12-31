@@ -1,7 +1,10 @@
 import { Link } from "react-router";
+import { getLanguage } from "../../shared/language";
 import "./info.css";
 
-export function Help() {
+export const Help = () => (getLanguage() === "vi" ? <Vietnamese /> : <English />);
+
+function English() {
   return (
     <main className="wrap info">
       <title>Help - LuckySwan</title>
@@ -16,16 +19,20 @@ export function Help() {
         <p>A leaf is a new lesson. Get 80% right and it grows a bud. Do well again on another day and the flower opens: now you know it. Later we ask you again, so you do not forget.</p>
       </details>
       <details>
-        <summary>What is the difference between a part and an exam?</summary>
-        <p>A part has no clock and shows you each answer at once. An exam has a clock and shows the answers only at the end.</p>
+        <summary>Why do I see only the test?</summary>
+        <p>The test shows your level, and then Learn and Words open. You can also skip it on the Today page. Then you start with the first lesson for beginners.</p>
       </details>
       <details>
-        <summary>I closed the page during an exam. Is my work lost?</summary>
-        <p>No. Every answer is saved at once. Open <Link to="/tests">Tests</Link> and go on. The clock of an exam does not stop while you are away.</p>
+        <summary>What do I do each day?</summary>
+        <p>First we ask you what you learned before. Then you get twelve new words and one new lesson, and you practice both together. On the weekend we go over the whole week, and on the last weekend of a month over the whole month.</p>
       </details>
       <details>
-        <summary>Can I take the placement test again?</summary>
-        <p>No, you can take it once. You can take the exams in Tests as often as you like.</p>
+        <summary>I closed the page during a test. Is my work lost?</summary>
+        <p>No. Every answer is saved at once. Open <Link to="/tests">Tests</Link> and go on. The clock of Reading does not stop while you are away.</p>
+      </details>
+      <details>
+        <summary>Can I take a test again?</summary>
+        <p>Yes, as often as you like. Each time you get other papers, until you have seen them all.</p>
       </details>
       <details>
         <summary>The code did not come to my email.</summary>
@@ -35,7 +42,50 @@ export function Help() {
         <summary>I forgot my password.</summary>
         <p>Go to <Link to="/forgot-password">Forgot your password?</Link> We send a code to your email, and then you choose a new password.</p>
       </details>
-      <p className="more">Did not find your answer? <Link to="/contact">Write to us</Link></p>
+      <p className="more">Did not find your answer? <Link className="button small" to="/contact">Write to us</Link></p>
+    </main>
+  );
+}
+
+function Vietnamese() {
+  return (
+    <main className="wrap info">
+      <title>Trợ giúp - LuckySwan</title>
+      <h1>Trợ giúp</h1>
+      <p className="lead">Trả lời ngắn cho những câu hay gặp.</p>
+      <details>
+        <summary>Điểm ở đây có phải điểm TOEIC chính thức không?</summary>
+        <p>Không. Đây là điểm ước tính từ số câu bạn làm đúng. Chỉ bài thi TOEIC thật mới cho điểm chính thức.</p>
+      </details>
+      <details>
+        <summary>Những bông hoa trong Bài học nghĩa là gì?</summary>
+        <p>Chiếc lá là bài mới. Làm đúng 80% thì lá mọc nụ. Hôm khác làm tốt lần nữa thì hoa nở, nghĩa là bạn đã thuộc. Sau đó mình vẫn hỏi lại để bạn không quên.</p>
+      </details>
+      <details>
+        <summary>Sao mình chỉ thấy bài test?</summary>
+        <p>Bài test cho biết trình độ của bạn, làm xong thì Bài học và Từ vựng sẽ mở. Bạn cũng có thể bỏ qua ở trang Hôm nay. Khi đó bạn học từ bài đầu tiên cho người mới.</p>
+      </details>
+      <details>
+        <summary>Mỗi ngày mình học những gì?</summary>
+        <p>Đầu tiên là kiểm tra bài cũ. Sau đó bạn học mười hai từ mới, một bài mới, rồi luyện cả hai cùng nhau. Cuối tuần ôn lại cả tuần, cuối tuần cuối cùng của tháng ôn lại cả tháng.</p>
+      </details>
+      <details>
+        <summary>Mình lỡ đóng trang khi đang làm bài thi. Có mất bài không?</summary>
+        <p>Không. Câu trả lời nào cũng được lưu ngay. Bạn mở <Link to="/tests">Thi thử</Link> rồi làm tiếp. Riêng đồng hồ của phần Reading vẫn chạy khi bạn đi vắng.</p>
+      </details>
+      <details>
+        <summary>Mình thi thử lại được không?</summary>
+        <p>Được, bao nhiêu lần cũng được. Mỗi lần là một đề khác, cho đến khi bạn làm hết các đề.</p>
+      </details>
+      <details>
+        <summary>Mình không nhận được mã trong email.</summary>
+        <p>Bạn xem thử thư mục spam. Mỗi mã dùng được trong 3 phút, sau đó bạn xin mã mới. Hết 3 mã thì phải chờ 24 giờ.</p>
+      </details>
+      <details>
+        <summary>Mình quên mật khẩu.</summary>
+        <p>Bạn vào <Link to="/forgot-password">Quên mật khẩu?</Link> Chúng mình gửi mã tới email, rồi bạn đặt mật khẩu mới.</p>
+      </details>
+      <p className="more">Chưa thấy câu trả lời? <Link className="button small" to="/contact">Viết cho chúng mình</Link></p>
     </main>
   );
 }

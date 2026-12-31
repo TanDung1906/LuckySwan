@@ -28,6 +28,20 @@ export async function requireUser(req: Request, res: Response, next: NextFunctio
   res.status(401).json({ error: "Not signed in" });
 }
 
+/** SQL: this profile has finished an exam for its certificate. */
+export const TEST_DONE = `EXISTS (SELECT FROM attempts JOIN tests ON tests.id = test_id WHERE attempts.user_id = profiles.user_id
+  AND tests.certificate_id = profiles.certificate_id AND after_id IS NOT NULL AND submitted_at IS NOT NULL)`;
+
+/** SQL: this profile can learn. After a test we know the level, and who skips the test starts at the first lesson. */
+export const CAN_LEARN = `(coalesce(skipped_test_of = profiles.certificate_id, false) OR ${TEST_DONE})`;
+
+/** Put this after requireUser. */
+export async function requireTest(_req: Request, res: Response, next: NextFunction) {
+  const { rows } = await db.query<{ done: boolean }>(`SELECT ${CAN_LEARN} AS done FROM profiles WHERE user_id = $1`, [res.locals.userId]);
+  if (rows[0]?.done) next();
+  else res.status(403).json({ error: "Take the test first, or skip it" });
+}
+
 /** Put this after requireUser. */
 export function requireAdmin(_req: Request, res: Response, next: NextFunction) {
   if (res.locals.role === "admin") next();

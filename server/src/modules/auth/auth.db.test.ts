@@ -15,7 +15,7 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
   let count = 0;
   const codes = new Map<string, string[]>();
   mock.method(console, "log", (text: string) => {
-    const found = /Email to (\S+)[^]*?(\d{6}) is your code/.exec(text);
+    const found = /Email to (\S+)[^]*?(\d{6}) (?:is your code|là mã của bạn)/.exec(text);
     if (found) codes.set(found[1], [...(codes.get(found[1]) ?? []), found[2]]);
   });
   after(async () => {
@@ -60,6 +60,18 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
     assert.match(rows[0].phone, /^0\d{9}$/);
     assert.equal(rows[0].role, "user");
     assert.ok(!rows[0].password_hash.includes(user.password));
+  });
+
+  test("the language comes with the sign-up, and can change later", async () => {
+    const user = { ...newUser(), language: "en" };
+    await post("register", user);
+    const { session } = await post("verify-email", { email: user.email, code: latest(user.email) });
+    const language = async () => (await (await fetch(`${url}/api/auth/me`, { headers: { cookie: session } })).json()).language;
+    assert.equal(await language(), "en");
+    assert.equal((await post("language", { language: "vi" }, session)).status, 204);
+    assert.equal((await post("language", { language: "fr" }, session)).status, 400);
+    assert.equal((await post("language", { language: "en" })).status, 401);
+    assert.equal(await language(), "vi");
   });
 
   test("ignores a role sent by the browser", async () => {

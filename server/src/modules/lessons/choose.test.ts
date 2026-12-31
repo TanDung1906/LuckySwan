@@ -9,6 +9,7 @@ test("mixes the kinds, from choosing to writing", () => {
   assert.equal(kinds(choosePractice([...many("write", 9, 1), ...many("fill", 9, 20), ...many("choice", 20, 40)])), "cccccfffww");
   assert.equal(kinds(choosePractice(many("choice", 20, 1))), "cccccccccc");
   assert.equal(kinds(choosePractice([...many("choice", 4, 1), ...many("fill", 9, 20)])), "ccccffffff");
+  assert.equal(kinds(choosePractice([...many("write", 9, 1), ...many("fill", 9, 20), ...many("choice", 20, 40)], 5)), "ccffw");
 });
 
 test("keeps the questions about one text together and in order", () => {

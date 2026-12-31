@@ -9,8 +9,9 @@ import scene from "../assets/signup-scene.svg?raw";
 import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
 import { messages, passwordAgain, rules } from "../rules";
+import { getLanguage, t, type Text } from "../../../shared/language";
 
-const taken: Record<string, string> = {
+const taken: Record<string, Text> = {
   email: "This email already has an account.",
   phone: "This phone number already has an account.",
 };
@@ -27,43 +28,43 @@ export function Signup() {
 
     const { passwordAgain, ...account } = values;
     setSending(true);
-    const { status, data } = await post<CodeReply & { field?: string }>("/api/auth/register", account);
+    const { status, data } = await post<CodeReply & { field?: string }>("/api/auth/register", { ...account, language: getLanguage() });
     setSending(false);
 
     const wrong = data?.field ?? "";
     if (status === 201 && data) {
-      notify("Your account is ready. Now confirm your email.");
+      notify(t("Your account is ready. Now confirm your email."));
       navigate("/verify", { state: toVerifyState(account.email, data) });
-    } else if (status === 409 && taken[wrong]) setServerErrors({ [wrong]: taken[wrong] });
-    else if (status === 400 && messages[wrong]) setServerErrors({ [wrong]: messages[wrong] });
-    else setServerErrors({ form: "We could not create your account. Try again in a moment." });
+    } else if (status === 409 && taken[wrong]) setServerErrors({ [wrong]: t(taken[wrong]) });
+    else if (status === 400 && messages[wrong]) setServerErrors({ [wrong]: t(messages[wrong]) });
+    else setServerErrors({ form: t("We could not create your account. Try again in a moment.") });
   }
 
   return (
-    <AuthLayout title="Create your account" scene={scene} divider="or fill in your details">
+    <AuthLayout title={t("Create your account")} scene={scene} divider={t("or fill in your details")}>
       <form onSubmit={handleSubmit} noValidate>
-        <Field label="Full name" autoComplete="name" required {...field("name")} />
+        <Field label={t("Full name")} autoComplete="name" required {...field("name")} />
         <div className="pair">
-          <Field label="Email" type="email" autoComplete="email" required {...field("email")} />
-          <Field label="Phone number (optional)" type="tel" autoComplete="tel" {...field("phone")} />
+          <Field label={t("Email")} type="email" autoComplete="email" required {...field("email")} />
+          <Field label={t("Phone number (optional)")} type="tel" autoComplete="tel" {...field("phone")} />
           <Field
-            label="Password"
+            label={t("Password")}
             type="password"
             autoComplete="new-password"
             required
-            hint="Use at least 8 characters."
+            hint={t("Use at least 8 characters.")}
             {...field("password")}
           />
-          <Field label="Password again" type="password" autoComplete="new-password" required {...field("passwordAgain")} />
+          <Field label={t("Password again")} type="password" autoComplete="new-password" required {...field("passwordAgain")} />
         </div>
         <p className="error" role="alert">{formError}</p>
-        <button className="main">{sending ? <><RunningDuckling />Creating account...</> : "Create account"}</button>
+        <button className="main">{sending ? <><RunningDuckling />{t("Creating account...")}</> : t("Create account")}</button>
       </form>
       <p className="switch">
-        Already have an account? <Link to="/login">Sign in</Link>
+        {t("Already have an account?")} <Link className="button small" to="/login">{t("Sign in")}</Link>
       </p>
       <p className="small soft">
-        How we use your data: <Link to="/privacy">Privacy</Link> and <Link to="/terms">Terms</Link>
+        {t("How we use your data:")} <Link to="/privacy">{t("Privacy")}</Link> {t("and")} <Link to="/terms">{t("Terms")}</Link>
       </p>
     </AuthLayout>
   );

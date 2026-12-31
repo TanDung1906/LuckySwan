@@ -5,17 +5,22 @@ import { after, before, describe, test } from "node:test";
 import { startServer } from "../../testing/start-server.js";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
-type Word = { id: number; word: string; example: string };
+type Word = { id: number; word: string; example: string; learned: boolean };
+type Topic = { number: number; total: number; learned: number; known: number; isToday: boolean };
 
 describe("words with a real database", { skip: !databaseUrl && "TEST_DATABASE_URL is not set" }, async () => {
   if (!databaseUrl) return;
   const url = await startServer(databaseUrl);
   const { db } = await import("../../database/pool.js");
   const { hashToken } = await import("../../shared/current-user.js");
+  const { finishExam } = await import("../../testing/finish-exam.js");
   const email = `mai.${Date.now()}@words.test`;
   const token = randomBytes(32).toString("hex");
 
-  const get = async (more = "") => (await fetch(`${url}/api/words${more}`, { headers: { cookie: `session=${token}` } })).json() as Promise<{ learned: number; known: number; due: Word[]; fresh: Word[] }>;
+  const get = async <T>(path = "") => (await fetch(`${url}/api/words${path}`, { headers: { cookie: `session=${token}` } })).json() as Promise<T>;
+  const getTopic = (number: number) => get<Topic & { words: Word[] }>(`/topics/${number}`);
+  const getAll = () => get<{ topics: Topic[]; today: number }>();
+  const stepOf = async (id: number) => (await db.query("SELECT step FROM user_words WHERE word_id = $1 AND user_id = (SELECT id FROM users WHERE email = $2)", [id, email])).rows[0]?.step;
   async function answer(body: unknown) {
     const response = await fetch(`${url}/api/words/answer`, { method: "POST", headers: { "Content-Type": "application/json", cookie: `session=${token}` }, body: JSON.stringify(body) });
     return { status: response.status, data: await response.json() };
@@ -30,38 +35,53 @@ describe("words with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
        INSERT INTO sessions SELECT $2, id, now() + interval '1 hour' FROM u`,
       [email, hashToken(token)],
     );
+    await finishExam(email);
   });
   after(async () => {
     await db.query("DELETE FROM users WHERE email = $1", [email]);
     await db.end();
   });
 
-  test("twelve new words a day, reviews when they are due, more only when asked", async () => {
+  test("one topic a day, and each word comes back when it is due", async () => {
     assert.equal((await fetch(`${url}/api/words`)).status, 401);
-    const { fresh } = await get();
-    assert.equal(fresh.length, 12);
-    assert.ok(fresh.every(({ word, example }) => example.toLowerCase().includes(word)));
-    const [first, second, ...rest] = fresh;
+    let { topics, today } = await getAll();
+    assert.equal(today, 1);
+    assert.ok(topics.length >= 50 && topics.every((one, index) => one.number === index + 1 && one.learned === 0));
+    const { words } = await getTopic(1);
+    assert.equal(words.length, topics[0].total);
+    assert.ok(words.every(({ word, example, learned }) => example.toLowerCase().includes(word) && !learned));
+    assert.equal((await fetch(`${url}/api/words/topics/999`, { headers: { cookie: `session=${token}` } })).status, 404);
+    const [first, second, ...rest] = words;
 
     assert.deepEqual((await answer({ wordId: first.id, text: "no idea" })).data, { isRight: false, correct: first.word });
     assert.equal((await answer({ wordId: first.id, text: first.word })).data.isRight, true); // the second try of the day does not count
+    assert.equal(await stepOf(first.id), 0);
     assert.equal((await answer({ wordId: second.id, text: ` ${second.word.toUpperCase()}.` })).data.isRight, true);
-    let today = await get();
-    assert.deepEqual([today.fresh.length, today.due.length, today.learned], [10, 0, 2]);
+    assert.equal((await getTopic(1)).words.filter(({ learned }) => learned).length, 2);
     for (const { id, word } of rest) await answer({ wordId: id, text: word });
-    assert.equal((await get()).fresh.length, 0);
-    assert.equal((await get("?more=1")).fresh.length, 12);
+    ({ topics, today } = await getAll());
+    assert.deepEqual([today, topics[0].learned, topics[0].isToday, topics[0].known], [1, words.length, true, 0]);
 
     await wait(1);
-    today = await get();
-    assert.deepEqual([today.fresh.length, today.due.length, today.known], [12, 12, 0]);
-    for (const { id, word } of today.due) await answer({ wordId: id, text: word });
-    today = await get();
-    assert.deepEqual([today.due.length, today.known], [0, 11]); // the one that was wrong is a day behind
-    await wait(1);
-    assert.deepEqual((await get()).due.map(({ id }) => id), [first.id]);
-    await wait(2);
-    assert.equal((await get()).due.length, 12);
+    assert.equal((await getAll()).today, 2);
+    for (const { id, word } of words) await answer({ wordId: id, text: word });
+    assert.equal((await getAll()).topics[0].known, words.length - 1); // the one that was wrong is a day behind
+    const step = await stepOf(second.id);
+    await answer({ wordId: second.id, text: second.word });
+    assert.equal(await stepOf(second.id), step, "right before it is due changes nothing");
+    await answer({ wordId: second.id, text: "no idea" });
+    assert.equal(await stepOf(second.id), 0, "wrong before it is due brings it back");
+  });
+
+  test("the voice is remembered, and only sounds we have are sent", async () => {
+    const headers = { "Content-Type": "application/json", cookie: `session=${token}` };
+    const choose = async (accent: unknown) => (await fetch(`${url}/api/words/accent`, { method: "POST", headers, body: JSON.stringify({ accent }) })).status;
+    const me = async () => (await (await fetch(`${url}/api/auth/me`, { headers })).json()).accent;
+    assert.equal(await me(), "us");
+    assert.equal(await choose("uk"), 204);
+    assert.equal(await me(), "uk");
+    for (const accent of ["au", null, ["us"]]) assert.equal(await choose(accent), 400);
+    for (const path of ["999999999/word/us", "1/word/au", "1/other/us", "..%2F1/word/us"]) assert.equal((await fetch(`${url}/api/words/${path}`, { headers })).status, 404, path);
   });
 
   test("an answer that makes no sense is refused", async () => {

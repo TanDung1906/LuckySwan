@@ -9,10 +9,11 @@ import scene from "../assets/login-scene.svg?raw";
 import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
 import { rules } from "../rules";
+import { t } from "../../../shared/language";
 
 const loginRules = {
   email: rules.email,
-  password: (value: string) => (value ? undefined : "Enter your password."),
+  password: (value: string) => (value ? undefined : t("Enter your password.")),
 };
 
 export function Login() {
@@ -29,31 +30,31 @@ export function Login() {
     setSending(false);
 
     if (status === 200) {
-      notify("Welcome back!");
+      notify(t("Welcome back!"));
       navigate("/");
-    } else if (data?.blocked) setServerErrors({ form: "This account is blocked. Ask the admin for help." });
+    } else if (data?.blocked) setServerErrors({ form: t("This account is blocked. Ask the admin for help.") });
     else if (status === 403 && data) navigate("/verify", { state: toVerifyState(values.email, data, remember) });
-    else if (status === 401) setServerErrors({ form: "The email or password is wrong." });
-    else setServerErrors({ form: "We could not sign you in. Try again in a moment." });
+    else if (status === 401) setServerErrors({ form: t("The email or password is wrong.") });
+    else setServerErrors({ form: t("We could not sign you in. Try again in a moment.") });
   }
 
   return (
-    <AuthLayout title="Welcome back" scene={scene} divider="or use your email">
+    <AuthLayout title={t("Welcome back")} scene={scene} divider={t("or use your email")}>
       <form onSubmit={handleSubmit} noValidate>
-        <Field label="Email" type="email" autoComplete="email" required {...field("email")} />
-        <Field label="Password" type="password" autoComplete="current-password" required {...field("password")} />
+        <Field label={t("Email")} type="email" autoComplete="email" required {...field("email")} />
+        <Field label={t("Password")} type="password" autoComplete="current-password" required {...field("password")} />
         <div className="login-options">
           <label className="remember">
             <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-            Keep me signed in
+            {t("Keep me signed in")}
           </label>
-          <Link to="/forgot-password">Forgot your password?</Link>
+          <Link className="button small" to="/forgot-password">{t("Forgot your password?")}</Link>
         </div>
         <p className="error" role="alert">{formError}</p>
-        <button className="main">{sending ? <><RunningDuckling />Signing in...</> : "Sign in"}</button>
+        <button className="main">{sending ? <><RunningDuckling />{t("Signing in...")}</> : t("Sign in")}</button>
       </form>
       <p className="switch">
-        New here? <Link to="/signup">Create an account</Link>
+        {t("New here?")} <Link className="button small" to="/signup">{t("Create an account")}</Link>
       </p>
     </AuthLayout>
   );

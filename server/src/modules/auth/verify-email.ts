@@ -10,6 +10,11 @@ import { startSession } from "./session.js";
 /** Seconds, not clock times, because the user's clock can be wrong. */
 type CodeStatus = { expiresIn: number; resendIn: number; sendsLeft: number };
 
+const emails = {
+  vi: { subject: "Mã LuckySwan của bạn", text: "là mã của bạn. Mã dùng được trong 3 phút. Nếu bạn không yêu cầu mã này, hãy bỏ qua email." },
+  en: { subject: "Your LuckySwan code", text: "is your code. It works for 3 minutes. If you did not ask for it, ignore this email." },
+};
+
 /** Sends a new code if allowed: only after the last one expires, and after 3 codes a wait of 24 hours. */
 export async function sendCode(userId: string, email: string): Promise<CodeStatus> {
   const code = String(randomInt(1_000_000)).padStart(6, "0");
@@ -26,7 +31,9 @@ export async function sendCode(userId: string, email: string): Promise<CodeStatu
 
   if (rowCount) {
     try {
-      await sendEmail(email, "Your LuckySwan code", `${code} is your code. It works for 3 minutes. If you did not ask for it, ignore this email.`);
+      const { rows } = await db.query<{ language: keyof typeof emails | null }>("SELECT language FROM profiles WHERE user_id = $1", [userId]);
+      const { subject, text } = emails[rows[0]?.language ?? "vi"];
+      await sendEmail(email, subject, `${code} ${text}`);
     } catch (error) {
       // The account is already saved, so do not fail the request. Nothing was sent, so do not count it.
       console.error("Could not send the code:", error);

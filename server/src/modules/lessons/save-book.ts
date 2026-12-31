@@ -1,7 +1,7 @@
 import { db } from "../../database/pool.js";
 import type { BookQuestion } from "./book-file.js";
 
-/** Adds the questions of a book to their lessons, private. Questions that are already there are corrected and the ones no longer in the file are hidden, so it is safe to run again. */
+/** Adds the questions of a book to their lessons, private. Questions that are already there are corrected and the ones no longer in the file are hidden, so it is safe to run again. What an admin changed by hand stays. */
 export async function saveBook(book: string, questions: BookQuestion[]) {
   let added = 0;
   const client = await db.connect();
@@ -18,14 +18,15 @@ export async function saveBook(book: string, questions: BookQuestion[]) {
       if (!place.rows[0]) throw new Error(`Stage ${stage} has no lesson "${lesson}"`);
       const { part_id, lesson_id } = place.rows[0];
       const source = `${book} ${number}`;
-      const old = (await client.query<{ id: string; passage_id: string | null }>("SELECT id, passage_id FROM questions WHERE source = $1", [source])).rows[0];
+      const old = (await client.query<{ id: string; passage_id: string | null; edited_at: Date | null }>("SELECT id, passage_id, edited_at FROM questions WHERE source = $1", [source])).rows[0];
       if (set && !passages.has(set.key)) {
         const files = [set.text ?? null, set.audio ?? null, set.image ?? null];
         const saved = old?.passage_id
-          ? await client.query<{ id: string }>("UPDATE passages SET content = $1, audio_path = $2, image_path = $3 WHERE id = $4 RETURNING id", [...files, old.passage_id])
+          ? await client.query<{ id: string }>("UPDATE passages SET content = $1, audio_path = $2, image_path = $3 WHERE id = $4 AND NOT EXISTS (SELECT FROM questions WHERE passage_id = $4 AND edited_at IS NOT NULL) RETURNING id", [...files, old.passage_id])
           : await client.query<{ id: string }>("INSERT INTO passages (content, audio_path, image_path) VALUES ($1, $2, $3) RETURNING id", files);
-        passages.set(set.key, saved.rows[0].id);
+        passages.set(set.key, saved.rows[0]?.id ?? old!.passage_id!); // only an old text can be left alone
       }
+      if (old?.edited_at) continue;
       const values = [part_id, lesson_id, set ? passages.get(set.key) : null, kind, prompt || null, accepted, explanation, source];
       const { rows } = old
         ? await client.query<{ id: string }>("UPDATE questions SET part_id = $1, lesson_id = $2, passage_id = $3, kind = $4, prompt = $5, accepted = $6, explanation = $7, status = 'reviewed' WHERE source = $8 RETURNING id", values)
@@ -42,7 +43,7 @@ export async function saveBook(book: string, questions: BookQuestion[]) {
       );
     }
     // a question taken out of the file is no longer asked, the answers people gave stay
-    await client.query("UPDATE questions SET status = 'draft' WHERE lesson_id IS NOT NULL AND starts_with(source, $1) AND NOT source = ANY($2)", [`${book} `, questions.map(({ number }) => `${book} ${number}`)]);
+    await client.query("UPDATE questions SET status = 'draft' WHERE lesson_id IS NOT NULL AND edited_at IS NULL AND starts_with(source, $1) AND NOT source = ANY($2)", [`${book} `, questions.map(({ number }) => `${book} ${number}`)]);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");

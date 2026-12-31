@@ -38,6 +38,7 @@ button.eye { position: absolute; inset: 0 4px 0 auto; width: 44px; margin: 0; pa
 button.eye:hover { color: var(--wine); }
 .eye svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .button { display: inline-block; text-decoration: none; }
+.button.small, button.small { padding: 6px 18px; font-size: 16px; }
 
 .cygnet { width: 124px; }
 .hand { transform-origin: 62px 152px; transition: rotate .25s; }
@@ -81,11 +82,21 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
 .app-header .logo { font-size: 32px; }
 .app-header .logo svg { width: 31px; height: 39px; }
 .app-header nav { display: flex; gap: 36px; }
+.app-header nav a, .join a { white-space: nowrap; }
 .app-header nav a { display: flex; align-items: center; color: var(--soft); font-weight: 500; text-decoration: none; }
 .app-header nav a:hover { color: var(--wine); }
 .app-header nav a[aria-current] { color: var(--rose); background: linear-gradient(var(--rose) 0 0) bottom / 100% 3px no-repeat; }
 .account { display: flex; align-items: center; align-self: center; gap: 10px; margin-left: auto; padding: 5px 14px 5px 5px; border-color: transparent; font-size: 16px; }
+.languages { display: flex; flex: none; align-self: center; width: fit-content; padding: 3px; border-radius: 999px; background: #ffe0e8; }
+.languages button { display: flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 3px 11px 3px 3px; border: 0; background: none; color: var(--soft); font-size: 14px; }
+.languages button[aria-pressed="true"] { background: #fff; color: var(--rose); box-shadow: 0 1px 4px rgb(74 21 40 / .18); }
+.languages svg { width: 26px; height: 26px; transition: rotate .3s, scale .3s; }
+.languages [aria-pressed="false"] svg { scale: .84; }
+.languages button:hover svg { rotate: -12deg; }
+.app-header .languages { margin-left: auto; }
+.app-header .languages + .account { margin-left: -28px; }
 .join { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+.join .languages { margin: 0; }
 .join a:not(.button) { color: inherit; font-weight: 500; text-decoration: none; }
 .join a:not(.button):hover { color: var(--rose); }
 .join .button { padding: 8px 20px; font-size: 16px; }
@@ -156,11 +167,10 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
   .app-header nav { gap: 24px; }
   #account-menu { right: 20px; }
 }
-@media (max-width: 800px) {
+@media (max-width: 1120px) {
   :root { --header: 104px; }
   .app-header { flex-wrap: wrap; align-content: space-between; }
   .join { height: 60px; }
-  .join .button { display: none; } /* no room here, the first page and the sign-in page have it too */
   .app-header .logo { font-size: 28px; }
   .app-header .logo svg { width: 27px; height: 34px; }
   .account { margin-block: 8px 0; padding-right: 10px; }
@@ -170,7 +180,15 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
   #account-menu { top: 62px; }
 }
 @media (max-width: 520px) {
-  .app-header nav { gap: 0; justify-content: space-between; font-size: 15px; white-space: nowrap; }
+  .app-header { column-gap: 10px; }
+  .app-header .logo { font-size: 24px; }
+  .app-header .logo svg { width: 23px; height: 29px; }
+  .join { gap: 10px; }
+  .join .button { display: none; } /* no room here, the first page and the sign-in page have it too */
+  .app-header .languages + .account { margin-left: 0; }
+  .app-header .languages button { padding: 3px; }
+  .app-header .languages span { display: none; } /* the flags are enough here */
+  .app-header nav { gap: 0; justify-content: space-between; font-size: 14px; }
   .app-header nav a { flex: none; }
   .footer-top { grid-template-columns: 1fr 1fr; }
   .footer-about { grid-column: 1 / -1; }

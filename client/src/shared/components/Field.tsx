@@ -1,4 +1,5 @@
 import { type ComponentProps, useId, useState } from "react";
+import { t } from "../language";
 
 type Props = ComponentProps<"input"> & {
   label: string;
@@ -26,7 +27,7 @@ export function Field({ label, hint, error, type, ...input }: Props) {
           <button
             type="button"
             className="eye"
-            aria-label={visible ? "Hide password" : "Show password"}
+            aria-label={visible ? t("Hide password") : t("Show password")}
             onClick={() => setVisible(!visible)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">

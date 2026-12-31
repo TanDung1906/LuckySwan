@@ -1,5 +1,7 @@
-/** The placement test chooses a level, the learner can take another. */
-export const levels = [
+import type { Text } from "./language";
+
+/** The best of the last tests chooses a level, the learner can take another. */
+export const levels: { name: Text; score: Text; about: Text }[] = [
   { name: "Beginner", score: "up to 300", about: "You are new to English or TOEIC. Go to the next level when every lesson has a flower." },
   { name: "Basic", score: "300 to 500", about: "You can make simple sentences. Go to the next level when a full test gives you 500." },
   { name: "Middle", score: "500 to 700", about: "You know the main grammar. Go to the next level when a full test gives you 700." },
@@ -7,9 +9,9 @@ export const levels = [
 ];
 
 /** The way to the exam, from design/lo-trinh-toeic.md. A stage without lessons can send the learner to another page. */
-export const stages: { name: string; about: string; link?: { to: string; text: string } }[] = [
+export const stages: { name: Text; about: Text; link?: { to: string; text: Text } }[] = [
   { name: "Basics", about: "Skip this if you know it already." },
-  { name: "First test", about: "Take a real test first. Then you know where you stand.", link: { to: "/placement-test", text: "Placement test" } },
+  { name: "First test", about: "Take a real test first. Then you know where you stand.", link: { to: "/tests", text: "Tests" } },
   { name: "Find the gaps", about: "See why each answer was wrong, and what to learn first. We are still making this." },
   { name: "Grammar", about: "Move on when every lesson here has a flower." },
   { name: "Sounds", about: "Move on when you can read a new word from its sound signs." },

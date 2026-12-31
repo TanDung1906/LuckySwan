@@ -8,6 +8,7 @@ import scene from "../assets/login-scene.svg?raw";
 import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
 import { messages, rules } from "../rules";
+import { t } from "../../../shared/language";
 
 const forgotRules = { email: rules.email };
 
@@ -24,21 +25,21 @@ export function ForgotPassword() {
     setSending(false);
 
     if (status === 200 && data) navigate("/reset-password", { state: toVerifyState(values.email, data) });
-    else if (status === 404) setServerErrors({ email: "No account uses this email." });
-    else if (status === 400) setServerErrors({ email: messages.email });
-    else setServerErrors({ form: "We could not send a code. Try again in a moment." });
+    else if (status === 404) setServerErrors({ email: t("No account uses this email.") });
+    else if (status === 400) setServerErrors({ email: t(messages.email) });
+    else setServerErrors({ form: t("We could not send a code. Try again in a moment.") });
   }
 
   return (
-    <AuthLayout title="Forgot your password?" scene={scene}>
-      <p className="soft">Enter your email. We will send you a 6-digit code to set a new password.</p>
+    <AuthLayout title={t("Forgot your password?")} scene={scene}>
+      <p className="soft">{t("Enter your email. We will send you a 6-digit code to set a new password.")}</p>
       <form onSubmit={handleSubmit} noValidate>
-        <Field label="Email" type="email" autoComplete="email" required {...field("email")} />
+        <Field label={t("Email")} type="email" autoComplete="email" required {...field("email")} />
         <p className="error" role="alert">{formError}</p>
-        <button className="main">{sending ? <><RunningDuckling />Sending...</> : "Send the code"}</button>
+        <button className="main">{sending ? <><RunningDuckling />{t("Sending...")}</> : t("Send the code")}</button>
       </form>
       <p className="switch">
-        Remember it now? <Link to="/login">Sign in</Link>
+        {t("Remember it now?")} <Link className="button small" to="/login">{t("Sign in")}</Link>
       </p>
     </AuthLayout>
   );

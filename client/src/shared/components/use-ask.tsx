@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Cygnet } from "./Cygnet";
+import { t } from "../language";
 
 export type Question = { title: string; text: ReactNode; list?: string[]; action: string };
 
@@ -31,7 +32,7 @@ function Ask({ title, text, list, action, onAnswer }: Question & { onAnswer: (ye
       <p>{text}</p>
       {list && <ul>{list.map((item) => <li key={item}>{item}</li>)}</ul>}
       <div className="actions">
-        <button type="button" onClick={() => reply(false)}>Cancel</button>
+        <button type="button" onClick={() => reply(false)}>{t("Cancel")}</button>
         <button type="button" className="main" onClick={() => reply(true)}>{action}</button>
       </div>
     </dialog>

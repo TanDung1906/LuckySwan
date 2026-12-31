@@ -1,13 +1,66 @@
-.lake { --swan: 330px; position: relative; height: max(380px, 26vw); overflow: hidden; background: #ffc3d3; }
+/* As high as the screen allows, so the whole day fits without scrolling. */
+.lake { --swan: min(330px, 34svh); position: relative; height: clamp(270px, 42svh, 500px); overflow: hidden; background: #ffc3d3; }
 .lake-scene { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: right; }
 .lake .wrap { position: relative; height: 100%; }
 .lake-swan { position: absolute; bottom: 14px; width: var(--swan); }
 .lake-swan img { display: block; width: 100%; }
-.home { display: grid; grid-template-columns: 1.3fr 1fr; gap: 72px; padding-block: 56px 72px; }
-.home h1 { text-wrap: balance; margin-bottom: 10px; }
-.home h2 { margin-bottom: 18px; }
-.home .button, .home button { margin: 28px 12px 0 0; }
-.home-result { margin-top: 18px; }
+/* The way of the learner: a line with the points under the bird. It begins next to the button. */
+.lake.day { --swan: min(330px, 34svh); height: clamp(312px, 46svh, 540px); }
+.lake.day.new { height: clamp(460px, 67svh, 640px); }
+.journey { --wide: calc(var(--swan) * var(--size)); position: absolute; left: 210px; right: 40px; bottom: 0; }
+.new .journey { left: 40px; }
+.marks { position: absolute; left: 0; right: 0; bottom: 30px; height: 5px; margin: 0; padding: 0; border-radius: 5px; background: linear-gradient(var(--rose), var(--rose)) 0 / calc(var(--way) * 100%) 100% no-repeat #fff; list-style: none; }
+.marks li { position: absolute; top: -5px; width: 60px; margin-left: -30px; padding-top: 20px; font-size: 14px; font-weight: 500; line-height: 1; text-align: center; }
+.marks li:last-child { width: 38px; margin-left: -38px; text-align: right; }
+.marks li::before { content: ""; position: absolute; left: calc(50% - 7px); top: 0; width: 15px; height: 15px; border: 3px solid #fff; border-radius: 50%; background: #f7a8be; }
+.marks li:last-child::before { left: auto; right: 0; }
+.marks .passed::before { background: var(--rose); }
+.bird { position: absolute; left: calc(var(--bird) * 100%); bottom: 38px; display: block; width: var(--wide); transform: translateX(calc(var(--bird) * -100%)); overflow: visible; }
+.shore { position: absolute; right: 65%; bottom: 0; width: 1800px; max-width: none; }
+.nest { position: absolute; left: 0; bottom: 40px; width: calc(var(--swan) * .68); overflow: visible; }
+.walking .runner { display: block; width: 100%; height: auto; }
+.walking .ground { display: none; }
+.stage-0 { --size: .68; }
+.stage-1 { --size: .4; }
+.stage-2 { --size: .5; }
+.stage-3 { --size: .66; }
+.stage-4 { --size: .84; }
+.stage-5 { --size: 1.3; }
+/* A cloud over the head of the bird, and two small ones that come from it. */
+.thought { position: absolute; left: calc(var(--bird) * (100% - var(--wide)) + var(--wide) * .55); bottom: calc(var(--swan) * .74); width: 310px; padding: 30px 44px; font: 600 17px/1.35 "Bricolage Grotesque", sans-serif; text-align: center; text-wrap: balance; }
+.far .thought { left: auto; right: calc((1 - var(--bird)) * (100% - var(--wide)) + var(--wide) * .34); }
+.stage-1 .thought { bottom: calc(var(--swan) * .68); }
+.new .thought { left: calc(var(--wide) * .86); bottom: calc(var(--swan) * .48); }
+.thought svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.thought path { fill: #fff; stroke: var(--rose-dark); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.thought p { position: relative; }
+.thought::before, .thought::after { content: ""; position: absolute; left: 14px; bottom: -8px; width: 20px; height: 16px; border: 2px solid var(--rose-dark); border-radius: 50%; background: #fff; }
+.thought::after { left: -2px; bottom: -22px; width: 11px; height: 10px; }
+.far .thought::before { left: auto; right: 14px; }
+.far .thought::after { left: auto; right: -2px; }
+.home-top { position: relative; z-index: 1; max-width: 640px; padding-top: clamp(20px, 4svh, 44px); }
+.home-top h1 { margin-block: 4px; font-size: 44px; text-wrap: balance; }
+.home-top p { font-size: 19px; }
+.home-top .button, .home-top button { margin: 18px 12px 0 0; }
+.home { display: grid; gap: clamp(24px, 4svh, 48px); padding-block: clamp(24px, 4svh, 44px) clamp(20px, 3svh, 72px); }
+.home h2 { margin-bottom: 16px; }
+
+.my-progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 56px; align-items: center; padding-top: clamp(20px, 3svh, 40px); border-top: 1px solid #f7c4d2; }
+.my-progress a:not(.button) { color: inherit; text-decoration: none; }
+.my-level { margin-bottom: 4px; }
+.my-level strong { display: block; font: 600 28px/1.25 "Bricolage Grotesque", sans-serif; }
+.progress-score { display: flex; align-items: baseline; gap: 10px; }
+.progress-score strong { color: var(--rose-dark); font: 600 28px/1 "Bricolage Grotesque", sans-serif; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0; list-style: none; font-size: 14px; text-align: center; }
+.week li { display: grid; justify-items: center; gap: 4px; color: var(--soft); }
+.week i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--petal); color: var(--wine); font-style: normal; }
+.week .studied i { background: #f7a8be; }
+.week svg { width: 40px; margin: -6px; }
+.week [aria-current] { color: var(--rose); font-weight: 500; }
+.week [aria-current] i { box-shadow: 0 0 0 2px var(--rose); }
+.progress-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.progress-count strong { display: block; color: var(--rose-dark); font: 600 44px/1.1 "Bricolage Grotesque", sans-serif; }
+.progress-count:hover { color: var(--rose); }
 
 .path { list-style: none; padding: 0; counter-reset: step; }
 .path li { position: relative; counter-increment: step; padding: 0 0 26px 52px; }
@@ -17,6 +70,14 @@
 .path li[aria-current]::before { background: var(--rose); border-color: var(--rose); color: #fff; }
 .path strong { font-weight: 500; }
 .path .soft { display: block; font-size: 15px; }
+
+/* The same path from left to right, with the line under the lake. */
+@media (min-width: 961px) {
+  .path.across { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .path.across li { padding: 46px 28px 0 0; }
+  .path.across li:not(:last-child)::after { left: 34px; right: 0; top: 16px; bottom: auto; width: auto; height: 2px; }
+}
+.path .small { margin-top: 8px; }
 
 .choose { width: min(520px, calc(100vw - 32px)); margin: auto; padding: 32px; border: 0; border-radius: 24px; color: inherit; }
 .choose::backdrop { background: rgb(74 21 40 / .45); }
@@ -30,12 +91,45 @@
 .choose-close { width: 100%; margin-top: 12px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lake-swan { animation: swim 2.6s cubic-bezier(.2, .7, .3, 1) both; }
-  .lake-swan { transition: left 2.4s ease-in-out; }
+  .lake-swan, .bird { animation: swim 2.6s cubic-bezier(.2, .7, .3, 1) both; }
+  .walking .leg, .walking .wing { animation-duration: 1.3s; }
+  .walking .leg.far { animation-delay: -.65s; }
+  .walking .runner-body { animation-duration: .65s; }
+  /* The small ones come first, then the cloud, then the words. It waits until the bird is there. */
+  .thought { --wait: 1.5s; }
+  .stage-0 .thought { --wait: .4s; }
+  .thought::after { animation: pop .3s var(--wait) both; }
+  .thought::before { animation: pop .3s calc(var(--wait) + .15s) both; }
+  .thought svg { transform-origin: 8% 100%; animation: pop .55s calc(var(--wait) + .3s) both, bob 5s calc(var(--wait) + 1s) ease-in-out infinite; }
+  .far .thought svg { transform-origin: 92% 100%; }
+  .thought p { animation: say .3s calc(var(--wait) + .6s) both; }
+  .bird .bob, .nest .bob { animation: bob 4s ease-in-out infinite; }
 }
+@keyframes pop { from { opacity: 0; scale: 0; } 60% { opacity: 1; scale: 1.08; } 80% { scale: .97; } }
+@keyframes say { from { opacity: 0; } }
+@keyframes bob { 50% { transform: translateY(4px); } }
 @keyframes swim { from { translate: -40vw 0; } }
 
-@media (max-width: 960px) {
-  .lake { --swan: 230px; height: 320px; }
-  .home { grid-template-columns: 1fr; gap: 44px; padding-block: 36px 56px; }
+@media (min-width: 961px) and (max-width: 1500px) {
+  .my-progress { padding-right: 90px; } /* room for the duck in the corner */
 }
+@media (max-width: 960px) {
+  .lake.day { --swan: 190px; height: 460px; }
+  .lake.day.new { height: 530px; }
+  .journey, .new .journey { left: 16px; right: 16px; }
+  .shore { right: 41%; width: 1300px; }
+  .nest { left: -8px; width: 104px; }
+  .thought, .new .thought, .far .thought { left: calc(var(--bird) * (100% - 250px)); right: auto; bottom: 160px; width: 250px; padding: 24px 28px; font-size: 15px; }
+  .thought::before { left: 34px; }
+  .thought::after { left: 30px; }
+  .far .thought::before { right: 34px; }
+  .far .thought::after { right: 30px; }
+  .journey.stage-0 .thought, .journey.stage-1 .thought { bottom: 136px; }
+  .stage-4 .thought, .stage-5 .thought { bottom: 184px; }
+  .lake .lake-scene { object-position: 30%; } /* keeps the branch away from the text */
+  .home-top { padding-top: 24px; }
+  .home-top h1 { font-size: 36px; }
+  .home-top .button, .home-top button { margin: 16px 8px 0 0; padding: 11px 18px; font-size: 16px; }
+  .home { gap: 28px; padding-block: 36px 56px; }
+  .my-progress { grid-auto-flow: row; gap: 24px; padding-top: 32px; }
+  }

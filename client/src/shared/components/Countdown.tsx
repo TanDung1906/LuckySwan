@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { clock } from "../clock";
+import { t } from "../language";
 
 type Props = { seconds: number; onEnd: () => void };
 
@@ -21,5 +22,5 @@ export function Countdown({ seconds, onEnd }: Props) {
     return () => clearInterval(timer);
   }, [end]);
 
-  return <p className={left < 300 ? "test-clock late" : "test-clock"} role="timer">{clock(left)} <span>left</span></p>;
+  return <p className={left < 300 ? "test-clock late" : "test-clock"} role="timer">{clock(left)} <span>{t("left")}</span></p>;
 }

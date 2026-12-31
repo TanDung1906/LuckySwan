@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { t } from "../../shared/language";
 
 /** Type the missing words, or a whole sentence. */
 export function Typed({ isSentence, label, busy, answer, onSend }: { isSentence: boolean; label: string; busy: boolean; answer?: { isRight: boolean }; onSend: (text: string) => void }) {
@@ -13,7 +14,7 @@ export function Typed({ isSentence, label, busy, answer, onSend }: { isSentence:
         aria-label={label} placeholder={label} value={text} onChange={(event) => setText(event.target.value)}
         className={answer && (answer.isRight ? "right" : "wrong")} readOnly={busy || Boolean(answer)} maxLength={300} autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
       />
-      {!answer && <button type="submit" disabled={busy || !text.trim()}>Check</button>}
+      {!answer && <button type="submit" disabled={busy || !text.trim()}>{t("Check")}</button>}
     </form>
   );
 }

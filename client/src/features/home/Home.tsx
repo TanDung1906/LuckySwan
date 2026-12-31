@@ -1,15 +1,22 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import { post } from "../../shared/api";
+import { useAsk } from "../../shared/components/use-ask";
+import { notify } from "../../shared/notify";
+import { reviewNames, type Today } from "../../shared/today";
 import type { UserContext } from "../../shared/user";
 import lake from "./assets/lake.svg";
-import swanFamily from "./assets/swan-family.svg";
+import { cheerOf } from "./cheer";
 import { ChooseCertificate } from "./components/ChooseCertificate";
+import { Journey } from "./components/Journey";
+import { Progress } from "./components/Progress";
+import { growthOf } from "./growth";
+import { t, tName } from "../../shared/language";
 import "./home.css";
 
 export function Home() {
   const { user, setUser } = useOutletContext<UserContext>();
-  const { name, certificate, askedCertificate, testDone } = user;
+  const { name, certificate, askedCertificate, canLearn } = user;
   const [choosing, setChoosing] = useState(!certificate && !askedCertificate);
 
   // The pop-up opens by itself once per account. After that, only the buttons open it.
@@ -19,64 +26,85 @@ export function Home() {
     setUser({ ...user, askedCertificate: true });
   }, []);
 
-  const steps = [
-    { title: "Choose a certificate", detail: certificate ?? "TOEIC first, IELTS later." },
-    { title: "Take a placement test", detail: "Find out your level and your weak parts." },
-    { title: "Set your goal", detail: "Pick a score and a date." },
-    { title: "Practice every day", detail: "More questions from your weak parts." },
+  const [today, setToday] = useState<Today>();
+  const [error, setError] = useState("");
+  const [ask, popup] = useAsk();
+  useEffect(() => {
+    if (!canLearn) return;
+    fetch("/api/today")
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`Status ${response.status}`))))
+      .then(setToday)
+      .catch(() => setError(t("We could not load your day. Refresh to try again.")));
+  }, [canLearn]);
+
+  async function skip() {
+    if (!(await ask({ title: t("Start from the beginning?"), text: t("You begin with the first lesson for beginners. Higher levels open when you finish a level or take a test."), action: t("Start") }))) return;
+    const { status } = await post("/api/tests/skip", {});
+    if (status !== 204) return notify(t("We could not save this. Try again."), "error");
+    setUser({ ...user, canLearn: true });
+    notify(t("Learn and Words are open. You can take a test at any time."));
+  }
+
+  const learning = Boolean(certificate) && canLearn;
+  const steps: Step[] = learning ? (today ? planOf(today) : []) : [
+    { title: t("Choose a certificate"), detail: certificate ?? t("TOEIC first, IELTS later."), done: Boolean(certificate), action: certificate && <button type="button" className="small" onClick={() => setChoosing(true)}>{t("Change")}</button> },
+    { title: t("Find your level"), detail: t("Take a full test, or skip it and start from zero.") },
+    { title: t("Study every day"), detail: t("Old lessons, new words and one new lesson.") },
+    { title: t("Test yourself again"), detail: t("See how far you have come.") },
   ];
-  // shortcut: knows only the first two steps, count the others once goals are saved
-  const current = !certificate ? 0 : testDone ? 2 : 1;
+  const next = steps.findIndex((step) => !step.done);
+  const { stage, way } = today ? growthOf(today.progress) : { stage: 0, way: 0 };
+  const cheer = today ? cheerOf(today.progress) : { text: "I grow when you learn. At 850 points I become a swan!" as const, run: 0 };
 
   return (
     <>
-      <title>Today - LuckySwan</title>
-      <div className="lake">
-        <img className="lake-scene" src={lake} alt="" />
-        <div className="wrap">
-          <div className="lake-swan" style={{ left: `calc((100% - var(--swan)) * ${current / (steps.length - 1)})` }}>
-            <img src={swanFamily} alt="" />
+      <title>{`${t("Today")} - LuckySwan`}</title>
+      {popup}
+      <main>
+        <div className={learning ? "lake day" : "lake day new"}>
+          <img className="lake-scene" src={lake} alt="" />
+          <div className="wrap">
+            <div className="home-top">
+              <p>{t("Hello, {name}", { name })}</p>
+              {learning ? (
+                <>
+                  <p className="error" role="alert">{error}</p>
+                  {today && (next < 0 ? (
+                    <>
+                      <h1>{t("Done for today")}</h1>
+                      <p>{t("Tomorrow we start with what you learned.")}</p>
+                      <Link className="button" to="/tests">{t("Test me")}</Link>
+                    </>
+                  ) : (
+                    <>
+                      <h1>{steps[next].title}</h1>
+                      <p>{steps[next].detail}</p>
+                      <Link className="button main" to="/today">{next > 0 ? t("Go on") : t("Start")}</Link>
+                    </>
+                  ))}
+                </>
+              ) : certificate ? (
+                <>
+                  <h1>{t("Find your {certificate} level", { certificate })}</h1>
+                  <p>{t("Take a full test, or start from the first lesson.")}</p>
+                  <Link className="button main" to="/tests">{t("Take the test")}</Link>
+                  <button type="button" onClick={skip}>{t("Skip the test")}</button>
+                </>
+              ) : (
+                <>
+                  <h1>{t("What do you want to study for?")}</h1>
+                  <p>{t("Choose a certificate to start.")}</p>
+                  <button type="button" className="main" onClick={() => setChoosing(true)}>{t("Choose a certificate")}</button>
+                </>
+              )}
+            </div>
+            {(today || !learning) && <Journey stage={stage} way={way} text={t(cheer.text, { n: cheer.run })} />}
           </div>
         </div>
-      </div>
-      <main className="wrap home">
-        <section>
-          <p>Hello, {name}</p>
-          {certificate && testDone ? (
-            <>
-              <h1>You know your {certificate} level</h1>
-              <p className="soft">Now learn one small lesson at a time.</p>
-              <Link className="button main" to="/learn">Learn</Link>
-              <Link className="button" to="/words">Words of today</Link>
-              <p className="home-result"><Link to="/placement-test">See your result</Link></p>
-            </>
-          ) : certificate ? (
-            <>
-              <h1>Find your {certificate} level</h1>
-              <p className="soft">Take a real test. Then we know what you should practice first.</p>
-              <Link className="button main" to="/placement-test">Take the placement test</Link>
-              <button type="button" onClick={() => setChoosing(true)}>Change certificate</button>
-            </>
-          ) : (
-            <>
-              <h1>What do you want to study for?</h1>
-              <p className="soft">Choose a certificate to start.</p>
-              <button type="button" className="main" onClick={() => setChoosing(true)}>Choose a certificate</button>
-            </>
-          )}
-        </section>
-        <section>
-          <h2>Your path</h2>
-          <ol className="path">
-            {steps.map(({ title, detail }, index) => (
-              <li key={title} className={index < current ? "done" : ""} aria-current={index === current ? "step" : undefined}>
-                <strong>{title}</strong>
-                {index < current && <span className="hidden"> (done)</span>}
-                <span className="soft">{detail}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <div className="wrap home">
+          {steps.length > 0 && <Steps title={learning ? t("Today") : t("Your path")} steps={steps} next={next} />}
+          {learning && today && <Progress progress={today.progress} />}
+        </div>
       </main>
       {choosing && (
         <ChooseCertificate
@@ -89,5 +117,33 @@ export function Home() {
         />
       )}
     </>
+  );
+}
+
+type Step = { title: string; detail: string; done?: boolean; action?: ReactNode };
+
+/** What there is to do today, old things first. */
+function planOf({ review, words, lesson }: Today): Step[] {
+  return [
+    ...(review.waits || review.done ? [{ title: t(reviewNames[review.kind]), detail: t("See what you still know."), done: review.done }] : []),
+    ...(words ? [{ title: t("New words"), detail: tName(words.topic), done: words.left === 0 }] : []),
+    ...(lesson ? [{ title: t("New lesson"), detail: tName(lesson.title), done: lesson.done }] : []),
+  ];
+}
+
+function Steps({ title, steps, next }: { title: string; steps: Step[]; next: number }) {
+  return (
+    <section aria-label={title}>
+      <ol className="path across">
+        {steps.map(({ title, detail, done, action }, index) => (
+          <li key={title} className={done ? "done" : ""} aria-current={index === next ? "step" : undefined}>
+            <strong>{title}</strong>
+            {done && <span className="hidden">{t(" (done)")}</span>}
+            <span className="soft">{detail}</span>
+            {action}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

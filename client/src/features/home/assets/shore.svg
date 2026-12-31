@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="170" viewBox="0 0 1800 170">
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .wave { animation: wave 5s ease-in-out infinite; }
+  .reeds { transform-origin: 1640px 100px; animation: sway 6s ease-in-out infinite; }
+}
+@keyframes wave { 50% { transform: translateX(9px); } }
+@keyframes sway { 50% { transform: rotate(2.5deg); } }
+</style>
+  <defs>
+    <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#b9d9bd"/><stop offset="1" stop-color="#8fbf9f"/></linearGradient>
+    <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#fff1e2"/><stop offset="1" stop-color="#fbd9c4"/></linearGradient>
+    <g id="tuft" fill="none" stroke="#7fae92" stroke-width="3.5" stroke-linecap="round"><path d="M0 0C-2 -8 -6 -13 -11 -16M0 0C0 -10 0 -16 1 -22M0 0C3 -8 7 -12 12 -14"/></g>
+    <g id="flower"><g fill="#fff"><circle cy="-5" r="4"/><circle cx="4.8" cy="-1.5" r="4"/><circle cx="3" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/><circle cx="-4.8" cy="-1.5" r="4"/></g><circle r="3" fill="#f2a93b"/></g>
+  </defs>
+  <g class="reeds" fill="none" stroke="#7fae92" stroke-width="4" stroke-linecap="round">
+    <path d="M1632 102C1632 70 1628 46 1622 26M1642 104C1643 78 1646 60 1652 42M1650 106C1656 88 1664 78 1674 70M1624 102C1620 84 1612 74 1602 68"/>
+    <path d="M1621 22V8M1654 38V24" stroke="#b9764f" stroke-width="9"/>
+  </g>
+  <path d="M0 74C80 62 150 82 240 72S400 60 500 72S680 84 780 70S960 60 1060 72S1220 82 1310 70S1450 62 1530 74C1620 86 1668 120 1690 170H0Z" fill="url(#grass)"/>
+  <path class="wave" d="M1480 92C1600 94 1650 112 1692 132C1728 148 1762 150 1796 170H1400Z" fill="#fff" opacity=".55"/>
+  <path d="M0 104C120 92 220 112 340 100S560 92 680 102S900 112 1020 100S1240 90 1360 100C1500 94 1600 104 1662 126C1706 142 1740 150 1772 170H0Z" fill="url(#sand)"/>
+  <use href="#tuft" x="1090" y="88"/><use href="#tuft" x="1236" y="92"/><use href="#tuft" x="1392" y="84"/><use href="#tuft" x="1564" y="96"/><use href="#tuft" x="860" y="88"/><use href="#tuft" x="560" y="90"/><use href="#tuft" x="240" y="90"/>
+  <use href="#flower" x="1150" y="84"/><use href="#flower" x="1336" y="82"/><use href="#flower" x="1524" y="86"/><use href="#flower" x="960" y="82"/><use href="#flower" x="420" y="82"/>
+  <g fill="#eebfa6"><ellipse cx="1610" cy="134" rx="9" ry="5"/><ellipse cx="1626" cy="138" rx="6" ry="3.5"/><ellipse cx="1290" cy="156" rx="8" ry="4.5"/><ellipse cx="1180" cy="130" rx="7" ry="4"/><ellipse cx="900" cy="140" rx="8" ry="4.5"/></g>
+</svg>

@@ -11,6 +11,7 @@
 .info summary::marker { color: var(--rose); }
 .info details p { padding: 0 0 20px 20px; }
 .info .more { margin-top: 28px; }
+.info .more .button { margin: 0 0 0 10px; }
 .contact { max-width: 560px; margin-top: 16px; }
 .contact textarea { display: block; width: 100%; font: inherit; color: inherit; border: 1.5px solid var(--control); border-radius: 10px; padding: 12px 14px; resize: vertical; }
 .contact textarea[aria-invalid="true"] { border-color: var(--bad); }

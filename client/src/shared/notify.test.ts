@@ -23,6 +23,6 @@ test("says how an action went, with the reason of the server", async (t) => {
   assert.equal(await act("/x", {}, "Saved."), false);
   answer(new Error("offline"));
   await act("/x", {}, "Saved.");
-  assert.deepEqual(getNotices().map(({ text, kind }) => [text, kind]), [["Saved.", "done"], ["Not now", "error"], ["We could not do that. Try again in a moment.", "error"]]);
+  assert.deepEqual(getNotices().map(({ text, kind }) => [text, kind]), [["Saved.", "done"], ["Not now", "error"], ["Chưa làm được. Bạn thử lại sau một lát nhé.", "error"]]);
   t.mock.timers.tick(10_000);
 });

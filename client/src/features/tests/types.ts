@@ -1,13 +1,6 @@
-type Work = { open: boolean; last: { id: string; correct: number; score: number | null } | null };
-export type Paper = {
-  id: number;
-  book: string;
-  number: number;
-  section: "listening" | "reading";
-  total: number;
-  exam: Work;
-  parts: (Work & { name: string; total: number })[];
-};
+import type { Score } from "../../shared/today";
+
+export type Open = { id: string; section: "listening" | "reading" };
 
 export type Question = {
   number: number;
@@ -18,17 +11,17 @@ export type Question = {
   choices: { label: string; content: string | null }[];
 };
 export type QuestionSet = { part: string; hasAudio: boolean; hasPicture: boolean; text: string | null; questions: Question[] };
+/** One half of an exam. */
 export type AttemptData = {
   id: string;
-  testId: number;
-  otherId: number | null; // the other half of the same test
   book: string;
   number: number;
   section: "listening" | "reading";
-  part: string | null; // empty for an exam
-  done: boolean;
+  done: boolean; // both halves are over
+  goesOn: boolean; // Listening is over, Reading is not
+  otherId: string | null; // the other half, once it exists
   reached: number | null;
   secondsLeft: number | null;
-  score: number | null;
+  score: Score | null;
   sets: QuestionSet[];
 };

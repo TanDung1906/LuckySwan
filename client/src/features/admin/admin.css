@@ -103,8 +103,8 @@
 [data-tip] { position: relative; }
 [data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: 0; width: max-content; max-width: 230px; padding: 8px 12px; border-radius: 10px; background: var(--wine); color: #fff; font-size: 14px; font-weight: 400; line-height: 1.4; text-align: left; white-space: normal; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; visibility: visible; }
-.editor fieldset { border: 0; padding: 0; margin-block: 20px; }
-.editor legend { font-weight: 500; padding: 0; margin-bottom: 8px; }
+.editor fieldset, .lesson-questions fieldset { border: 0; padding: 0; margin-block: 20px; }
+.editor legend, .lesson-questions legend { font-weight: 500; padding: 0; margin-bottom: 8px; }
 .choice { display: grid; grid-template-columns: 22px 24px 1fr; align-items: center; gap: 8px; margin-bottom: 10px; }
 .choice input[type="radio"] { width: 20px; height: 20px; accent-color: var(--good); }
 .choice label { margin: 0; }
@@ -239,4 +239,16 @@
   .parts button span { display: block; margin: 0; }
   .scans { position: static; height: 60vh; }
 }
+.counts td:nth-child(n + 4), .counts th:nth-child(n + 4) { text-align: right; font-variant-numeric: tabular-nums; }
+.lesson-questions { list-style: none; padding: 0; display: grid; gap: 14px; }
+.lesson-questions > li { background: #fff; border: 1px solid #f3d5de; border-radius: 16px; padding: 18px 24px; overflow-wrap: anywhere; }
+.lesson-questions > .is-hidden { background: none; border-style: dashed; }
+.lesson-questions p { margin: 8px 0 0; }
+.lesson-questions .prompt, .lesson-questions .text { white-space: pre-line; }
+.lesson-questions .prompt { font-weight: 500; }
+.lesson-questions .right { color: var(--good); font-weight: 500; }
+.lesson-questions .choices { list-style: none; padding: 0; margin: 8px 0 0; }
+.lesson-questions summary { margin-top: 8px; color: var(--rose); cursor: pointer; }
+.lesson-questions audio, .lesson-questions img { display: block; width: min(100%, 420px); margin-top: 10px; }
+.lesson-questions form { max-width: 760px; margin-top: 14px; }
 .message-text { margin-block: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }

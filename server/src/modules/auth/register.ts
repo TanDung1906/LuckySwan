@@ -2,12 +2,13 @@ import type { Request, Response } from "express";
 import pg from "pg";
 import { db } from "../../database/pool.js";
 import { log } from "../../shared/log.js";
+import { isLanguage } from "./language.js";
 import { parseEmail } from "./parse-email.js";
 import { hashPassword } from "./password.js";
 import { sendCode } from "./verify-email.js";
 
 export async function register(req: Request, res: Response) {
-  const { name, phone = "", password } = req.body ?? {};
+  const { name, phone = "", password, language } = req.body ?? {};
   const email = parseEmail(req.body?.email);
   const invalid = (field: string) => void res.status(400).json({ field });
 
@@ -29,10 +30,10 @@ export async function register(req: Request, res: Response) {
       `WITH new_user AS (
          INSERT INTO users (email, phone, password_hash) VALUES ($1, $2, $3) RETURNING id
        )
-       INSERT INTO profiles (user_id, display_name) SELECT id, $4 FROM new_user
+       INSERT INTO profiles (user_id, display_name, language) SELECT id, $4, $5 FROM new_user
        RETURNING user_id`,
       // No phone is saved as null: the UNIQUE rule allows many nulls but only one "".
-      [email, phoneDigits || null, await hashPassword(password), name.trim()],
+      [email, phoneDigits || null, await hashPassword(password), name.trim(), isLanguage(language) ? language : null],
     );
     userId = rows[0].user_id;
   } catch (error) {

@@ -1,5 +1,5 @@
 @import "./home.css";
-.hero { height: max(560px, 40vw); }
+.hero { --swan: 330px; height: max(560px, 40vw); }
 .hero-text { position: relative; z-index: 1; max-width: 620px; padding-top: 72px; }
 .hero-text h1 { font-size: 56px; text-wrap: balance; }
 .hero-text p { margin-top: 14px; font-size: 20px; }
@@ -17,8 +17,7 @@
 .try .wrong span { border-color: var(--bad); background: var(--bad); color: #fff; }
 .try + div a { display: inline-block; margin-top: 10px; }
 @media (max-width: 960px) {
-  .hero { height: 600px; }
-  .hero .lake-scene { object-position: 30%; } /* keeps the branch away from the text */
+  .hero { --swan: 230px; height: 600px; }
   .hero-text { padding-top: 40px; }
   .hero-text h1 { font-size: 40px; }
   .hero .lake-swan { right: 10px; }

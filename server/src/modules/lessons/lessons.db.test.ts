@@ -13,6 +13,7 @@ describe("lessons with a real database", { skip: !databaseUrl && "TEST_DATABASE_
   const url = await startServer(databaseUrl);
   const { db } = await import("../../database/pool.js");
   const { hashToken } = await import("../../shared/current-user.js");
+  const { finishExam } = await import("../../testing/finish-exam.js");
   const run = Date.now();
   let mai = "";
   let nam = "";
@@ -26,6 +27,7 @@ describe("lessons with a real database", { skip: !databaseUrl && "TEST_DATABASE_
        INSERT INTO sessions SELECT $2, id, now() + interval '1 hour' FROM u`,
       [`${name}.${run}@lessons.test`, hashToken(token)],
     );
+    await finishExam(`${name}.${run}@lessons.test`);
     return `session=${token}`;
   }
   async function send(path: string, cookie: string, body?: unknown) {
@@ -71,7 +73,7 @@ describe("lessons with a real database", { skip: !databaseUrl && "TEST_DATABASE_
     assert.ok(ready.length >= 4);
     assert.ok(ready.every((one) => one.state === "new" && !one.due));
     lesson = lessons.find((one) => one.title === "Because or because of")!.id;
-    assert.equal(data.level, 1); // no placement test yet
+    assert.equal(data.level, 1); // no score yet
     assert.equal(data.next, ready[0].id);
     const last = (await send("?level=4", mai)).data;
     assert.equal(lessons.find((one) => one.id === last.next)?.level, 4);

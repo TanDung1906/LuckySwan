@@ -1,40 +1,38 @@
 import { Link } from "react-router";
 import { Logo } from "../shared/components/Logo";
+import type { User } from "../shared/user";
+import { t } from "../shared/language";
 
-export function Footer() {
+/** Only links that work for this person. */
+export function Footer({ user }: { user?: User }) {
   return (
     <footer className="app-footer">
       <div className="wrap">
         <div className="footer-top">
           <div className="footer-about">
             <Logo />
-            <p className="soft">Practice for TOEIC Listening and Reading, a little every day.</p>
+            <p className="soft">{t("Practice for TOEIC Listening and Reading, a little every day.")}</p>
           </div>
-          <nav aria-labelledby="footer-learn">
-            <h2 id="footer-learn">Study</h2>
-            <Link to="/">Today</Link>
-            <Link to="/learn">Learn</Link>
-            <Link to="/tests">Tests</Link>
-            <Link to="/progress">Progress</Link>
+          <nav aria-labelledby="footer-study">
+            <h2 id="footer-study">{t("Study")}</h2>
+            {user ? <Link to="/">{t("Today")}</Link> : <><Link to="/signup">{t("Create account")}</Link><Link to="/login">{t("Sign in")}</Link></>}
+            {user?.canLearn && <><Link to="/learn">{t("Learn")}</Link><Link to="/words">{t("Words")}</Link><Link to="/tests">{t("Tests")}</Link></>}
           </nav>
-          <nav aria-labelledby="footer-practice">
-            <h2 id="footer-practice">Practice</h2>
-            <Link to="/tests?skill=listening" onClick={() => window.scrollTo(0, 0)}>Listening</Link>
-            <Link to="/tests?skill=reading" onClick={() => window.scrollTo(0, 0)}>Reading</Link>
-            <Link to="/placement-test">Placement test</Link>
+          <nav aria-labelledby="footer-help">
+            <h2 id="footer-help">{t("Help")}</h2>
+            <Link to="/help">{t("Questions")}</Link>
+            <Link to="/contact">{t("Contact")}</Link>
           </nav>
           <nav aria-labelledby="footer-about">
             <h2 id="footer-about">LuckySwan</h2>
-            <Link to="/about">About us</Link>
-            <Link to="/help">Help</Link>
-            <Link to="/contact">Contact</Link>
-            <Link to="/privacy">Privacy</Link>
-            <Link to="/terms">Terms</Link>
+            <Link to="/about">{t("About us")}</Link>
+            <Link to="/privacy">{t("Privacy")}</Link>
+            <Link to="/terms">{t("Terms")}</Link>
           </nav>
         </div>
         <div className="footer-end soft">
           <p>© {new Date().getFullYear()} LuckySwan</p>
-          <p>TOEIC is a trademark of ETS. LuckySwan is not affiliated with ETS.</p>
+          <p>{t("TOEIC is a trademark of ETS. LuckySwan is not affiliated with ETS.")}</p>
         </div>
       </div>
     </footer>

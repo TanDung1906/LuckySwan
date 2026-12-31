@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { t } from "../../../shared/language";
 
 const length = 6;
 
@@ -10,7 +11,7 @@ export function CodeField({ value, onChange, error }: Props) {
 
   return (
     <div>
-      <label htmlFor={id}>Code</label>
+      <label htmlFor={id}>{t("Code")}</label>
       <div className="code">
         <input
           id={id}

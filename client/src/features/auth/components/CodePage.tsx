@@ -7,8 +7,9 @@ import scene from "../assets/signup-scene.svg?raw";
 import { type CodeReply, formatTime, toVerifyState, type VerifyState } from "../code-status";
 import { AuthLayout } from "./AuthLayout";
 import { CodeField } from "./CodeField";
+import { t } from "../../../shared/language";
 
-const incomplete = "Enter all 6 digits.";
+const incomplete = () => t("Enter all 6 digits.");
 
 type Props = {
   title: string;
@@ -52,7 +53,7 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
     event.preventDefault();
     if (sending) return;
     const fieldsAreRight = checkFields?.(event) ?? true;
-    if (code.length < 6) setError(incomplete);
+    if (code.length < 6) setError(incomplete());
     if (code.length < 6 || !fieldsAreRight) return;
 
     setError("");
@@ -65,17 +66,17 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
       navigate("/", { replace: true });
     } else if (status === 400) {
       setCode("");
-      setError("This code is wrong or no longer works. Use the code in the newest email.");
+      setError(t("This code is wrong or no longer works. Use the code in the newest email."));
     } else if (status === 429) {
       setCode("");
-      setError("Too many wrong tries. This code is blocked. Send a new one when the time runs out.");
-    } else setError("We could not check your code. Try again in a moment.");
+      setError(t("Too many wrong tries. This code is blocked. Send a new one when the time runs out."));
+    } else setError(t("We could not check your code. Try again in a moment."));
   }
 
   function handleCode(next: string) {
     setCode(next);
     // Keep "enter all 6 digits" until there are 6. Any other error is about the old code.
-    if (error !== incomplete || next.length === 6) setError("");
+    if (error !== incomplete() || next.length === 6) setError("");
   }
 
   async function sendAgain() {
@@ -87,35 +88,35 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
     setSending(undefined);
 
     if (status !== 200 || !data) {
-      setError("We could not send a new code. Try again in a moment.");
+      setError(t("We could not send a new code. Try again in a moment."));
       return;
     }
     const next = toVerifyState(email, data, remember);
     setNow(Date.now());
     navigate(pathname, { replace: true, state: next });
-    if (data.code.expiresIn === 0) setError("We could not send a new code. Try again in a moment.");
-    else notify("We sent a new code. Check your email.");
+    if (data.code.expiresIn === 0) setError(t("We could not send a new code. Try again in a moment."));
+    else notify(t("We sent a new code. Check your email."));
   }
 
   return (
     <AuthLayout title={title} scene={scene}>
-      <p className="soft">{neverSent ? "We could not send a code to" : "We sent a 6-digit code to"} {email}.</p>
+      <p className="soft">{t(neverSent ? "We could not send a code to {email}." : "We sent a 6-digit code to {email}.", { email })}</p>
       <form onSubmit={handleSubmit} noValidate>
         <CodeField value={code} onChange={handleCode} error={error || undefined} />
         <p className={expiresIn > 0 ? "" : "error"}>
-          {neverSent ? "Send a new code to try again." : expiresIn > 0 ? <>Code expires in <strong className="time">{formatTime(expiresIn)}</strong></> : "Your code has expired. Send a new one when you are ready."}
+          {neverSent ? t("Send a new code to try again.") : expiresIn > 0 ? <>{t("Code expires in")} <strong className="time">{formatTime(expiresIn)}</strong></> : t("Your code has expired. Send a new one when you are ready.")}
         </p>
         {children}
         <button className="main">{sending === "check" ? <><RunningDuckling />{busyButton}</> : button}</button>
       </form>
       <button type="button" onClick={sendAgain} disabled={resendIn > 0}>
-        {sending === "resend" ? <><RunningDuckling />Sending...</> : "Send a new code"}
-        {resendIn > 0 && !locked && <span className="time"> in {formatTime(resendIn)}</span>}
+        {sending === "resend" ? <><RunningDuckling />{t("Sending...")}</> : t("Send a new code")}
+        {resendIn > 0 && !locked && <span className="time"> {t("in {time}", { time: formatTime(resendIn) })}</span>}
       </button>
       <p className="soft note">
         {locked
-          ? "You have used all 3 codes. Sending is locked for 24 hours."
-          : sendsLeft > 0 && `You can send ${sendsLeft} more ${sendsLeft === 1 ? "code" : "codes"}.`}
+          ? t("You have used all 3 codes. Sending is locked for 24 hours.")
+          : sendsLeft > 0 && t(sendsLeft === 1 ? "You can send 1 more code." : "You can send {n} more codes.", { n: sendsLeft })}
       </p>
       <p className="switch">{footer}</p>
     </AuthLayout>

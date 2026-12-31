@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { requireUser } from "../../shared/current-user.js";
+import { saveLanguage } from "./language.js";
 import { login } from "./login.js";
 import { register } from "./register.js";
 import { forgotPassword, resetPassword } from "./reset-password.js";
@@ -15,3 +17,4 @@ authRoutes.post("/forgot-password", forgotPassword);
 authRoutes.post("/reset-password", resetPassword);
 authRoutes.post("/logout", logout);
 authRoutes.get("/me", me);
+authRoutes.post("/language", requireUser, saveLanguage);

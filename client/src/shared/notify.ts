@@ -1,4 +1,5 @@
 import { post } from "./api";
+import { t } from "./language";
 
 export type Notice = { id: number; text: string; kind: "done" | "error" };
 
@@ -30,6 +31,6 @@ export function notify(text: string, kind: Notice["kind"] = "done") {
 export async function act(path: string, body: unknown, done: string): Promise<boolean> {
   const { status, data } = await post<{ error?: string }>(path, body);
   if (status === 204) notify(done);
-  else notify(data?.error ?? "We could not do that. Try again in a moment.", "error");
+  else notify(data?.error ?? t("We could not do that. Try again in a moment."), "error");
   return status === 204;
 }

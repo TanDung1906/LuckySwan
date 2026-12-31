@@ -1,9 +1,10 @@
 // Needs a spare database, like auth.db.test.ts. Skipped without TEST_DATABASE_URL.
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { readdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
+import * as mupdf from "mupdf";
 import { storage } from "../../shared/storage.js";
 import { startServer } from "../../testing/start-server.js";
 
@@ -68,8 +69,8 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
 
   test("every admin address refuses visitors and learners", async () => {
     const learner = await signedIn("learner");
-    const reads = ["overview", "logs", "users", "papers", "job", `tests/${testId}`, "questions", `questions/${questionIds[0]}`, `questions/${questionIds[0]}/scans/0`, `questions/${questionIds[0]}/key`];
-    const writes = [`users/${learner.id}/make-admin`, "books", "books/1/continue", "books/1/stop", "books/1/remove", `tests/${testId}/read`, `tests/${testId}/stop`, `tests/${testId}/publish`, `tests/${testId}/take-back`, `questions/${questionIds[0]}`];
+    const reads = ["to-check", "overview", "logs", "users", "papers", "job", `tests/${testId}`, "questions", `questions/${questionIds[0]}`, `questions/${questionIds[0]}/scans/0`, `questions/${questionIds[0]}/key`, `questions/${questionIds[0]}/suggestion`, `questions/${questionIds[0]}/audio`, `questions/${questionIds[0]}/picture`];
+    const writes = ["publish-ready", "line", `users/${learner.id}/make-admin`, "books", "books/1/continue", "books/1/stop", "books/1/remove", `tests/${testId}/read`, `tests/${testId}/stop`, `tests/${testId}/publish`, `tests/${testId}/take-back`, `questions/${questionIds[0]}`, `questions/${questionIds[0]}/picture`];
     for (const [path, body] of [...reads.map((path) => [path, undefined] as const), ...writes.map((path) => [path, {}] as const)]) {
       assert.equal((await send(`admin/${path}`, "", body)).status, 401, path);
       assert.equal((await send(`admin/${path}`, learner.cookie, body)).status, 403, path);
@@ -120,6 +121,25 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
     assert.deepEqual(await statuses(), [{ status: "draft" }]);
   });
 
+  test("the AI solves a question once, and never changes the answer", async (t) => {
+    after(() => rm(join(storage, `book ${run}`), { recursive: true, force: true }));
+    process.env.GEMINI_API_KEY ??= "test";
+    const real = globalThis.fetch;
+    const asked: string[] = [];
+    t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+      if (!String(url).includes("googleapis")) return real(url, options);
+      asked.push(String(options.body));
+      return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ explanation: "Vì D", answer: "D" }) }] } }] });
+    });
+    const get = (id: number) => send(`admin/questions/${id}/suggestion`, admin.cookie);
+    const before = (await send(`admin/questions/${questionIds[0]}`, admin.cookie)).data;
+    const both = await Promise.all([get(questionIds[0]), get(questionIds[0])]);
+    for (const { data } of [...both, await get(questionIds[0])]) assert.deepEqual(data, { explanation: "Vì D", answer: "D" });
+    assert.equal(asked.length, 1);
+    assert.deepEqual((await send(`admin/questions/${questionIds[0]}`, admin.cookie)).data, before);
+    assert.equal((await get(0)).status, 404);
+  });
+
   test("a book gets its files from the browser, and only what fits", async () => {
     const folder = join(storage, `toeic/zz-${run}`);
     after(() => rm(folder, { recursive: true, force: true }));
@@ -159,9 +179,10 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
     assert.deepEqual((await readdir(folder)).sort(), ["audio", "reading-answers.pdf", "reading.pdf"]);
     assert.deepEqual(await readdir(join(folder, "audio")), []);
     const setState = (state: string) => db.query("UPDATE books SET state = $2 WHERE id = $1", [data.id, state]);
-    await setState("ready");
+    await setState("working");
     assert.equal((await add()).status, 409);
     assert.equal(await put(data.id, "reading", pdf), 404);
+    await setState("ready");
 
     // Removing takes the questions and texts too, but not while it is read and not after learners used it.
     const { rows: added } = await db.query<{ id: number; test_id: number }>(
@@ -171,6 +192,24 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
        INSERT INTO test_questions (test_id, question_id, position) SELECT test.id, question.id, 147 FROM test, question RETURNING test_id, question_id AS id`,
       [toeic, data.id, `Zz ${run}`],
     );
+    // A book with tests takes files that were missing, but its main files stay the same.
+    const { rows: listening } = await db.query<{ passage_id: string }>(
+      `WITH test AS (INSERT INTO tests (certificate_id, title, book_id, number, section, state) VALUES ($1, 'Zz', $2, 1, 'listening', 'review') RETURNING id),
+            text AS (INSERT INTO passages (content) VALUES ($3) RETURNING id),
+            question AS (INSERT INTO questions (part_id, passage_id, source, problems) SELECT parts.id, text.id, $3, '{The audio is missing.,other}' FROM parts, text WHERE parts.name = 'Part 3' RETURNING id, passage_id),
+            place AS (INSERT INTO test_questions (test_id, question_id, position) SELECT test.id, question.id, 33 FROM test, question)
+       SELECT passage_id FROM question`,
+      [toeic, data.id, `Zz ${run}`],
+    );
+    assert.equal((await add({ sizes: { ...book.sizes, reading: 5 } })).status, 409); // another book with the same name
+    assert.equal(await put(data.id, "reading", pdf), 404);
+    assert.deepEqual((await add({ sizes: { ...book.sizes, "audio-1-32-34": 8 } })).data.needed, ["audio-1-32-34"]);
+    assert.equal(await put(data.id, "audio-1-32-34", "ID3 test"), 204);
+    assert.deepEqual((await add()).data.needed, []); // and nothing is taken away
+    assert.deepEqual(await readdir(join(folder, "audio")), ["audio-1-32-34.mp3"]);
+    const { rows: linked } = await db.query("SELECT passages.audio_path, problems FROM passages JOIN questions ON passage_id = passages.id WHERE passages.id = $1", [listening[0].passage_id]);
+    assert.deepEqual(linked, [{ audio_path: `toeic/zz-${run}/audio/audio-1-32-34.mp3`, problems: ["other"] }]);
+
     const remove = async () => (await send(`admin/books/${data.id}/remove`, admin.cookie, {})).status;
     await setState("working");
     assert.equal(await remove(), 404);
@@ -182,6 +221,139 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
     await assert.rejects(readdir(folder));
     const { rows: left } = await db.query("SELECT FROM questions WHERE source = $1 UNION ALL SELECT FROM passages WHERE content = $1", [`Zz ${run}`]);
     assert.equal(left.length, 0);
+  });
+
+  test("an admin hears a Listening question and moves the frame of its picture", async () => {
+    const folder = `toeic/zz-picture-${run}`;
+    const page = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, 200, 400], false);
+    page.clear(255);
+    await mkdir(join(storage, folder));
+    try {
+      await writeFile(join(storage, folder, "page.jpg"), page.asJPEG(80, false));
+      await writeFile(join(storage, folder, "sound.mp3"), "ID3 test");
+      const { rows } = await db.query<{ id: number }>(
+        `WITH book AS (INSERT INTO books (certificate_id, name, folder, reading_file, key_file, state) SELECT id, $1, $1, 'r', 'k', 'ready' FROM certificates WHERE name = 'TOEIC' RETURNING id, certificate_id),
+              halves AS (INSERT INTO tests (certificate_id, title, book_id, number, section, state) SELECT certificate_id, $1, id, 1, section, 'review' FROM book, unnest(ARRAY['reading', 'listening']) AS section RETURNING id, section),
+              sound AS (INSERT INTO passages (audio_path) VALUES ($1 || '/sound.mp3') RETURNING id),
+              question AS (INSERT INTO questions (part_id, passage_id, source, scan_paths, problems) SELECT parts.id, sound.id, $1, ARRAY[$1 || '/page.jpg'], '{x}' FROM parts, sound WHERE parts.name = 'Part 1' RETURNING id),
+              choices AS (INSERT INTO options (question_id, label, content, is_correct) SELECT question.id, label, 'x', false FROM question, unnest(ARRAY['A', 'B', 'C', 'D']) AS label)
+         INSERT INTO test_questions (test_id, question_id, position) SELECT halves.id, question.id, 1 FROM halves, question WHERE section = 'listening' RETURNING question_id AS id`,
+        [folder],
+      );
+      const path = `admin/questions/${rows[0].id}`;
+      const get = (kind: string) => fetch(`${url}/api/${path}/${kind}`, { headers: { cookie: admin.cookie } });
+      const frame = async (scan: unknown, box: unknown) => (await send(`${path}/picture`, admin.cookie, { scan, box })).status;
+      const save = async () => (await send(path, admin.cookie, { prompt: "", choices: ["a", "b", "c", "d"], correct: "B", passage: "" })).status;
+
+      assert.equal(await (await get("audio")).text(), "ID3 test");
+      assert.equal((await get("picture")).status, 404);
+      assert.equal(await save(), 400); // a photo question needs its photo
+      for (const box of [[0, 0, 10, 10], [0, 0, 1001, 500], [500, 0, 100, 500], ["0", 0, 500, 500], undefined]) assert.equal(await frame(0, box), 400);
+      assert.equal(await frame(1, [0, 0, 500, 500]), 404);
+      assert.equal(await frame(0, [100, 200, 600, 700]), 204);
+      const picture = new mupdf.Image(await (await get("picture")).arrayBuffer());
+      assert.deepEqual([picture.getWidth(), picture.getHeight()], [100, 200]);
+      const { data } = await send(path, admin.cookie);
+      assert.deepEqual([data.hasAudio, data.pictureBox, data.pictureScan], [true, [100, 200, 600, 700], 0]);
+      assert.equal(await save(), 204);
+      assert.equal((await send(`${path}/picture`, admin.cookie, { box: null })).status, 204);
+      assert.equal((await get("picture")).status, 404);
+    } finally {
+      await rm(join(storage, folder), { recursive: true });
+    }
+  });
+
+  test("all red questions are in one list, and only ready papers are published together", async () => {
+    const { rows: papers } = await db.query<{ id: number }>(
+      `INSERT INTO tests (certificate_id, title, book_id, number, state) SELECT certificate_id, $2 || n, book_id, n, 'review' FROM tests, unnest(ARRAY[11, 12, 13]) AS n WHERE id = $1 ORDER BY n RETURNING id`,
+      [testId, `check ${run} `],
+    );
+    const [red, ready, later] = papers.map((paper) => paper.id);
+    const questions: number[] = [];
+    for (const paper of [red, ready, later]) {
+      const { rows } = await db.query<{ id: number }>(
+        `WITH question AS (INSERT INTO questions (part_id, source, problems) SELECT id, 'zz', $2 FROM parts WHERE name = 'Part 5' LIMIT 1 RETURNING id)
+         INSERT INTO test_questions (test_id, question_id, position) SELECT $1, id, 101 FROM question RETURNING question_id AS id`,
+        [paper, paper === red ? ["Zz"] : []],
+      );
+      questions.push(Number(rows[0].id));
+    }
+    const { data } = await send("admin/to-check", admin.cookie);
+    assert.ok(data.questions.some((question: { id: unknown; testId: number }) => Number(question.id) === questions[0] && question.testId === red));
+    assert.ok(!data.questions.some((question: { testId: number }) => question.testId === ready));
+    const isReady = (id: number) => data.ready.some((paper: { id: number }) => paper.id === id);
+    assert.deepEqual([isReady(red), isReady(ready), isReady(later)], [false, true, true]);
+
+    for (const body of [{}, { ids: "1" }, { ids: ["1"] }, { ids: [1.5] }]) assert.equal((await send("admin/publish-ready", admin.cookie, body)).status, 400);
+    assert.equal((await send("admin/publish-ready", admin.cookie, { ids: [red, ready] })).status, 204);
+    const { rows: states } = await db.query("SELECT state, status FROM tests JOIN test_questions ON test_id = tests.id JOIN questions ON questions.id = question_id WHERE tests.id = ANY($1) ORDER BY number", [[red, ready, later]]);
+    assert.deepEqual(states.map((row) => `${row.state} ${row.status}`), ["review draft", "published reviewed", "review draft"]);
+  });
+
+  test("tests wait in line while other work is going, and a failed one holds the line", async () => {
+    const { markLostJobs, startJob } = await import("../papers/jobs.js");
+    const { startNext } = await import("../papers/papers.js");
+    const { rows } = await db.query<{ id: number; book_id: number }>(
+      `INSERT INTO tests (certificate_id, title, book_id, number, section, state) SELECT certificate_id, $2 || n, book_id, n, half, 'waiting' FROM tests, unnest(ARRAY['listening', 'reading']) AS half, unnest(ARRAY[2, 3]) AS n
+       WHERE id = $1 ORDER BY half, n RETURNING id, book_id`,
+      [testId, `book ${run} `],
+    );
+    const [listening2, listening3, reading2, reading3] = rows.map((row) => row.id);
+    const post = async (path: string, body = {}) => (await send(`admin/${path}`, admin.cookie, body)).status;
+    const readAll = (section: string) => post(`books/${rows[0].book_id}/read-all`, { section });
+    const line = async () => {
+      const { data } = await send("admin/papers", admin.cookie);
+      const tests = data.flatMap((book: { tests: { id: number; place: number | null }[] }) => book.tests).filter((one: { place: number | null }) => one.place);
+      return tests.sort((a: { place: number }, b: { place: number }) => a.place - b.place).map((one: { id: number }) => one.id);
+    };
+    const settled = async () => {
+      for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const { data } = await send("admin/job", admin.cookie);
+        if (data.state !== "working") return data;
+      }
+    };
+
+    // Other work is going, so everything waits. The order is the order of the clicks.
+    let finish = () => {};
+    startJob("tests", testId, "Zz", admin.id, async () => {
+      await new Promise<void>((resolve) => (finish = resolve));
+      await db.query("UPDATE tests SET state = 'review' WHERE id = $1", [testId]);
+    }, () => startNext(admin.id));
+    assert.equal(await post(`tests/${reading3}/read`), 204);
+    assert.equal(await readAll("listening"), 204);
+    assert.equal(await readAll("reading"), 204); // Reading 3 keeps its place
+    assert.deepEqual(await line(), [reading3, listening2, listening3, reading2]);
+    assert.equal(await post("line", { ids: [reading2, listening3, testId, reading3, listening2] }), 204); // testId is being made, so it does not move
+    assert.deepEqual(await line(), [reading2, listening3, reading3, listening2]);
+    assert.equal(await post(`tests/${reading3}/leave-line`), 204);
+    assert.equal(await post("line", { ids: [listening2, reading3, listening3] }), 204); // Reading 3 has left and stays out, Reading 2 was not in the list
+    assert.deepEqual((await line()).includes(reading3), false);
+    assert.equal(await post("line", { ids: [listening2, listening3, reading2] }), 204);
+    assert.deepEqual(await line(), [listening2, listening3, reading2]);
+    assert.equal(await post("line", { ids: ["1; DROP"] }), 400);
+    assert.equal((await send("admin/job", admin.cookie)).data.inLine, 3);
+    assert.equal(await post("tests/0/read"), 404);
+
+    finish();
+    await settled();
+    let job = await settled(); // the first in line has started by itself, and this book has no files
+    assert.deepEqual([job.id, job.state, job.inLine], [listening2, "failed", 2]);
+    assert.deepEqual(await line(), [listening3, reading2]);
+
+    // A click on one test when nothing is going starts that one, not the first in line.
+    assert.equal(await post(`tests/${listening2}/read`), 204);
+    job = await settled();
+    assert.deepEqual([job.id, job.inLine], [listening2, 2]);
+
+    // The server closed in the middle of a test: that test goes first.
+    await db.query("UPDATE tests SET state = 'working' WHERE id = $1", [reading2]);
+    assert.equal(await markLostJobs(), true);
+    assert.deepEqual(await line(), [reading2, listening3]);
+    assert.equal(await markLostJobs(), false);
+
+    assert.equal(await post(`tests/${reading2}/stop`), 204);
+    assert.deepEqual(await line(), []);
   });
 
   test("logs show who did what, never a password", async () => {

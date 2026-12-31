@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { post } from "../../../shared/api";
 import { SearchBox } from "../components/SearchBox";
+import { type Question, useAsk } from "../components/use-ask";
 import { useData } from "../use-data";
 import { formatTime } from "../words";
 import "../admin.css";
@@ -20,19 +21,20 @@ type Row = {
 };
 type Change = "make-admin" | "remove-admin" | "block" | "unblock" | "sign-out";
 
-const questions: Partial<Record<Change, (name: string) => string>> = {
-  "make-admin": (name) => `Make ${name} an admin? They can change papers and block users, but no longer see the learning pages.`,
-  block: (name) => `Block ${name}? They are signed out and cannot sign in.`,
+const questions: Partial<Record<Change, (name: string) => Question>> = {
+  "make-admin": (name) => ({ title: `Make ${name} an admin?`, text: "They can change papers and block users, but no longer see the learning pages.", action: "Make admin" }),
+  block: (name) => ({ title: `Block ${name}?`, text: "They are signed out and cannot sign in.", action: "Block" }),
 };
 
 export function Users() {
   const [search, setSearch] = useState("");
   const { data, error, load } = useData<Row[]>(`/api/admin/users?${new URLSearchParams({ search })}`);
   const [problem, setProblem] = useState("");
+  const [ask, popup] = useAsk();
 
   async function change(user: Row, action: Change) {
     const question = questions[action]?.(user.name);
-    if (question && !confirm(question)) return;
+    if (question && !(await ask(question))) return;
     const { status, data: reply } = await post<{ error: string }>(`/api/admin/users/${user.id}/${action}`, {});
     setProblem(status === 204 ? "" : (reply?.error ?? "We could not do that. Try again in a moment."));
     await load();
@@ -42,6 +44,7 @@ export function Users() {
     <>
       <title>Users - LuckySwan admin</title>
       <h1>Users</h1>
+      {popup}
       <div className="filters"><SearchBox label="Find a name or email" onSearch={setSearch} /></div>
       <p className="error" role="alert">{problem || error}</p>
       {data?.length === 0 && <p className="soft">No user matches.</p>}

@@ -3,6 +3,7 @@ import { post } from "../../../shared/api";
 import { Field } from "../../../shared/components/Field";
 import { type BookFiles, bookFolder, nameOf, pathOf, recognise, recogniseAudio, type Role, sendFile } from "../book-files";
 import { useData } from "../use-data";
+import { useTimeLeft } from "../use-time-left";
 import { Progress } from "./Progress";
 
 const labels: [Role, string][] = [
@@ -26,6 +27,8 @@ const fileNames = `ETS 2026/
     Test 1/
       01.mp3, 32-34.mp3    question numbers`;
 
+const megabytes = (bytes: number) => (bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0);
+
 /** Choose a certificate, then a whole folder. The admin checks the files once before they are sent. */
 export function AddBook({ onAdded }: { onAdded: () => void }) {
   const { data: certificates } = useData<{ id: number; name: string; isReady: boolean }[]>("/api/certificates");
@@ -34,6 +37,8 @@ export function AddBook({ onAdded }: { onAdded: () => void }) {
   const [files, setFiles] = useState<BookFiles>({});
   const [name, setName] = useState("");
   const [progress, setProgress] = useState<string>();
+  const left = useTimeLeft(progress ?? "");
+  const [speed, setSpeed] = useState("");
   const [error, setError] = useState("");
   const [added, setAdded] = useState("");
 
@@ -72,8 +77,14 @@ export function AddBook({ onAdded }: { onAdded: () => void }) {
       const toSend = chosen.filter(([role]) => data.needed.includes(role));
       const total = toSend.reduce((sum, [, file]) => sum + file.size, 0);
       let sent = 0;
+      const startedAt = Date.now();
+      const show = (bytes: number) => {
+        const seconds = (Date.now() - startedAt) / 1000;
+        setProgress(`Copying the files, ${Math.floor((bytes / total) * 100)}%`);
+        setSpeed(seconds > 0.5 ? `${megabytes(bytes)}/${megabytes(total)} MB, ${megabytes(bytes / seconds)} MB/s` : "");
+      };
       for (const [role, file] of toSend) {
-        await sendFile(`/api/admin/books/${data.id}/files/${role}`, file, (part) => setProgress(`Copying the files, ${Math.round(((sent + part) / total) * 100)}%`));
+        await sendFile(`/api/admin/books/${data.id}/files/${role}`, file, (part) => show(sent + Math.min(part, file.size)));
         sent += file.size;
       }
       // When another paper is being read, this book waits in the list with a Continue button.
@@ -85,6 +96,7 @@ export function AddBook({ onAdded }: { onAdded: () => void }) {
       setError((problem as Error).message || "The files were not copied. Try again, it continues where it stopped.");
     }
     setProgress(undefined);
+    setSpeed("");
     onAdded();
   }
 
@@ -138,8 +150,8 @@ export function AddBook({ onAdded }: { onAdded: () => void }) {
             {labels.slice(2).filter(([role]) => role !== "transcript" || files[role]).map(fileChoice)}
             <FilesPerTest title="Listening scripts" files={forOneTest("script")} />
             <FilesPerTest title="Listening audio" files={forOneTest("audio")} />
-            <p className="soft">Reading becomes questions now. The Listening files and audio are copied too, and become questions in a later version.</p>
-            {progress ? <Progress text={progress} /> : <button className="main">Import this book</button>}
+            <p className="soft">Listening needs its book, its answers and one script for each test. You can add missing files later: import the folder again with the same name.</p>
+            {progress ? <Progress text={progress} left={left} detail={speed} /> : <button className="main">Import this book</button>}
             {progress && <p className="soft">Keep this page open until the files are copied.</p>}
           </>
         )}

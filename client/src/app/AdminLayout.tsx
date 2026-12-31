@@ -1,5 +1,6 @@
 import { Navigate, NavLink, Outlet } from "react-router";
 import { JobNote } from "../features/admin/components/JobNote";
+import { JobProvider } from "../features/admin/job";
 import { Cygnet } from "../shared/components/Cygnet";
 import { Logo } from "../shared/components/Logo";
 import { useSignedIn } from "./use-signed-in";
@@ -9,7 +10,7 @@ export function AdminLayout() {
   const { user, error, signOut } = useSignedIn();
 
   if (user && user.role !== "admin") return <Navigate to="/" replace />;
-  return (
+  const page = (
     <div className="admin">
       <header>
         <Logo />
@@ -17,6 +18,7 @@ export function AdminLayout() {
           <nav aria-label="Admin">
             <NavLink to="/admin" end>Overview</NavLink>
             <NavLink to="/admin/papers">Papers</NavLink>
+            <NavLink to="/admin/to-check">To check</NavLink>
             <NavLink to="/admin/questions">Questions</NavLink>
             <NavLink to="/admin/users">Users</NavLink>
             <NavLink to="/admin/logs">Logs</NavLink>
@@ -37,4 +39,5 @@ export function AdminLayout() {
       </main>
     </div>
   );
+  return user ? <JobProvider>{page}</JobProvider> : page;
 }

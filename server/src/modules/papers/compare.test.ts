@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkReading, hasEverything, parseKey, toKeyBox, type ReadGroup, type ReadQuestion } from "./compare.js";
+import { checkReading, firstDifference, hasEverything, parseKey, toKeyBox, type ReadGroup, type ReadQuestion } from "./compare.js";
 
 const question = (number: number, change: Partial<ReadQuestion> = {}): ReadQuestion => ({
   number,
@@ -58,4 +58,16 @@ test("the key is cut out with a margin, or shown whole when the box is wrong", (
   assert.deepEqual(toKeyBox({ top: 5, left: 500, bottom: 480, right: 995 }), [0, 490, 490, 1000]);
   assert.equal(toKeyBox({ top: 480, left: 0, bottom: 5, right: 500 }), undefined);
   assert.equal(toKeyBox({ top: 0, left: 0, bottom: 1400, right: 500 }), undefined);
+});
+
+test("the line under a table head does not count, the words in the table do", () => {
+  const table = (line: string, shop = "Oak") => `| Name | Shop |\n${line}\n| Kim | ${shop} |`;
+  assert.equal(firstDifference(table("| :--- | :---: |"), table("|---|---|")), undefined);
+  assert.equal(firstDifference(table("| :--- | :--- |"), "Name Shop\nKim Oak"), undefined);
+  assert.match(firstDifference(table("| :--- | :--- |"), table("|---|---|", "Elm"))!, /Oak.*Elm/);
+});
+
+test("a different number of stars is a difference", () => {
+  assert.equal(firstDifference("May 18 ★★★★☆", "May 18 ★★★★☆"), undefined);
+  assert.equal(firstDifference("May 18 ★★★★☆ Good", "May 18 ★★★★★ Good"), '"May 18 ★★★★☆ Good" or "May 18 ★★★★★ Good"');
 });

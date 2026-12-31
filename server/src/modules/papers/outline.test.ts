@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type PageInfo, pagesOf, splitPages, splitTests } from "./outline.js";
+import { fillListening, type PageInfo, pagesOf, splitPages, splitTests } from "./outline.js";
 
 const page = (page: number, first: number, last: number, ...sets: [number, number][]): PageInfo => ({
   page,
@@ -45,4 +45,18 @@ test("keeps a text page that Gemini called empty", () => {
   assert.equal(pages.at(-1)!.page, 59);
   assert.deepEqual(splitPages(pages).map((group) => group.map(({ page }) => page)), [[41, 47, 48, 49], [51, 59]]);
   assert.deepEqual(pagesOf(173, pages), [48, 49]);
+});
+
+test("a test without its first page keeps its place, so the next ones keep their number", () => {
+  const pages = [page(1, 101, 130), page(2, 196, 200), page(3, 0, 0), page(4, 131, 134), page(5, 196, 200), page(6, 101, 130), page(7, 196, 200)];
+  assert.deepEqual(splitTests(pages).map((pages) => pages[0].page), [1, 4, 6]);
+});
+
+test("fills the photo pages and questions that Gemini missed in Listening", () => {
+  const numbers = (pages: PageInfo[]) => fillListening(pages).map(({ first, last }) => [first, last]);
+  const missed = [page(1, 0, 0), page(2, 0, 0), page(3, 0, 0), page(4, 0, 0), page(5, 7, 31), page(6, 32, 42), page(7, 44, 100), page(8, 0, 0)];
+  const full = [[0, 0], [1, 2], [3, 4], [5, 6], [7, 31], [32, 43], [44, 100], [0, 0]];
+  assert.deepEqual(numbers(missed), full);
+  assert.deepEqual(numbers(full.map(([first, last], index) => page(index, first, last))), full);
+  assert.deepEqual(splitTests(fillListening(missed), 1, 100).map((pages) => pages[0].page), [2]);
 });

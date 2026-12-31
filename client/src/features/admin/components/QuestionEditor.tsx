@@ -1,6 +1,11 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { post } from "../../../shared/api";
 import { useData } from "../use-data";
+import { MarkedText } from "./MarkedText";
+import { type Box, PictureFrame } from "./PictureFrame";
+import { Problem } from "./Problem";
+import { Suggestion } from "./Suggestion";
+import { useAsk } from "./use-ask";
 
 type Question = {
   id: number;
@@ -15,7 +20,12 @@ type Question = {
   choices: { label: string; content: string }[];
   correct: string | null;
   explanation: string;
+  hasAudio: boolean;
+  pictureBox: Box | null;
+  pictureScan: number | null;
 };
+
+const listening = ["Part 1", "Part 2", "Part 3", "Part 4"];
 
 // The numbers above are long, so go straight to the question.
 const showEditor = (editor: HTMLElement | null) => editor?.scrollIntoView();
@@ -26,6 +36,9 @@ export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: 
   const [draft, setDraft] = useState<Question>();
   const [problem, setProblem] = useState("");
   const [saving, setSaving] = useState(false);
+  const [framing, setFraming] = useState(false);
+  const [cuts, setCuts] = useState(0); // a new address after every cut, so the browser loads the new picture
+  const [ask, popup] = useAsk();
   useEffect(() => setDraft(data), [data]);
   if (!draft) return <p className="error" role="alert">{error}</p>;
 
@@ -45,10 +58,28 @@ export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: 
     else setProblem(reply?.error ?? "We could not save. Try again in a moment.");
   }
 
+  async function removePicture() {
+    if (!draft || !(await ask({ title: "Remove this picture?", text: "Every question of this set loses it.", action: "Remove" }))) return;
+    const { status, data: reply } = await post<{ error: string }>(`/api/admin/questions/${id}/picture`, { box: null });
+    if (status === 204) setDraft({ ...draft, pictureBox: null, pictureScan: null });
+    else setProblem(reply?.error ?? "We could not do that. Try again in a moment.");
+  }
+
+  const isListening = listening.includes(draft.part);
+  const isKeyUnsure = draft.problems.some((text) => /answer key/.test(text));
+  const differenceIn = (field: string) => draft.problems.find((text) => text.split(': "')[0].includes(field));
   return (
     <div className="editor" ref={showEditor}>
+      {popup}
       <div className="scans" tabIndex={0} role="region" aria-label="Scanned pages">
-        {Array.from({ length: draft.scans }, (_, index) => (
+        {framing ? (
+          <PictureFrame id={id} scans={draft.scans} start={draft.pictureBox ? { scan: draft.pictureScan ?? 0, box: draft.pictureBox } : undefined} onClose={() => setFraming(false)}
+            onSaved={({ scan, box }) => {
+              setDraft({ ...draft, pictureBox: box, pictureScan: scan });
+              setCuts(cuts + 1);
+              setFraming(false);
+            }} />
+        ) : Array.from({ length: draft.scans }, (_, index) => (
           <a key={index} href={`/api/admin/questions/${id}/scans/${index}`} target="_blank" title="Open in full size">
             <img src={`/api/admin/questions/${id}/scans/${index}`} alt={`Scanned page ${index + 1} for question ${draft.number}`} />
           </a>
@@ -56,18 +87,42 @@ export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: 
         {draft.scans === 0 && <p className="soft">There is no scanned page for this question.</p>}
       </div>
       <form onSubmit={handleSubmit}>
-        <h2>Question {draft.number}, {draft.part}</h2>
-        {draft.problems.map((text) => <p key={text} className="error problem">{text}</p>)}
-        {draft.part !== "Part 5" && (
+        <div className="save-bar">
+          <h2>Question {draft.number}, {draft.part}</h2>
+          <div className="actions">
+            <button type="button" onClick={onClose}>Close</button>
+            <button className="main" disabled={saving} data-tip={draft.problems.length ? "Saves your changes and marks this question as right." : "Saves your changes."}>Save</button>
+          </div>
+          <p className="error" role="alert">{problem}</p>
+        </div>
+        {draft.problems.length > 0 && (
+          <div className="problems">
+            {draft.problems.map((text) => <Problem key={text} text={text} />)}
+            {isKeyUnsure && <Suggestion id={id} />}
+          </div>
+        )}
+        {isListening && (draft.hasAudio
+          ? <audio controls preload="none" src={`/api/admin/questions/${id}/audio`} aria-label={`Audio for question ${draft.number}`} />
+          : <p className="soft">There is no audio for this question.</p>)}
+        {isListening && draft.part !== "Part 2" && draft.scans > 0 && (
+          <div className="picture">
+            {draft.pictureBox && <img src={`/api/admin/questions/${id}/picture?cut=${cuts}`} alt={`Picture for question ${draft.number}`} />}
+            <div className="row-line">
+              <button type="button" onClick={() => setFraming(true)}>{draft.pictureBox ? "Change the picture" : "Add a picture"}</button>
+              {draft.pictureBox && <button type="button" onClick={removePicture}>Remove the picture</button>}
+            </div>
+          </div>
+        )}
+        {!["Part 1", "Part 2", "Part 5"].includes(draft.part) && (
           <label>
-            Text for this question
-            <textarea rows={12} value={draft.passage ?? ""} onChange={(event) => setDraft({ ...draft, passage: event.target.value })} />
+            {isListening ? "What the speakers say" : "Text for this question"}
+            <MarkedText rows={12} value={draft.passage ?? ""} problem={differenceIn("the text")} onChange={(event) => setDraft({ ...draft, passage: event.target.value })} />
           </label>
         )}
-        {draft.part !== "Part 6" && (
+        {draft.part !== "Part 6" && draft.part !== "Part 1" && (
           <label>
             Question
-            <textarea rows={3} value={draft.prompt} onChange={(event) => setDraft({ ...draft, prompt: event.target.value })} />
+            <MarkedText rows={3} value={draft.prompt} problem={differenceIn("the question")} onChange={(event) => setDraft({ ...draft, prompt: event.target.value })} />
           </label>
         )}
         <fieldset>
@@ -76,13 +131,13 @@ export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: 
             <div key={label} className="choice">
               <input type="radio" name="correct" id={`correct-${label}`} checked={draft.correct === label} onChange={() => setDraft({ ...draft, correct: label })} />
               <label htmlFor={`correct-${label}`} aria-label={`${label} is correct`}>{label}</label>
-              <textarea rows={1} value={content} aria-label={`Answer ${label}`}
+              <MarkedText rows={1} value={content} problem={differenceIn(`answer ${label}`)} aria-label={`Answer ${label}`}
                 onChange={(event) => setDraft({ ...draft, choices: draft.choices.map((choice, at) => (at === index ? { label, content: event.target.value } : choice)) })} />
             </div>
           ))}
         </fieldset>
         {draft.hasKey && (
-          <details className="key" open={draft.problems.some((text) => /answer key/.test(text)) || undefined}>
+          <details className="key" open={isKeyUnsure || undefined}>
             <summary>See the answer key in the book</summary>
             <AnswerKey src={`/api/admin/questions/${id}/key`} box={draft.keyBox ?? [0, 0, 1000, 1000]} />
           </details>
@@ -91,11 +146,6 @@ export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: 
           Explanation for learners, in Vietnamese
           <textarea rows={9} value={draft.explanation} onChange={(event) => setDraft({ ...draft, explanation: event.target.value })} />
         </label>
-        <p className="error" role="alert">{problem}</p>
-        <div className="row-line">
-          <button className="main" disabled={saving}>{draft.problems.length ? "Save and mark as right" : "Save"}</button>
-          <button type="button" onClick={onClose}>Close</button>
-        </div>
       </form>
     </div>
   );

@@ -43,7 +43,8 @@ Papers are private. Git ignores the `storage` folder, so they stay on your compu
 
 1. Get a free key at Google AI Studio and add it to `.env` as `GEMINI_API_KEY`.
 2. Put the files of the book in one folder, anywhere on your computer, with these names. The Import page finds them by name.
-   Only the two Reading files are needed.
+   Only the two Reading files are needed. Listening needs its book, its answers and one script (LC) for each test.
+   Missing files can come later: import the folder again with the same name.
 
    ```text
    ETS 2026/
@@ -60,7 +61,7 @@ Papers are private. Git ignores the `storage` folder, so they stay on your compu
          32-34.mp3           questions 32 to 34
    ```
 3. Sign in as an admin, open Papers, choose the certificate and the folder.
-4. Make the questions of one test, check the red questions, then publish.
+4. Make the questions of one test, check the red questions, then publish. The To check page has the red questions of every paper, and publishes all ready papers at once. `Make all` puts a whole part in line, and more tests can join the line while it works.
 
 To make the first admin, run this in the database: `UPDATE users SET role = 'admin' WHERE email = 'you@example.com';`
 

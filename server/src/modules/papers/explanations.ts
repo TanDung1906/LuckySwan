@@ -9,12 +9,12 @@ export function pagesAbout(texts: string[], first: number, last: number): string
   return about.length ? texts.slice(Math.max(0, about[0] - 1), about.at(-1)! + 2) : texts;
 }
 
-/** Compares the two documents. The answer key always wins, the explanation file only helps when the key was not clear. */
-export function compareWithFile(question: Checked, answer: string): Checked {
+/** Compares the two documents. The answer key always wins, the other file only helps when the key was not clear. */
+export function compareWithFile<T extends Checked>(question: T, answer: string, file = "explanation file"): T {
   if (!/^[A-D]$/.test(answer) || answer === question.correct) return question;
-  if (question.correct) return { ...question, problems: [...question.problems, `The answer key says ${question.correct}, but the explanation file says ${answer}.`] };
+  if (question.correct) return { ...question, problems: [...question.problems, `The answer key says ${question.correct}, but the ${file} says ${answer}.`] };
   const others = question.problems.filter((problem) => !problem.startsWith("The answer key was not clear."));
-  return { ...question, correct: answer, problems: [...others, `The answer key was not clear. The explanation file says ${answer}. Compare it with the picture of the key.`] };
+  return { ...question, correct: answer, problems: [...others, `The answer key was not clear. The ${file} says ${answer}. Compare it with the picture of the key.`] };
 }
 
 export const explainPrompt = (material: string, questions: object[]) => `You help Vietnamese learners understand TOEIC Reading questions.

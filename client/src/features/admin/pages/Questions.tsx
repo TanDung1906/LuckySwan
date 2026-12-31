@@ -22,7 +22,7 @@ export function Questions() {
           Part
           <select value={filter.part} onChange={(event) => setFilter({ ...filter, part: event.target.value, page: 0 })}>
             <option value="">All parts</option>
-            {["Part 5", "Part 6", "Part 7"].map((part) => <option key={part}>{part}</option>)}
+            {["Part 1", "Part 2", "Part 3", "Part 4", "Part 5", "Part 6", "Part 7"].map((part) => <option key={part}>{part}</option>)}
           </select>
         </label>
       </div>

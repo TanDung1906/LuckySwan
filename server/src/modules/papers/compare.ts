@@ -11,18 +11,18 @@ export type Checked = {
   problems: string[];
 };
 
-const clean = (text: string) =>
+export const clean = (text: string) =>
   text
     .replace(/_{2,}/g, "____") // every blank looks the same
     .replace(/[—–_-]+\s*\[(\d)\]\s*[—–_-]+/g, "— [$1] —")
     .trim();
-const cleanChoice = (text: string) => clean(text).replace(/^\(?[A-D][).]\s+/, "");
+export const cleanChoice = (text: string) => clean(text).replace(/^\(?[A-D][).]\s+/, "");
 
-/** Only the words count. Curly quotes, line breaks, table lines and a space before "?" may differ. */
+/** Only the words and the stars of a review count. Curly quotes, line breaks, table lines and a space before "?" may differ. */
 const words = (text: string) =>
-  text.replace(/[’‘]/g, "'").replace(/<br\s*\/?>/g, " ").replace(/\s+([?.,;:!])/g, "$1").match(/[\p{L}\p{N}$%@.,:;?!'&/+]+|____|\[\d\]/gu) ?? [];
+  text.replace(/^[ |:-]*-{2,}[ |:-]*$/gm, " ").replace(/[’‘]/g, "'").replace(/<br\s*\/?>/g, " ").replace(/\s+([?.,;:!])/g, "$1").match(/[\p{L}\p{N}$%@.,:;?!'&/+]+|[★☆]+|____|\[\d\]/gu) ?? [];
 
-function firstDifference(one: string, two: string): string | undefined {
+export function firstDifference(one: string, two: string): string | undefined {
   const [a, b] = [words(one), words(two)];
   const at = a.findIndex((word, index) => word !== b[index]);
   if (at < 0 && a.length === b.length) return undefined;
@@ -102,8 +102,13 @@ export function parseKey(one: string, two: string): Map<number, string> {
   return new Map([...read(one)].filter(([number, answer]) => again.get(number) === answer));
 }
 
+type Box = { top: number; left: number; bottom: number; right: number };
+/** A box on a page, from 0 to 1000, that is large enough to be real. */
+export const isBox = ({ top, left, bottom, right }: Box) => top >= 0 && left >= 0 && bottom <= 1000 && right <= 1000 && bottom - top >= 30 && right - left >= 30;
+
 /** The table with a small margin. A box that makes no sense is left out, then the admin sees the whole page. */
-export function toKeyBox({ top, left, bottom, right }: { top: number; left: number; bottom: number; right: number }): number[] | undefined {
-  if (top < 0 || left < 0 || bottom > 1000 || right > 1000 || bottom - top < 50 || right - left < 50) return undefined;
+export function toKeyBox(box: Box): number[] | undefined {
+  if (!isBox(box)) return undefined;
+  const { top, left, bottom, right } = box;
   return [Math.max(0, top - 10), Math.max(0, left - 10), Math.min(1000, bottom + 10), Math.min(1000, right + 10)];
 }

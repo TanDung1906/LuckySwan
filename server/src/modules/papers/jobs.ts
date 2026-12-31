@@ -12,8 +12,8 @@ type Job = { key: string; table: Table; id: number; name: string; state: "workin
 /** The work that is going now or was the last one. Every admin page shows it. */
 export let latest: Job | undefined;
 
-/** Starts long work and returns at once. Returns false when other work is still going. The work sets its own final state. */
-export function startJob(table: Table, id: number, name: string, userId: string, work: Work): boolean {
+/** Starts long work and returns at once. Returns false when other work is still going. The work sets its own final state. `next` runs only after work that went well. */
+export function startJob(table: Table, id: number, name: string, userId: string | null, work: Work, next?: () => Promise<unknown>): boolean {
   if (running) return false;
   const controller = new AbortController();
   const setState = (state: string, progress: string) => db.query(`UPDATE ${table} SET state = $2, progress = $3 WHERE id = $1`, [id, state, progress]);
@@ -43,6 +43,7 @@ export function startJob(table: Table, id: number, name: string, userId: string,
     } finally {
       running = undefined;
     }
+    if (job.state === "done") next?.().catch(console.error);
   }
   running = { table, id, controller, done: Promise.resolve() };
   running.done = run();
@@ -55,8 +56,9 @@ export async function stopJob(table: Table, id: number) {
   await running.done;
 }
 
-/** Work that was going when the server closed. The admin can continue it. */
-export async function markLostJobs() {
-  await db.query("UPDATE books SET state = 'stopped' WHERE state = 'working'");
-  await db.query("UPDATE tests SET state = 'stopped' WHERE state = 'working'");
+/** Work that was going when the server closed. A test goes back to the front of the line. Returns true when there was any. */
+export async function markLostJobs(): Promise<boolean> {
+  const books = await db.query("UPDATE books SET state = 'stopped' WHERE state = 'working'");
+  const tests = await db.query("UPDATE tests SET state = 'stopped', queued_at = '-infinity' WHERE state = 'working'");
+  return Boolean(books.rowCount || tests.rowCount);
 }

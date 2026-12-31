@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { useData } from "../use-data";
+import { useJob } from "../job";
 import { Progress } from "./Progress";
 import "../admin.css";
 
-type Job = { key: string; table: "books" | "tests"; id: number; name: string; state: "none" | "working" | "stopped" | "failed" | "done"; progress: string };
-
 /** Shows the work that is going on every admin page, and says when it is ready. */
 export function JobNote() {
-  const { data: job } = useData<Job>("/api/admin/job", (latest) => (latest.state === "working" ? 2000 : 5000));
+  const { job, left } = useJob();
   const [followed, setFollowed] = useState<string>(); // only news about work this page has shown
   const working = job?.state === "working" ? job.key : undefined;
   useEffect(() => {
@@ -21,7 +19,10 @@ export function JobNote() {
       {working && (
         <div className="job-note">
           <strong>{job!.name}</strong>
-          <Progress text={job!.progress} />
+          <Progress text={job!.progress} left={left} />
+          {job!.inLine > 0 && (
+            <Link to="/admin/papers#line">{job!.inLine} more {job!.inLine === 1 ? "test" : "tests"} in line</Link>
+          )}
           <p className="soft">The bar can stand still for a while. You can open other pages.</p>
         </div>
       )}
@@ -30,7 +31,7 @@ export function JobNote() {
           <div className="job-note">
             <strong>{news.name}</strong>
             {news.state === "failed" ? (
-              <p className="error">It stopped. {news.progress}</p>
+              <p className="error">It stopped. {news.progress}{news.inLine > 0 && ` ${news.inLine} more in line will wait.`}</p>
             ) : (
               <p className="success">{news.table === "books" ? "The tests are ready. Next, make the questions." : "The questions are ready. Next, check them."}</p>
             )}

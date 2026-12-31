@@ -11,6 +11,7 @@ import { Overview } from "../features/admin/pages/Overview";
 import { Papers } from "../features/admin/pages/Papers";
 import { Questions } from "../features/admin/pages/Questions";
 import { Review } from "../features/admin/pages/Review";
+import { ToCheck } from "../features/admin/pages/ToCheck";
 import { Users } from "../features/admin/pages/Users";
 import { AdminLayout } from "./AdminLayout";
 import { AppLayout } from "./AppLayout";
@@ -35,6 +36,7 @@ export function App() {
               <Route index element={<Overview />} />
               <Route path="papers" element={<Papers />} />
               <Route path="papers/:testId" element={<Review />} />
+              <Route path="to-check" element={<ToCheck />} />
               <Route path="questions" element={<Questions />} />
               <Route path="users" element={<Users />} />
               <Route path="logs" element={<Logs />} />

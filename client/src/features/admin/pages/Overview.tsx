@@ -27,7 +27,7 @@ export function Overview() {
       <dl className="figures">
         <div><dt>Published papers</dt><dd>{data.published}</dd></div>
         <div><dt>Questions</dt><dd>{data.questions}</dd></div>
-        <div><dt>To check</dt><dd className={data.toCheck ? "error" : undefined}>{data.toCheck}</dd></div>
+        <div><dt>To check</dt><dd>{data.toCheck ? <Link className="error" to="/admin/to-check">{data.toCheck}</Link> : 0}</dd></div>
         <div><dt>Users</dt><dd>{data.users}</dd></div>
       </dl>
       {data.errors > 0 && (

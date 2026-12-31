@@ -59,16 +59,27 @@ export function recogniseAudio(files: File[]): BookFiles {
 export const nameOf = (folder: string) =>
   folder.replace(/[+_-]+/g, " ").replace(/\b(answers?|keys?)\b/gi, "").replace(/([a-z])(\d)/gi, "$1 $2").replace(/\s+/g, " ").trim();
 
-/** Sends one file. XMLHttpRequest, because fetch cannot tell how much was sent. */
-export function sendFile(path: string, file: File, onProgress: (sent: number) => void): Promise<void> {
-  return new Promise((resolve, reject) => {
+/** Sends one file. A connection that breaks for a moment is tried again, a file the server refuses is not. */
+export async function sendFile(path: string, file: File, onProgress: (sent: number) => void, pause = 1000): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    const { status, error } = await sendOnce(path, file, onProgress);
+    if (status === 204) return;
+    if (error) throw new Error(error);
+    if (attempt === 4) throw new Error(`${file.name} was not copied (${status || "no connection"}). Press Import again, it continues where it stopped.`);
+    await new Promise((resolve) => setTimeout(resolve, attempt * pause));
+  }
+}
+
+/** XMLHttpRequest, because fetch cannot tell how much was sent. The status is 0 when the connection broke. */
+function sendOnce(path: string, file: File, onProgress: (sent: number) => void): Promise<{ status: number; error?: string }> {
+  return new Promise((resolve) => {
     const request = new XMLHttpRequest();
     request.open("PUT", path);
     request.setRequestHeader("Content-Type", "application/octet-stream");
     request.responseType = "json";
     request.upload.onprogress = (event) => onProgress(event.loaded);
-    request.onload = () => (request.status === 204 ? resolve() : reject(new Error(request.response?.error)));
-    request.onerror = () => reject(new Error());
+    request.onload = () => resolve({ status: request.status, error: request.response?.error });
+    request.onerror = () => resolve({ status: 0 });
     request.send(file);
   });
 }

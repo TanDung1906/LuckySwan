@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { post } from "../../../shared/api";
 import { QuestionEditor } from "../components/QuestionEditor";
+import { Report } from "../components/Report";
 import { useData } from "../use-data";
 import "../admin.css";
 
 type Paper = { id: number; title: string; state: "review" | "published"; questions: { id: number; number: number; problems: string[]; explained: boolean }[] };
 
-/** Doubts from the comparison in the server's compare.ts. Every other problem means something is missing. */
-const isDoubt = (problem: string) => /^(Two readings|The answer key says|The answer key was not clear\. The explanation|Only one)/.test(problem);
+/** Doubts from the comparison in the server's compare.ts and listening.ts. Every other problem means something is missing. */
+const isDoubt = (problem: string) => /^(Two readings|The answer key says|The answer key was not clear\. The (explanation|script)|Only |The book and the script|The script file)/.test(problem);
 
 /** The report of one paper, and the question the admin opened. */
 export function Review() {
@@ -43,9 +44,13 @@ export function Review() {
   return (
     <>
       <title>{`${paper.title} - LuckySwan admin`}</title>
-      <p><Link to="/admin/papers">All papers</Link></p>
       <div className="row-line">
-        <h1>{paper.title}</h1>
+        <div className="title-line">
+          <Link className="back" to="/admin/papers" aria-label="Back to papers" title="Back to papers">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5.5 4.5 12l6.5 6.5" /></svg>
+          </Link>
+          <h1>{paper.title}</h1>
+        </div>
         {paper.state === "published" ? (
           <button onClick={() => publish("take-back")}>Take back</button>
         ) : (
@@ -70,29 +75,11 @@ export function Review() {
         <QuestionEditor key={open.id} id={open.id} onSaved={handleSaved} onClose={() => show()} />
       ) : (
         <>
-          <Report title="Missing" questions={missing} onOpen={show} />
-          <Report title="Please check" questions={doubts} onOpen={show} />
+          <Report title="Missing" questions={missing} onOpen={({ number }) => show(number)} />
+          <Report title="Please check" questions={doubts} onOpen={({ number }) => show(number)} />
           {red.length === 0 && <p>Every question is checked. Click a number to read one.</p>}
         </>
       )}
     </>
-  );
-}
-
-function Report({ title, questions, onOpen }: { title: string; questions: Paper["questions"]; onOpen: (number: number) => void }) {
-  if (!questions.length) return null;
-  return (
-    <section>
-      <h2>{title}</h2>
-      <ul className="rows report">
-        {questions.map(({ number, problems }) => (
-          <li key={number}>
-            <strong>{number}</strong>
-            <span>{problems.map((problem) => <span key={problem} className="problem">{problem}</span>)}</span>
-            <button onClick={() => onOpen(number)}>Check</button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

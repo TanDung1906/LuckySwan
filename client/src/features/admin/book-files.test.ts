@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bookFolder, nameOf, recognise, recogniseAudio } from "./book-files";
+import { bookFolder, nameOf, recognise, recogniseAudio, sendFile } from "./book-files";
 
 const found = (...paths: string[]) => {
   const files = paths.map((path) => ({ webkitRelativePath: path, name: path.split("/").at(-1), size: 1 }) as File);
@@ -29,4 +29,38 @@ test("still finds files with other common names", () => {
   assert.deepEqual(found("ETS2026+Answers/READING.pdf", "ETS2026+Answers/ĐÁP ÁN ETS2026/READING ETS 2026.pdf", "ETS2026+Answers/EXPLAIN 2026/RC02- KEY.pdf", "ETS2026+Answers/EXPLAIN 2026/LC 7 (SCRIPT AND KEY )_.pdf"), {
     name: "ETS 2026", reading: "READING.pdf", "reading-answers": "READING ETS 2026.pdf", "explanation-2": "RC02- KEY.pdf", "script-7": "LC 7 (SCRIPT AND KEY )_.pdf",
   });
+});
+
+test("sends a file again when the connection breaks, but not when the server refuses it", async () => {
+  let answers: { status: number; response?: { error: string } | null }[] = [];
+  let sent = 0;
+  class FakeRequest {
+    status = 0;
+    response: unknown = null;
+    upload = {};
+    onload = () => {};
+    onerror = () => {};
+    open() {}
+    setRequestHeader() {}
+    send() {
+      Object.assign(this, answers[sent++]);
+      setTimeout(this.status ? this.onload : this.onerror);
+    }
+  }
+  const real = globalThis.XMLHttpRequest;
+  globalThis.XMLHttpRequest = FakeRequest as unknown as typeof XMLHttpRequest;
+  const send = async (...next: typeof answers) => {
+    answers = next;
+    sent = 0;
+    await sendFile("/x", { name: "01.mp3" } as File, () => {}, 0);
+  };
+  try {
+    await send({ status: 0 }, { status: 500 }, { status: 204 });
+    assert.equal(sent, 3);
+    await assert.rejects(send({ status: 400, response: { error: "This file is not an MP3." } }), /not an MP3/);
+    assert.equal(sent, 1);
+    await assert.rejects(send({ status: 0 }, { status: 0 }, { status: 0 }, { status: 0 }), /01\.mp3 was not copied \(no connection\)/);
+  } finally {
+    globalThis.XMLHttpRequest = real;
+  }
 });

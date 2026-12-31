@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext, useSearchParams } from "react-router";
-import { Cygnet } from "../../../shared/components/Cygnet";
+import { RunningDuckling } from "../../../shared/components/Cygnet";
 import { useAsk } from "../../../shared/components/use-ask";
 import type { UserContext } from "../../../shared/user";
-import { examQuestion, start, startFailed } from "../start";
+import { examQuestion, goOnQuestion, start } from "../start";
 import type { Paper } from "../types";
 import "../tests.css";
 
@@ -32,10 +32,9 @@ export function Tests() {
   async function open(paper: Paper, part: Paper["parts"][number] | null) {
     const work = part ?? paper.exam;
     if (!work.open && work.last) return navigate(`/tests/${work.last.id}`);
-    if (!part && !work.open && !(await ask(examQuestion(paper.section)))) return;
-    const page = await start(paper.id, part?.name ?? null);
+    if (!part && !(await ask((work.open ? goOnQuestion : examQuestion)(paper.section)))) return;
+    const page = await start(paper.id, part?.name ?? null, work.open);
     if (page) navigate(page);
-    else setError(startFailed);
   }
 
   const shown = papers?.filter((paper) => paper.section === section) ?? [];
@@ -45,7 +44,7 @@ export function Tests() {
       <title>Tests - LuckySwan</title>
       {popup}
       <p className="error" role="alert">{error}</p>
-      {!papers && !error && <div className="loading" role="status"><Cygnet />Loading the tests...</div>}
+      {!papers && !error && <div className="loading" role="status"><RunningDuckling />Loading the tests...</div>}
       {papers?.length === 0 && (
         <>
           <h1>There are no tests here yet</h1>

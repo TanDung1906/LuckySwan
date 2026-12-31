@@ -3,6 +3,7 @@ import { adminRoutes } from "./modules/admin/admin.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { certificatesRoutes } from "./modules/certificates/certificates.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
+import { contactRoutes, messagesRoutes } from "./modules/messages/messages.routes.js";
 import { papersRoutes } from "./modules/papers/papers.routes.js";
 import { testsRoutes } from "./modules/tests/attempts.routes.js";
 import { placementRoutes } from "./modules/tests/placement.routes.js";
@@ -18,7 +19,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/certificates", certificatesRoutes);
 app.use("/api/placement-test", placementRoutes);
 app.use("/api/tests", testsRoutes);
-app.use("/api/admin", requireUser, requireAdmin, adminRoutes, papersRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/admin", requireUser, requireAdmin, adminRoutes, messagesRoutes, papersRoutes);
 
 // Express calls this when a route fails. The browser gets no details, the Logs page does.
 app.use(async (error: Error & { status?: number }, req: Request, res: Response, next: NextFunction) => {

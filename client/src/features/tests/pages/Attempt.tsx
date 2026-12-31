@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { post } from "../../../shared/api";
+import { notify } from "../../../shared/notify";
 import { Countdown } from "../../../shared/components/Countdown";
-import { Cygnet } from "../../../shared/components/Cygnet";
+import { RunningDuckling } from "../../../shared/components/Cygnet";
 import { useAsk } from "../../../shared/components/use-ask";
 import { AttemptResult } from "../components/AttemptResult";
 import { ExamAudio } from "../components/ExamAudio";
 import { SetView } from "../components/SetView";
-import { examQuestion, start, startFailed } from "../start";
+import { examQuestion, start } from "../start";
 import type { AttemptData, Question, QuestionSet } from "../types";
 import "../tests.css";
 
@@ -57,7 +58,7 @@ function Work({ id }: { id: string }) {
       </main>
     );
   }
-  if (!attempt) return error ? <p className="wrap error" role="alert">{error}</p> : <div className="loading" role="status"><Cygnet />Loading your questions...</div>;
+  if (!attempt) return error ? <p className="wrap error" role="alert">{error}</p> : <div className="loading" role="status"><RunningDuckling />Loading your questions...</div>;
 
   const { sets, part, section, done } = attempt;
   const isExam = !part && !done;
@@ -105,17 +106,23 @@ function Work({ id }: { id: string }) {
     await saving.current;
     const { status } = await post(`${api}/finish`, {});
     if (status === 204) {
+      notify(sure ? "The time is over. Your exam is handed in." : isExam ? "Your exam is handed in." : "Well done! Here is your result.");
       await load();
       window.scrollTo(0, 0);
     } else setError("We could not reach LuckySwan. Your answers are safe. Try again.");
     setFinishing(false);
   }
 
+  async function leave(event: MouseEvent) {
+    event.preventDefault();
+    const text = section === "listening" ? "Your answers are saved. The sound goes on when you come back." : "Your answers are saved, but the clock does not stop.";
+    if (await ask({ title: "Leave the exam?", text, action: "Leave" })) navigate(`/tests?skill=${section}`);
+  }
+
   async function begin(testId: number, exam: "listening" | "reading" | null) {
     if (exam && !(await ask(examQuestion(exam)))) return;
     const page = await start(testId, exam ? null : part);
     if (page) navigate(page);
-    else setError(startFailed);
   }
 
   const look = (question: Question, index: number) =>
@@ -129,7 +136,7 @@ function Work({ id }: { id: string }) {
       {popup}
       <div className="attempt-top">
         <div>
-          <Link to={`/tests?skill=${section}`}>All tests</Link>
+          <Link to={`/tests?skill=${section}`} onClick={isExam ? leave : undefined}>All tests</Link>
           <strong>{attempt.book} Test {attempt.number}, {part ?? (section === "listening" ? "Listening" : "Reading")}</strong>
         </div>
         {isListeningExam && (

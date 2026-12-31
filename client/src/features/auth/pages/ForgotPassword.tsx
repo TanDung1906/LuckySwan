@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
-import { Cygnet } from "../../../shared/components/Cygnet";
+import { RunningDuckling } from "../../../shared/components/Cygnet";
 import { Field } from "../../../shared/components/Field";
 import { useForm } from "../../../shared/use-form";
 import scene from "../assets/login-scene.svg?raw";
@@ -35,7 +35,7 @@ export function ForgotPassword() {
       <form onSubmit={handleSubmit} noValidate>
         <Field label="Email" type="email" autoComplete="email" required {...field("email")} />
         <p className="error" role="alert">{formError}</p>
-        <button className="main">{sending ? <><Cygnet />Sending...</> : "Send the code"}</button>
+        <button className="main">{sending ? <><RunningDuckling />Sending...</> : "Send the code"}</button>
       </form>
       <p className="switch">
         Remember it now? <Link to="/login">Sign in</Link>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { post } from "../../../shared/api";
+import { act } from "../../../shared/notify";
 import { SearchBox } from "../components/SearchBox";
 import { type Question, useAsk } from "../../../shared/components/use-ask";
 import { useData } from "../use-data";
@@ -21,22 +21,30 @@ type Row = {
 };
 type Change = "make-admin" | "remove-admin" | "block" | "unblock" | "sign-out";
 
-const questions: Partial<Record<Change, (name: string) => Question>> = {
+const questions: Record<Change, (name: string) => Question> = {
   "make-admin": (name) => ({ title: `Make ${name} an admin?`, text: "They can change papers and block users, but no longer see the learning pages.", action: "Make admin" }),
   block: (name) => ({ title: `Block ${name}?`, text: "They are signed out and cannot sign in.", action: "Block" }),
+  "remove-admin": (name) => ({ title: `Remove ${name} as an admin?`, text: "They become a learner and no longer see the admin pages.", action: "Remove admin" }),
+  unblock: (name) => ({ title: `Unblock ${name}?`, text: "They can sign in again.", action: "Unblock" }),
+  "sign-out": (name) => ({ title: `Sign out ${name}?`, text: "They are signed out on every device and can sign in again.", action: "Sign out" }),
+};
+
+const news: Record<Change, (name: string) => string> = {
+  "make-admin": (name) => `${name} is an admin now.`,
+  "remove-admin": (name) => `${name} is a learner now.`,
+  block: (name) => `${name} is blocked.`,
+  unblock: (name) => `${name} can sign in again.`,
+  "sign-out": (name) => `${name} is signed out.`,
 };
 
 export function Users() {
   const [search, setSearch] = useState("");
   const { data, error, load } = useData<Row[]>(`/api/admin/users?${new URLSearchParams({ search })}`);
-  const [problem, setProblem] = useState("");
   const [ask, popup] = useAsk();
 
   async function change(user: Row, action: Change) {
-    const question = questions[action]?.(user.name);
-    if (question && !(await ask(question))) return;
-    const { status, data: reply } = await post<{ error: string }>(`/api/admin/users/${user.id}/${action}`, {});
-    setProblem(status === 204 ? "" : (reply?.error ?? "We could not do that. Try again in a moment."));
+    if (!(await ask(questions[action](user.name)))) return;
+    await act(`/api/admin/users/${user.id}/${action}`, {}, news[action](user.name));
     await load();
   }
 
@@ -46,7 +54,7 @@ export function Users() {
       <h1>Users</h1>
       {popup}
       <div className="filters"><SearchBox label="Find a name or email" onSearch={setSearch} /></div>
-      <p className="error" role="alert">{problem || error}</p>
+      <p className="error" role="alert">{error}</p>
       {data?.length === 0 && <p className="soft">No user matches.</p>}
       {data && data.length > 0 && (
         <div className="table">

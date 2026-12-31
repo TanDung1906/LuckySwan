@@ -1,0 +1,26 @@
+@import "./home.css";
+.hero { height: max(560px, 40vw); }
+.hero-text { position: relative; z-index: 1; max-width: 620px; padding-top: 72px; }
+.hero-text h1 { font-size: 56px; text-wrap: balance; }
+.hero-text p { margin-top: 14px; font-size: 20px; }
+.hero-text .button { margin: 28px 12px 0 0; }
+.hero .lake-swan { right: 27%; }
+.landing { display: grid; grid-template-columns: 1.3fr 1fr; gap: 72px; padding-block: 64px 80px; }
+.landing h2 { margin-bottom: 18px; font-size: 28px; }
+.try-text { font-size: 20px; }
+.try { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block: 20px; }
+.try button { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 14px; text-align: left; color: var(--wine); }
+.try span { display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--control); border-radius: 50%; }
+.try .right { border-color: var(--good); }
+.try .right span { border-color: var(--good); background: var(--good); color: #fff; }
+.try .wrong { border-color: var(--bad); }
+.try .wrong span { border-color: var(--bad); background: var(--bad); color: #fff; }
+.try + div a { display: inline-block; margin-top: 10px; }
+@media (max-width: 960px) {
+  .hero { height: 600px; }
+  .hero .lake-scene { object-position: 30%; } /* keeps the branch away from the text */
+  .hero-text { padding-top: 40px; }
+  .hero-text h1 { font-size: 40px; }
+  .hero .lake-swan { right: 10px; }
+  .landing { grid-template-columns: 1fr; gap: 44px; padding-block: 40px 56px; }
+}

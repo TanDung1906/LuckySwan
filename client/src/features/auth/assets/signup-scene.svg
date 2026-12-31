@@ -46,11 +46,28 @@
       <path d="M34 136C76 176 140 186 190 156M58 142C90 164 136 170 172 152M86 138C108 150 136 154 156 146" fill="none" stroke="#f7b3c6" stroke-width="3" stroke-linecap="round"/>
     </g>
     <g id="chick">
-      <path d="M0 26C6 32 12 32 20 29C32 25 44 28 50 34C56 44 46 55 28 55C10 55 0 44 0 26Z" fill="#dbe2ee"/>
-      <path d="M44 42C58 34 46 22 53 12" fill="none" stroke="#dbe2ee" stroke-width="12" stroke-linecap="round"/>
-      <ellipse cx="55" cy="11" rx="10.5" ry="9" fill="#dbe2ee"/>
-      <path d="M63 8C68 9 72 11 75 13C74 17 67 18 62 16Z" fill="#54506a"/><circle cx="58" cy="9" r="2" fill="#4a1528"/>
-      <path d="M10 38C20 32 34 34 42 41C34 50 18 50 10 38Z" fill="#b7c2d6"/>
+      <g transform="translate(-6 -19) scale(.42)">
+        <path fill="#ffd95e" stroke="#efb53c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M28 128C38 138 50 134 62 126C84 112 130 114 138 146C142 176 114 190 86 189C52 188 30 164 28 128Z"/>
+        <path fill="#ffd95e" stroke="#efb53c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M98 140C78 128 56 130 42 140C46 146 52 149 58 150C70 160 90 160 100 154Z"/>
+        <path fill="#fff" stroke="#f2a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M34 152C18 148 10 136 12 124C24 128 38 138 44 148Z"/>
+        <path fill="none" stroke="#f2a3b8" stroke-width="21" stroke-linecap="round" stroke-linejoin="round" d="M144 164C172 160 156 134 174 128"/>
+        <circle cx="180" cy="123" r="14.5" fill="#f2a3b8"/>
+        <path fill="#f7923a" stroke="#dd7420" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M190 117Q205 123 207 129Q196 132 188 129Z"/>
+        <path fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M144 164C172 160 156 134 174 128"/>
+        <circle cx="180" cy="123" r="11.5" fill="#fff"/>
+        <circle cx="184" cy="121" r="2.4" fill="#3b1a28"/>
+        <path fill="#fff" stroke="#f2a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M26 156C24 180 58 188 94 184S162 172 160 154C156 146 146 146 138 152C124 162 104 164 86 164S54 160 44 150C36 144 28 148 26 156Z"/>
+        <path fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M144 164C169 160 157 136 174 128"/>
+        <path fill="none" stroke="#efb53c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M94 22C84 16 76 14 70 16M102 20C94 10 88 6 80 5M110 20C106 10 102 4 96 0"/>
+        <path fill="#ffd95e" stroke="#efb53c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M106 20C144 20 168 46 168 80C168 114 140 130 106 130S42 112 42 78C42 44 70 20 106 20Z"/>
+        <ellipse cx="136" cy="82" rx="8" ry="9" fill="#3b1a28"/>
+        <circle cx="133.6" cy="78.6" r="2.9" fill="#fff"/>
+        <circle cx="138.6" cy="85" r="1.4" fill="#fff"/>
+        <ellipse cx="118" cy="101" rx="11" ry="7" fill="#ffa9b8"/>
+        <path fill="#c9571c" stroke="#dd7420" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M160 97Q168 107 176 98Z"/>
+        <path fill="#f7923a" stroke="#dd7420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M159 87C168 83 181 89 186 96C178 102 166 102 157 98Z"/>
+        
+      </g>
     </g>
     <path id="lp" d="M0 0C-17 -16 -13 -42 0 -58C13 -42 17 -16 0 0Z"/>
     <g id="lotus">
@@ -94,12 +111,12 @@
   <g class="egg"><ellipse cx="386" cy="704" rx="46" ry="58" fill="#fff6f2" transform="rotate(-12 386 704)"/><g fill="#f7c4d2"><circle cx="372" cy="682" r="6"/><circle cx="398" cy="700" r="4.5"/><circle cx="378" cy="716" r="4"/></g></g>
   <g class="egg b"><ellipse cx="578" cy="704" rx="46" ry="58" fill="#fff6f2" transform="rotate(12 578 704)"/><g fill="#f7c4d2"><circle cx="592" cy="684" r="6"/><circle cx="566" cy="696" r="4.5"/><circle cx="588" cy="716" r="4"/></g></g>
   <g class="peek">
-    <circle cx="482" cy="668" r="46" fill="#c9a3b0"/>
+    <circle cx="482" cy="668" r="46" fill="#ffdb66"/>
     <path d="M437 654C441 602 523 602 527 654L512 642L498 656L484 640L470 656L454 642Z" fill="#fff6f2"/>
     <g fill="#f7c4d2"><circle cx="466" cy="628" r="5"/><circle cx="496" cy="624" r="4"/></g>
     <g class="eyes"><circle cx="466" cy="668" r="5" fill="#4a1528"/><circle cx="500" cy="668" r="5" fill="#4a1528"/>
     <circle cx="464" cy="666" r="1.6" fill="#fff"/><circle cx="498" cy="666" r="1.6" fill="#fff"/></g>
-    <path d="M474 676H492L483 690Z" fill="#f2a93b"/>
+    <ellipse cx="483" cy="684" rx="7" ry="6" fill="#d9661a"/><ellipse cx="483" cy="678" rx="13" ry="6.5" fill="#f58a2e"/>
     <circle cx="454" cy="684" r="7" fill="#ef87a6" opacity=".6"/><circle cx="512" cy="684" r="7" fill="#ef87a6" opacity=".6"/>
   </g>
   <path d="M437 706L450 694L463 708L476 694L489 708L502 694L515 708L527 706C532 746 512 778 482 778C452 778 432 746 437 706Z" fill="#fff6f2"/>

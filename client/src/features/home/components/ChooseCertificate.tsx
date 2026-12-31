@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { post } from "../../../shared/api";
-import { Cygnet } from "../../../shared/components/Cygnet";
+import { notify } from "../../../shared/notify";
+import { RunningDuckling } from "../../../shared/components/Cygnet";
 
 type Certificate = { id: number; name: string; description: string; isReady: boolean };
 type Props = { current: string | null; onChoose: (name: string) => void; onClose: () => void };
@@ -28,15 +29,17 @@ export function ChooseCertificate({ current, onChoose, onClose }: Props) {
     setSaving(true);
     const { status, data } = await post<{ certificate: string }>("/api/certificates/current", { id });
     setSaving(false);
-    if (status === 200 && data) onChoose(data.certificate);
-    else setError("We could not save your choice. Try again in a moment.");
+    if (status === 200 && data) {
+      notify(`You are studying for ${data.certificate}.`);
+      onChoose(data.certificate);
+    } else setError("We could not save your choice. Try again in a moment.");
   }
 
   return (
     <dialog ref={dialog} className="choose" aria-labelledby="choose-title" onClose={onClose}>
       <h2 id="choose-title">Which certificate do you want?</h2>
       <p className="soft">You can change it later.</p>
-      {!certificates && !error && <p className="choose-wait" role="status"><Cygnet />Loading...</p>}
+      {!certificates && !error && <p className="choose-wait" role="status"><RunningDuckling />Loading...</p>}
       {certificates?.map(({ id, name, description, isReady }) => (
         <button key={id} type="button" className="certificate" disabled={!isReady} aria-pressed={name === current} onClick={() => choose(id)}>
           <strong>{name}</strong>

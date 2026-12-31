@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
-import { Cygnet } from "../../../shared/components/Cygnet";
+import { notify } from "../../../shared/notify";
+import { RunningDuckling } from "../../../shared/components/Cygnet";
 import { Field } from "../../../shared/components/Field";
 import { useForm } from "../../../shared/use-form";
 import scene from "../assets/login-scene.svg?raw";
@@ -27,8 +28,10 @@ export function Login() {
     const { status, data } = await post<CodeReply & { blocked?: boolean }>("/api/auth/login", { ...values, remember });
     setSending(false);
 
-    if (status === 200) navigate("/");
-    else if (data?.blocked) setServerErrors({ form: "This account is blocked. Ask the admin for help." });
+    if (status === 200) {
+      notify("Welcome back!");
+      navigate("/");
+    } else if (data?.blocked) setServerErrors({ form: "This account is blocked. Ask the admin for help." });
     else if (status === 403 && data) navigate("/verify", { state: toVerifyState(values.email, data, remember) });
     else if (status === 401) setServerErrors({ form: "The email or password is wrong." });
     else setServerErrors({ form: "We could not sign you in. Try again in a moment." });
@@ -47,7 +50,7 @@ export function Login() {
           <Link to="/forgot-password">Forgot your password?</Link>
         </div>
         <p className="error" role="alert">{formError}</p>
-        <button className="main">{sending ? <><Cygnet />Signing in...</> : "Sign in"}</button>
+        <button className="main">{sending ? <><RunningDuckling />Signing in...</> : "Sign in"}</button>
       </form>
       <p className="switch">
         New here? <Link to="/signup">Create an account</Link>

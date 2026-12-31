@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import { Home } from "../features/home/Home";
+import { Landing } from "../features/home/Landing";
 import { ForgotPassword } from "../features/auth/pages/ForgotPassword";
 import { Login } from "../features/auth/pages/Login";
 import { ResetPassword } from "../features/auth/pages/ResetPassword";
@@ -7,14 +8,21 @@ import { Signup } from "../features/auth/pages/Signup";
 import { VerifyEmail } from "../features/auth/pages/VerifyEmail";
 import { PlacementTest } from "../features/placement-test/PlacementTest";
 import { Logs } from "../features/admin/pages/Logs";
+import { Messages } from "../features/admin/pages/Messages";
 import { Overview } from "../features/admin/pages/Overview";
 import { Papers } from "../features/admin/pages/Papers";
 import { Questions } from "../features/admin/pages/Questions";
 import { Review } from "../features/admin/pages/Review";
 import { ToCheck } from "../features/admin/pages/ToCheck";
 import { Users } from "../features/admin/pages/Users";
+import { About } from "../features/info/About";
+import { Contact } from "../features/info/Contact";
+import { Help } from "../features/info/Help";
+import { Privacy } from "../features/info/Privacy";
+import { Terms } from "../features/info/Terms";
 import { Attempt } from "../features/tests/pages/Attempt";
 import { Tests } from "../features/tests/pages/Tests";
+import { Notices } from "../shared/components/Notices";
 import { AdminLayout } from "./AdminLayout";
 import { AppLayout } from "./AppLayout";
 import { NotReady } from "./NotReady";
@@ -41,10 +49,20 @@ export function App() {
               <Route path="to-check" element={<ToCheck />} />
               <Route path="questions" element={<Questions />} />
               <Route path="users" element={<Users />} />
+              <Route path="messages" element={<Messages />} />
               <Route path="logs" element={<Logs />} />
             </Route>
-            <Route element={<AppLayout />}>
+            <Route element={<AppLayout isOpen />}>
+              <Route path="/about" element={<About />} />
+              <Route path="/help" element={<Help />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+            </Route>
+            <Route element={<AppLayout visitorPage={<Landing />} />}>
               <Route path="/" element={<Home />} />
+            </Route>
+            <Route element={<AppLayout />}>
               <Route path="/placement-test" element={<PlacementTest />} />
               <Route path="/tests" element={<Tests />} />
               <Route path="/tests/:attemptId" element={<Attempt />} />
@@ -53,6 +71,7 @@ export function App() {
           </Routes>
         )}
       </PageFade>
+      <Notices />
     </BrowserRouter>
   );
 }

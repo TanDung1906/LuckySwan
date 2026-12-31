@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import { post } from "../../shared/api";
-import { Cygnet } from "../../shared/components/Cygnet";
+import { notify } from "../../shared/notify";
+import { RunningDuckling } from "../../shared/components/Cygnet";
 import type { UserContext } from "../../shared/user";
 import { TestIntro } from "./components/TestIntro";
 import { TestPaper } from "./components/TestPaper";
@@ -36,6 +37,7 @@ export function PlacementTest() {
       setError("We could not reach LuckySwan. Your answers are safe. Refresh the page to try again.");
       return;
     }
+    if (status === 204) notify({ start: "The test has started. Good luck!", reading: "Reading has started. You have 75 minutes.", submit: "Your test is handed in." }[step]);
     if (step === "submit" && status === 204) setUser({ ...user, testDone: true });
     await load();
   }, [load, setUser, user]);
@@ -51,7 +53,7 @@ export function PlacementTest() {
           <Link className="button main" to="/">Back to Today</Link>
         </main>
       )}
-      {!placement && !missing && !error && <div className="loading" role="status"><Cygnet />Loading your test...</div>}
+      {!placement && !missing && !error && <div className="loading" role="status"><RunningDuckling />Loading your test...</div>}
       {placement?.phase === "new" && <TestIntro placement={placement} onStart={() => go("start")} />}
       {(placement?.phase === "listening" || placement?.phase === "reading") && (
         <TestPaper key={placement.phase} placement={placement} onNext={() => go(placement.phase === "listening" ? "reading" : "submit")} />

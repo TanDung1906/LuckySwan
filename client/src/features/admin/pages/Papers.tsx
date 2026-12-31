@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { post } from "../../../shared/api";
+import { act } from "../../../shared/notify";
 import { Cygnet } from "../../../shared/components/Cygnet";
 import { Swan } from "../../../shared/components/Logo";
 import { AddBook } from "../components/AddBook";
@@ -15,7 +15,7 @@ import "../admin.css";
 type Test = { id: number; number: number; section: string; state: PaperState; progress: string; problems: number; place: number | null };
 type Book = { id: number; name: string; certificate: string; state: "working" | "stopped" | "failed" | "ready"; progress: string; tests: Test[] };
 
-type Send = (path: string, body?: unknown) => Promise<void>;
+type Send = (path: string, done: string, body?: unknown) => Promise<void>;
 
 /** The parts of an exam in exam order. A book shows a tab for each part it has. */
 const parts = ["listening", "reading", "writing", "speaking"];
@@ -40,11 +40,9 @@ export function Papers() {
   const { data: certificates } = useData<{ id: number; name: string }[]>("/api/certificates");
   const [params, setParams] = useSearchParams();
   const chosen = params.get("certificate") ?? "";
-  const [problem, setProblem] = useState("");
 
-  async function send(path: string, body: unknown = {}) {
-    const { status, data: reply } = await post<{ error: string }>(`/api/admin/${path}`, body);
-    setProblem(status === 204 ? "" : (reply?.error ?? "We could not do that. Try again in a moment."));
+  async function send(path: string, done: string, body: unknown = {}) {
+    await act(`/api/admin/${path}`, body, done);
     await load();
   }
   if (!data) return <p className="error" role="alert">{error}</p>;
@@ -54,7 +52,7 @@ export function Papers() {
     <>
       <title>Papers - LuckySwan admin</title>
       <h1>Papers</h1>
-      <p className="error" role="alert">{problem || error}</p>
+      <p className="error" role="alert">{error}</p>
       <AddBook onAdded={load} />
       {data.length > 0 && (
         <div className="book-tools">
@@ -91,7 +89,10 @@ function BookSection({ book, isBusy, send, onPublished }: SectionProps) {
   const [ask, popup] = useAsk();
   const [open, setOpen] = useKept(`book-${book.id}`, book.state === "ready" ? "closed" : "open");
   async function remove() {
-    if (await ask({ title: `Remove ${book.name}?`, text: removeWarning(book), action: "Remove" })) send(`books/${book.id}/remove`);
+    if (await ask({ title: `Remove ${book.name}?`, text: removeWarning(book), action: "Remove" })) send(`books/${book.id}/remove`, `${book.name} is removed.`);
+  }
+  async function stop() {
+    if (await ask({ title: `Stop reading ${book.name}?`, text: "What is done stays. You can continue later.", action: "Stop" })) send(`books/${book.id}/stop`, `${book.name} is stopped.`);
   }
   return (
     <section className="book">
@@ -103,9 +104,9 @@ function BookSection({ book, isBusy, send, onPublished }: SectionProps) {
               <p className={book.state === "failed" ? "error" : "soft"}>{book.state === "stopped" ? "Stopped. It continues from the same place." : book.progress}</p>
             )}
             {book.state === "working" ? (
-              <button onClick={() => send(`books/${book.id}/stop`)}>Stop</button>
+              <button onClick={stop}>Stop</button>
             ) : (
-              <button onClick={() => send(`books/${book.id}/continue`)}>Continue</button>
+              <button onClick={() => send(`books/${book.id}/continue`, `We are reading ${book.name} again.`)}>Continue</button>
             )}
           </div>
         )}
@@ -124,12 +125,18 @@ function BookSection({ book, isBusy, send, onPublished }: SectionProps) {
 /** While other work is going, its buttons put tests in line. */
 function Parts({ book, isBusy, send, onPublished }: SectionProps) {
   const { tests } = book;
+  const [ask, popup] = useAsk();
   const shown = parts.filter((part) => tests.some((test) => test.section === part));
   const [current, setCurrent] = useKept(`book-${book.id}-part`, tests.find((test) => test.state === "working")?.section ?? shown[0]);
   const made = tests.filter((test) => test.section === current && test.state === "review");
   const unmade = tests.filter((test) => test.section === current && ["waiting", "stopped", "failed"].includes(test.state) && !(isBusy && test.place)).length;
+  async function makeAll() {
+    const isYes = await ask({ title: isBusy ? `Add ${unmade} tests to the line?` : `Make ${unmade} tests?`, text: "They are made one after another. This takes a while, and you can stop it.", action: isBusy ? "Add" : "Make" });
+    if (isYes) send(`books/${book.id}/read-all`, `${unmade} tests are in line.`, { section: current });
+  }
   return (
     <>
+      {popup}
       <div className="parts">
         {shown.map((part) => {
           const own = tests.filter((test) => test.section === part);
@@ -142,7 +149,7 @@ function Parts({ book, isBusy, send, onPublished }: SectionProps) {
       </div>
       {unmade > 1 && (
         <div className="make-all">
-          <button className="main" onClick={() => send(`books/${book.id}/read-all`, { section: current })}>{isBusy ? `Add all ${unmade} tests to the line` : `Make all ${unmade} tests`}</button>
+          <button className="main" onClick={makeAll}>{isBusy ? `Add all ${unmade} tests to the line` : `Make all ${unmade} tests`}</button>
           <span className="soft">One after another. Stop also empties the line.</span>
         </div>
       )}
@@ -158,12 +165,17 @@ function Parts({ book, isBusy, send, onPublished }: SectionProps) {
 /** One test. It is an egg until it has questions, then a cygnet to check, then a swan when it is published. */
 function Paper({ test, isBusy, send }: { test: Test; isBusy: boolean; send: Send }) {
   const { id, number, state, problems, progress, place } = test;
+  const [ask, popup] = useAsk();
+  async function stop() {
+    if (await ask({ title: `Stop Test ${number}?`, text: "What is done stays. This also empties the line.", action: "Stop" })) send(`tests/${id}/stop`, `Test ${number} is stopped.`);
+  }
   if (state === "working") {
     return (
       <li className="working row-line">
+        {popup}
         <strong>Test {number}</strong>
         <JobProgress table="tests" id={id} text={progress} />
-        <button onClick={() => send(`tests/${id}/stop`)}>Stop</button>
+        <button onClick={stop}>Stop</button>
       </li>
     );
   }
@@ -181,7 +193,7 @@ function Paper({ test, isBusy, send }: { test: Test; isBusy: boolean; send: Send
   return (
     <li>
       {isMade ? <Link className="paper" to={`/admin/papers/${id}`}>{content}</Link> : (
-        <button className="paper" onClick={() => send(`tests/${id}/${isBusy && place ? "leave-line" : "read"}`)}>{content}</button>
+        <button className="paper" onClick={() => send(`tests/${id}/${isBusy && place ? "leave-line" : "read"}`, isBusy ? `Test ${number} is ${place ? "out of" : "in"} the line.` : `We are making Test ${number}.`)}>{content}</button>
       )}
     </li>
   );

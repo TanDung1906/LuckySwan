@@ -17,6 +17,7 @@ export function ResetPassword() {
       resendTo="/api/auth/forgot-password"
       button="Save new password"
       busyButton="Saving..."
+      done="Your new password is saved."
       checkFields={check}
       fieldValues={{ password: values.password }}
       footer={<>Wrong email? <Link to="/forgot-password">Enter it again</Link></>}

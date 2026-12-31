@@ -2,7 +2,7 @@ import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 
 import { useLocation } from "react-router";
 
 type Test = { id: number; number: number; section: string; state: string; place: number | null };
-type Props = { books: { name: string; tests: Test[] }[]; send: (path: string, body?: unknown) => Promise<void> };
+type Props = { books: { name: string; tests: Test[] }[]; send: (path: string, done: string, body?: unknown) => Promise<void> };
 
 /** The tests that wait, first one on top. Drag one to change the order. The test that is being made is locked. */
 export function Line({ books, send }: Props) {
@@ -48,7 +48,7 @@ export function Line({ books, send }: Props) {
   }
   async function save(next: number[]) {
     setOrder(next);
-    await send("line", { ids: next });
+    await send("line", "The new order is saved.", { ids: next });
     setOrder((now) => (now === next ? undefined : now)); // the admin can already be dragging again
   }
 
@@ -97,7 +97,7 @@ export function Line({ books, send }: Props) {
               </button>
               <strong>{index + 1}</strong>
               <span>{name}</span>
-              <button type="button" className="take-out" aria-label={`Take out ${name}`} onClick={() => send(`tests/${id}/leave-line`)}>Take out</button>
+              <button type="button" className="take-out" aria-label={`Take out ${name}`} onClick={() => send(`tests/${id}/leave-line`, `${name} is out of the line.`)}>Take out</button>
             </li>
           ))}
         </ol>

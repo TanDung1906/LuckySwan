@@ -24,7 +24,7 @@
 .choose .certificate span { font-weight: 400; font-size: 15px; }
 .choose .certificate[aria-pressed="true"] { border-color: var(--rose); background: var(--petal); }
 .choose-wait { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
-.choose-wait .cygnet { width: 64px; }
+.choose-wait .cygnet { width: 72px; }
 .choose .error { margin-top: 12px; }
 .choose-close { width: 100%; margin-top: 12px; }
 

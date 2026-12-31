@@ -31,7 +31,7 @@
 .figures dd { font: 600 34px/1.2 "Bricolage Grotesque", sans-serif; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 0 24px; align-items: start; }
 .start { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; }
-.start .cygnet { width: 150px; }
+.start .cygnet { width: 130px; }
 .start ol { padding-left: 22px; margin-bottom: 18px; }
 
 .rows { list-style: none; padding: 0; }
@@ -164,9 +164,8 @@
 .paper strong { font-size: 17px; }
 .paper .action { color: var(--rose); font-weight: 500; }
 .papers .paper svg { grid-area: 1 / 1 / span 3; align-self: center; justify-self: center; width: 44px; height: 55px; margin: 0; }
-.papers .paper .cygnet { width: 50px; height: auto; }
-.paper .water { display: none; }
-.papers .paper .swimmer { animation: none; }
+.papers .paper .cygnet { width: 52px; height: auto; }
+.papers .paper .waddler, .papers .paper .feet path { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
   .paper svg { transform-origin: 50% 100%; }
   .paper:hover svg, .paper:focus-visible svg { animation: waddle .5s ease-in-out infinite; }
@@ -240,3 +239,4 @@
   .parts button span { display: block; margin: 0; }
   .scans { position: static; height: 60vh; }
 }
+.message-text { margin-block: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }

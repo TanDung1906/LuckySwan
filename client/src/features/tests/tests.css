@@ -22,7 +22,7 @@
 .bubble.open { border-color: var(--rose); color: var(--rose); }
 
 .attempt { padding-block: 4px 72px; }
-.attempt-top { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; min-height: 64px; padding-block: 8px; border-bottom: 2px solid #f7c4d2; background: #fff; }
+.attempt-top { position: sticky; top: var(--header); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; min-height: 64px; padding-block: 8px; border-bottom: 2px solid #f7c4d2; background: #fff; }
 .attempt-top > div:first-child { display: grid; margin-right: auto; line-height: 1.4; }
 .attempt-top a { font-size: 15px; }
 .attempt-top strong { font-weight: 500; }
@@ -40,11 +40,11 @@
 .attempt-result .bar { flex-basis: 100%; height: 10px; margin-top: 4px; overflow: hidden; border-radius: 5px; background: #ffe0e8; }
 .attempt-result .bar i { display: block; height: 100%; background: #f28bac; }
 
-.set { max-width: 760px; padding-block: 28px; scroll-margin-top: 80px; }
+.set { max-width: 760px; padding-block: 28px; scroll-margin-top: calc(var(--header) + 80px); }
 .set.beside { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; max-width: none; }
 .set-source audio { display: block; width: 100%; margin-bottom: 20px; }
 .set-source img { display: block; max-width: 100%; max-height: 60vh; margin-bottom: 20px; }
-.set.beside > .set-source { align-self: start; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; padding-right: 16px; }
+.set.beside > .set-source { align-self: start; position: sticky; top: calc(var(--header) + 84px); max-height: calc(100vh - var(--header) - 100px); overflow-y: auto; padding-right: 16px; }
 .document + .document { margin-top: 28px; padding-top: 28px; border-top: 2px dashed #f28bac; }
 .document p { margin-bottom: 16px; white-space: pre-line; overflow-wrap: anywhere; }
 .document-table { overflow-x: auto; margin-bottom: 16px; }
@@ -53,7 +53,7 @@
 .document th { font-weight: 500; }
 .gap { display: inline-block; min-width: 72px; margin-inline: 2px; border-bottom: 2px solid var(--rose); color: var(--rose); font-weight: 500; line-height: 1.3; text-align: center; }
 
-.question { scroll-margin-top: 90px; }
+.question { scroll-margin-top: calc(var(--header) + 90px); }
 .question + .question { margin-top: 36px; }
 .question h2 { display: flex; gap: 12px; margin-bottom: 10px; font: 500 18px/1.5 "Be Vietnam Pro", sans-serif; }
 .question h2 > span:first-child { color: var(--rose); font-variant-numeric: tabular-nums; }

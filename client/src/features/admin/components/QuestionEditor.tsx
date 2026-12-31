@@ -1,5 +1,6 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type RefObject, useEffect, useState } from "react";
 import { post } from "../../../shared/api";
+import { act, notify } from "../../../shared/notify";
 import { useData } from "../use-data";
 import { MarkedText } from "./MarkedText";
 import { type Box, PictureFrame } from "./PictureFrame";
@@ -30,8 +31,15 @@ const listening = ["Part 1", "Part 2", "Part 3", "Part 4"];
 // The numbers above are long, so go straight to the question.
 const showEditor = (editor: HTMLElement | null) => editor?.scrollIntoView();
 
+type Props = {
+  id: number;
+  onSaved: () => void;
+  onClose: () => void;
+  mayLeave?: RefObject<(() => Promise<boolean>) | undefined>; // the page calls it before it opens another question
+};
+
 /** The scanned page next to the question, so the admin can compare and fix it. */
-export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: () => void; onClose: () => void }) {
+export function QuestionEditor({ id, onSaved, onClose, mayLeave }: Props) {
   const { data, error } = useData<Question>(`/api/admin/questions/${id}`);
   const [draft, setDraft] = useState<Question>();
   const [problem, setProblem] = useState("");
@@ -40,6 +48,11 @@ export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: 
   const [cuts, setCuts] = useState(0); // a new address after every cut, so the browser loads the new picture
   const [ask, popup] = useAsk();
   useEffect(() => setDraft(data), [data]);
+  useEffect(() => {
+    if (!mayLeave) return;
+    mayLeave.current = canLeave;
+    return () => { mayLeave.current = undefined; };
+  });
   if (!draft) return <p className="error" role="alert">{error}</p>;
 
   async function handleSubmit(event: FormEvent) {
@@ -54,15 +67,22 @@ export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: 
       choices: draft.choices.map((choice) => choice.content),
     });
     setSaving(false);
-    if (status === 204) onSaved();
-    else setProblem(reply?.error ?? "We could not save. Try again in a moment.");
+    if (status === 204) {
+      notify(`Question ${draft.number} is saved.`);
+      onSaved();
+    } else setProblem(reply?.error ?? "We could not save. Try again in a moment.");
   }
 
   async function removePicture() {
     if (!draft || !(await ask({ title: "Remove this picture?", text: "Every question of this set loses it.", action: "Remove" }))) return;
-    const { status, data: reply } = await post<{ error: string }>(`/api/admin/questions/${id}/picture`, { box: null });
-    if (status === 204) setDraft({ ...draft, pictureBox: null, pictureScan: null });
-    else setProblem(reply?.error ?? "We could not do that. Try again in a moment.");
+    if (await act(`/api/admin/questions/${id}/picture`, { box: null }, "The picture is removed.")) setDraft({ ...draft, pictureBox: null, pictureScan: null });
+  }
+
+  /** True when nothing is lost, or when the admin agrees to lose it. */
+  async function canLeave() {
+    const written = ({ prompt, passage, correct, explanation, choices }: Question) => JSON.stringify([prompt, passage, correct, explanation, choices]);
+    const isChanged = draft && data && written(draft) !== written(data);
+    return !isChanged || ask({ title: "Leave without saving?", text: "You lose your changes to this question.", action: "Leave" });
   }
 
   const isListening = listening.includes(draft.part);
@@ -90,7 +110,7 @@ export function QuestionEditor({ id, onSaved, onClose }: { id: number; onSaved: 
         <div className="save-bar">
           <h2>Question {draft.number}, {draft.part}</h2>
           <div className="actions">
-            <button type="button" onClick={onClose}>Close</button>
+            <button type="button" onClick={async () => { if (await canLeave()) onClose(); }}>Close</button>
             <button className="main" disabled={saving} data-tip={draft.problems.length ? "Saves your changes and marks this question as right." : "Saves your changes."}>Save</button>
           </div>
           <p className="error" role="alert">{problem}</p>

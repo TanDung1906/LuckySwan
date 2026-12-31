@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { post } from "../../../shared/api";
+import { notify } from "../../../shared/notify";
 
 /** top, left, bottom, right on the scanned page, from 0 to 1000 */
 export type Box = [number, number, number, number];
@@ -38,8 +39,10 @@ export function PictureFrame({ id, scans, start, onSaved, onClose }: { id: numbe
     setSaving(true);
     const { status, data } = await post<{ error: string }>(`/api/admin/questions/${id}/picture`, frame);
     setSaving(false);
-    if (status === 204) onSaved(frame);
-    else setProblem(data?.error ?? "We could not save. Try again in a moment.");
+    if (status === 204) {
+      notify("The picture is saved.");
+      onSaved(frame);
+    } else setProblem(data?.error ?? "We could not save. Try again in a moment.");
   }
 
   const [top, left, bottom, right] = frame.box;

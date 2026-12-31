@@ -10,6 +10,7 @@ export function VerifyEmail() {
       resendTo="/api/auth/resend-code"
       button="Confirm email"
       busyButton="Checking your code..."
+      done="Your email is confirmed. Welcome!"
       footer={<>Wrong email? <Link to="/signup">Create another account</Link></>}
     />
   );

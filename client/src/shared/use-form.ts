@@ -18,7 +18,7 @@ export function useForm(rules: Rules) {
       name,
       value: values[name],
       error: (checked.includes(name) ? rules[name](values[name], values) : undefined) ?? serverErrors[name],
-      onChange(event: ChangeEvent<HTMLInputElement>) {
+      onChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
         setValues({ ...values, [name]: event.target.value });
         if (!checked.includes(name)) setChecked([...checked, name]);
         setServerErrors({ ...serverErrors, [name]: undefined, form: undefined });

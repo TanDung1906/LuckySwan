@@ -1,36 +1,39 @@
-import { Navigate, NavLink, Outlet } from "react-router";
-import { Cygnet } from "../shared/components/Cygnet";
-import { Logo } from "../shared/components/Logo";
+import type { ReactNode } from "react";
+import { Navigate, Outlet } from "react-router";
+import { RunningDuckling } from "../shared/components/Cygnet";
 import type { UserContext } from "../shared/user";
+import { ChatButton } from "./ChatButton";
+import { Footer } from "./Footer";
+import { Header } from "./Header";
 import { useSignedIn } from "./use-signed-in";
 
-/** Header for learners. Admins manage the site and do not study, so they go to their own pages. */
-export function AppLayout() {
-  const { user, setUser, error, signOut } = useSignedIn();
+type Props = {
+  /** Everyone can read these pages. */
+  isOpen?: boolean;
+  /** What a visitor sees in place of the page. */
+  visitorPage?: ReactNode;
+};
 
-  if (user?.role === "admin") return <Navigate to="/admin" replace />;
+/** The frame of the learning pages. Admins manage the site and do not study, so they go to their own pages. */
+export function AppLayout({ isOpen = false, visitorPage }: Props) {
+  const { user, setUser, isVisitor, error, signOut, popup } = useSignedIn(isOpen || Boolean(visitorPage));
+
+  if (user?.role === "admin" && !isOpen) return <Navigate to="/admin" replace />;
+  const page = isVisitor && visitorPage ? visitorPage : (user || isOpen) && <Outlet context={{ user, setUser } as UserContext} />;
   return (
-    <>
-      <header className="wrap app-header">
-        <Logo />
-        {user && (
-          <nav aria-label="Main">
-            <NavLink to="/" end>Today</NavLink>
-            <NavLink to="/tests">Tests</NavLink>
-            <NavLink to="/progress">Progress</NavLink>
-            <NavLink to="/profile">Profile</NavLink>
-            <button type="button" onClick={signOut}>Sign out</button>
-          </nav>
-        )}
-      </header>
-      <p className="wrap error" role="alert">{error}</p>
-      {!user && !error && (
+    <div className="app">
+      {popup}
+      <Header user={user} isVisitor={isVisitor} onSignOut={signOut} />
+      {!isOpen && error && <p className="wrap error" role="alert">{error}</p>}
+      {!page && !error && (
         <div className="loading" role="status">
-          <Cygnet />
+          <RunningDuckling />
           Loading your page...
         </div>
       )}
-      {user && <Outlet context={{ user, setUser } satisfies UserContext} />}
-    </>
+      {page}
+      {page && <Footer />}
+      {user && <ChatButton />}
+    </div>
   );
 }

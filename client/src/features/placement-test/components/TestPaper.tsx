@@ -4,6 +4,7 @@ import type { Placement } from "../types";
 import { AnswerSheet } from "./AnswerSheet";
 import { ListeningAudio } from "./ListeningAudio";
 import { Countdown } from "../../../shared/components/Countdown";
+import { useAsk } from "../../../shared/components/use-ask";
 
 type Props = { placement: Placement; onNext: () => Promise<void> };
 
@@ -12,7 +13,7 @@ export function TestPaper({ placement, onNext }: Props) {
   const { phase, hasAudio, secondsIn, secondsLeft } = placement;
   const listening = phase === "listening";
   const [questions, setQuestions] = useState(() => placement.questions.filter((question) => question.skill === phase));
-  const [asking, setAsking] = useState(false);
+  const [ask, popup] = useAsk();
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState("");
   const saving = useRef(Promise.resolve()); // one at a time, so the last choice is the one that stays
@@ -42,9 +43,15 @@ export function TestPaper({ placement, onNext }: Props) {
     setLeaving(false);
   }
 
+  async function finish() {
+    const text = `${empty > 0 ? `${empty} ${empty === 1 ? "question has" : "questions have"} no answer. ` : ""}${listening ? "You cannot come back to Listening." : "You cannot change your answers after this."}`;
+    if (await ask({ title: listening ? "Go to Reading?" : "Finish the test?", text, action: listening ? "Start Reading" : "Finish" })) next();
+  }
+
   const file = `/api/placement-test/files/${phase}.pdf`;
   return (
     <main className="test">
+      {popup}
       <h1 className="hidden">{listening ? "Listening" : "Reading"}</h1>
       <section className="test-paper" aria-label="Test paper">
         <iframe src={`${file}#navpanes=0&view=FitH`} title={`${listening ? "Listening" : "Reading"} paper`} />
@@ -61,18 +68,7 @@ export function TestPaper({ placement, onNext }: Props) {
         <AnswerSheet questions={questions} onChoose={choose} />
         {(!listening || !hasAudio) && (
           <div className="test-finish">
-            {asking ? (
-              <>
-                <p role="status">
-                  {empty > 0 && `${empty} ${empty === 1 ? "question has" : "questions have"} no answer. `}
-                  {listening ? "You cannot come back to Listening." : "You cannot change your answers after this."}
-                </p>
-                <button type="button" className="main" disabled={leaving} onClick={next}>{listening ? "Start Reading" : "Finish the test"}</button>
-                <button type="button" disabled={leaving} onClick={() => setAsking(false)}>Keep working</button>
-              </>
-            ) : (
-              <button type="button" className="main" onClick={() => setAsking(true)}>{listening ? "Go to Reading" : "Finish"}</button>
-            )}
+            <button type="button" className="main" disabled={leaving} onClick={finish}>{listening ? "Go to Reading" : "Finish"}</button>
           </div>
         )}
       </section>

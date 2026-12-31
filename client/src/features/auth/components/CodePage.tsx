@@ -1,7 +1,8 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
-import { Cygnet } from "../../../shared/components/Cygnet";
+import { notify } from "../../../shared/notify";
+import { RunningDuckling } from "../../../shared/components/Cygnet";
 import scene from "../assets/signup-scene.svg?raw";
 import { type CodeReply, formatTime, toVerifyState, type VerifyState } from "../code-status";
 import { AuthLayout } from "./AuthLayout";
@@ -17,6 +18,7 @@ type Props = {
   resendTo: string;
   button: string;
   busyButton: string;
+  done: string; // the news when the code was right
   /** Fields below the code, and how to check and send them. */
   children?: ReactNode;
   checkFields?: (event: FormEvent<HTMLFormElement>) => boolean;
@@ -25,12 +27,11 @@ type Props = {
 };
 
 /** A page that asks for the emailed code, with the countdown and the button for a new code. */
-export function CodePage({ title, startPage, submitTo, resendTo, button, busyButton, children, checkFields, fieldValues, footer }: Props) {
+export function CodePage({ title, startPage, submitTo, resendTo, button, busyButton, done, children, checkFields, fieldValues, footer }: Props) {
   const navigate = useNavigate();
   const { pathname, state }: { pathname: string; state: VerifyState | null } = useLocation();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [sending, setSending] = useState<"check" | "resend">();
   const [now, setNow] = useState(Date.now);
 
@@ -55,13 +56,14 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
     if (code.length < 6 || !fieldsAreRight) return;
 
     setError("");
-    setMessage("");
     setSending("check");
     const { status } = await post(submitTo, { ...fieldValues, email, code, remember });
     setSending(undefined);
 
-    if (status === 200) navigate("/", { replace: true });
-    else if (status === 400) {
+    if (status === 200) {
+      notify(done);
+      navigate("/", { replace: true });
+    } else if (status === 400) {
       setCode("");
       setError("This code is wrong or no longer works. Use the code in the newest email.");
     } else if (status === 429) {
@@ -80,7 +82,6 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
     if (sending) return;
 
     setError("");
-    setMessage("");
     setSending("resend");
     const { status, data } = await post<CodeReply>(resendTo, { email });
     setSending(undefined);
@@ -93,7 +94,7 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
     setNow(Date.now());
     navigate(pathname, { replace: true, state: next });
     if (data.code.expiresIn === 0) setError("We could not send a new code. Try again in a moment.");
-    else setMessage("Check your email for the newest code.");
+    else notify("We sent a new code. Check your email.");
   }
 
   return (
@@ -105,10 +106,10 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
           {neverSent ? "Send a new code to try again." : expiresIn > 0 ? <>Code expires in <strong className="time">{formatTime(expiresIn)}</strong></> : "Your code has expired. Send a new one when you are ready."}
         </p>
         {children}
-        <button className="main">{sending === "check" ? <><Cygnet />{busyButton}</> : button}</button>
+        <button className="main">{sending === "check" ? <><RunningDuckling />{busyButton}</> : button}</button>
       </form>
       <button type="button" onClick={sendAgain} disabled={resendIn > 0}>
-        {sending === "resend" ? <><Cygnet />Sending...</> : "Send a new code"}
+        {sending === "resend" ? <><RunningDuckling />Sending...</> : "Send a new code"}
         {resendIn > 0 && !locked && <span className="time"> in {formatTime(resendIn)}</span>}
       </button>
       <p className="soft note">
@@ -116,7 +117,6 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
           ? "You have used all 3 codes. Sending is locked for 24 hours."
           : sendsLeft > 0 && `You can send ${sendsLeft} more ${sendsLeft === 1 ? "code" : "codes"}.`}
       </p>
-      <p className="success" role="status">{message}</p>
       <p className="switch">{footer}</p>
     </AuthLayout>
   );

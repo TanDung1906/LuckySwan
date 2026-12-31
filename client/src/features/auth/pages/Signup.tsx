@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post } from "../../../shared/api";
-import { Cygnet } from "../../../shared/components/Cygnet";
+import { notify } from "../../../shared/notify";
+import { RunningDuckling } from "../../../shared/components/Cygnet";
 import { Field } from "../../../shared/components/Field";
 import { useForm } from "../../../shared/use-form";
 import scene from "../assets/signup-scene.svg?raw";
@@ -30,8 +31,10 @@ export function Signup() {
     setSending(false);
 
     const wrong = data?.field ?? "";
-    if (status === 201 && data) navigate("/verify", { state: toVerifyState(account.email, data) });
-    else if (status === 409 && taken[wrong]) setServerErrors({ [wrong]: taken[wrong] });
+    if (status === 201 && data) {
+      notify("Your account is ready. Now confirm your email.");
+      navigate("/verify", { state: toVerifyState(account.email, data) });
+    } else if (status === 409 && taken[wrong]) setServerErrors({ [wrong]: taken[wrong] });
     else if (status === 400 && messages[wrong]) setServerErrors({ [wrong]: messages[wrong] });
     else setServerErrors({ form: "We could not create your account. Try again in a moment." });
   }
@@ -54,10 +57,13 @@ export function Signup() {
           <Field label="Password again" type="password" autoComplete="new-password" required {...field("passwordAgain")} />
         </div>
         <p className="error" role="alert">{formError}</p>
-        <button className="main">{sending ? <><Cygnet />Creating account...</> : "Create account"}</button>
+        <button className="main">{sending ? <><RunningDuckling />Creating account...</> : "Create account"}</button>
       </form>
       <p className="switch">
         Already have an account? <Link to="/login">Sign in</Link>
+      </p>
+      <p className="small soft">
+        How we use your data: <Link to="/privacy">Privacy</Link> and <Link to="/terms">Terms</Link>
       </p>
     </AuthLayout>
   );

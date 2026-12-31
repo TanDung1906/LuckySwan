@@ -1,14 +1,17 @@
 import { useState } from "react";
+import { useAsk } from "../../../shared/components/use-ask";
 import type { Placement } from "../types";
 
 type Props = { placement: Placement; onStart: () => Promise<void> };
 
 export function TestIntro({ placement, onStart }: Props) {
   const [starting, setStarting] = useState(false);
+  const [ask, popup] = useAsk();
   const count = (skill: string) => placement.questions.filter((question) => question.skill === skill).length;
 
   return (
     <main className="wrap test-intro">
+      {popup}
       <h1>TOEIC placement test</h1>
       <p className="soft">Paper: {placement.title}</p>
       <dl>
@@ -27,6 +30,7 @@ export function TestIntro({ placement, onStart }: Props) {
         className="main"
         disabled={starting}
         onClick={async () => {
+          if (!(await ask({ title: "Start the placement test?", text: "You can take it only once, and it needs about 2 hours.", action: "Start" }))) return;
           setStarting(true);
           await onStart();
           setStarting(false);

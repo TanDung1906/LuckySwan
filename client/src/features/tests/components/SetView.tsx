@@ -1,5 +1,5 @@
 import type { QuestionSet } from "../types";
-import { Passage } from "./Passage";
+import { Passage } from "../../../shared/components/Passage";
 import { QuestionCard } from "./QuestionCard";
 
 type Props = {

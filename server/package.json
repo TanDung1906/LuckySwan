@@ -6,6 +6,7 @@
     "dev": "tsx watch --env-file=../.env src/index.ts",
     "migrate": "tsx --env-file=../.env src/database/migrate.ts",
     "import-test": "tsx --env-file=../.env src/modules/tests/import.ts",
+    "import-book": "tsx --env-file=../.env src/modules/lessons/import.ts",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "typecheck": "tsc"
   },

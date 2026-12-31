@@ -12,6 +12,10 @@ export function Help() {
         <p>No. It is our estimate from your correct answers. Only a real TOEIC test gives you an official score.</p>
       </details>
       <details>
+        <summary>What do the flowers in Learn mean?</summary>
+        <p>A leaf is a new lesson. Get 80% right and it grows a bud. Do well again on another day and the flower opens: now you know it. Later we ask you again, so you do not forget.</p>
+      </details>
+      <details>
         <summary>What is the difference between a part and an exam?</summary>
         <p>A part has no clock and shows you each answer at once. An exam has a clock and shows the answers only at the end.</p>
       </details>

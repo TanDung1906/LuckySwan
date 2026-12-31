@@ -1,4 +1,5 @@
 import { type Block, readBlocks, readPieces } from "../passage";
+import "./passage.css";
 
 /** A reading text, or what the speakers said. */
 export function Passage({ content }: { content: string }) {

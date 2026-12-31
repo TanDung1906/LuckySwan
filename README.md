@@ -39,6 +39,11 @@ Papers are private. Git ignores the `storage` folder, so they stay on your compu
    `answers.txt` has one answer per line, for example `1 A`.
 3. Run `npm run import-test toeic/ets-2023-test-1`. The newest paper becomes the placement test.
 
+### Add questions from a practice book
+
+Put them in `storage/books/<name>/questions.json`, next to their sounds and pictures (the format is in `server/src/modules/lessons/book-file.ts`), then run
+`npm run import-book <name> "<Title of the book>"`. Run it again after correcting the file.
+
 ### Turn a scanned book into questions
 
 1. Get a free key at Google AI Studio and add it to `.env` as `GEMINI_API_KEY`.

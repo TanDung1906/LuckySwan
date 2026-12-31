@@ -27,6 +27,8 @@ export function Header({ user, isVisitor, onSignOut }: Props) {
           <>
             <nav aria-label="Main">
               <NavLink to="/" end>Today</NavLink>
+              <NavLink to="/learn">Learn</NavLink>
+              <NavLink to="/words">Words</NavLink>
               <NavLink to="/tests">Tests</NavLink>
               <NavLink to="/progress">Progress</NavLink>
               <NavLink to="/about">About us</NavLink>

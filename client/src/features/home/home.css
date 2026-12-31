@@ -7,6 +7,7 @@
 .home h1 { text-wrap: balance; margin-bottom: 10px; }
 .home h2 { margin-bottom: 18px; }
 .home .button, .home button { margin: 28px 12px 0 0; }
+.home-result { margin-top: 18px; }
 
 .path { list-style: none; padding: 0; counter-reset: step; }
 .path li { position: relative; counter-increment: step; padding: 0 0 26px 52px; }

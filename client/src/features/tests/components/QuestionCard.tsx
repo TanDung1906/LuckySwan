@@ -1,5 +1,5 @@
 import type { Question } from "../types";
-import { Marked } from "./Passage";
+import { Marked } from "../../../shared/components/Passage";
 
 /** One question with its choices. Once `correct` is known, it shows the right answer and why. */
 export function QuestionCard({ question, locked, onChoose }: { question: Question; locked: boolean; onChoose: (label: string) => void }) {

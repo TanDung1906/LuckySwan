@@ -11,8 +11,9 @@ export function Footer() {
             <p className="soft">Practice for TOEIC Listening and Reading, a little every day.</p>
           </div>
           <nav aria-labelledby="footer-learn">
-            <h2 id="footer-learn">Learn</h2>
+            <h2 id="footer-learn">Study</h2>
             <Link to="/">Today</Link>
+            <Link to="/learn">Learn</Link>
             <Link to="/tests">Tests</Link>
             <Link to="/progress">Progress</Link>
           </nav>

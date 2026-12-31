@@ -3,6 +3,7 @@ import { adminRoutes } from "./modules/admin/admin.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { certificatesRoutes } from "./modules/certificates/certificates.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
+import { lessonsRoutes, wordsRoutes } from "./modules/lessons/lessons.routes.js";
 import { contactRoutes, messagesRoutes } from "./modules/messages/messages.routes.js";
 import { papersRoutes } from "./modules/papers/papers.routes.js";
 import { testsRoutes } from "./modules/tests/attempts.routes.js";
@@ -19,6 +20,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/certificates", certificatesRoutes);
 app.use("/api/placement-test", placementRoutes);
 app.use("/api/tests", testsRoutes);
+app.use("/api/lessons", lessonsRoutes);
+app.use("/api/words", wordsRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/admin", requireUser, requireAdmin, adminRoutes, messagesRoutes, papersRoutes);
 

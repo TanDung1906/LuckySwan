@@ -15,6 +15,9 @@ import { Questions } from "../features/admin/pages/Questions";
 import { Review } from "../features/admin/pages/Review";
 import { ToCheck } from "../features/admin/pages/ToCheck";
 import { Users } from "../features/admin/pages/Users";
+import { Learn } from "../features/learn/Learn";
+import { Lesson } from "../features/learn/Lesson";
+import { DailyWords } from "../features/learn/DailyWords";
 import { About } from "../features/info/About";
 import { Contact } from "../features/info/Contact";
 import { Help } from "../features/info/Help";
@@ -64,6 +67,9 @@ export function App() {
             </Route>
             <Route element={<AppLayout />}>
               <Route path="/placement-test" element={<PlacementTest />} />
+              <Route path="/learn" element={<Learn />} />
+              <Route path="/learn/:lessonId" element={<Lesson />} />
+              <Route path="/words" element={<DailyWords />} />
               <Route path="/tests" element={<Tests />} />
               <Route path="/tests/:attemptId" element={<Attempt />} />
               <Route path="*" element={<NotReady />} />

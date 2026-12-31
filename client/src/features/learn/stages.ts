@@ -1,0 +1,22 @@
+/** The placement test chooses a level, the learner can take another. */
+export const levels = [
+  { name: "Beginner", score: "up to 300", about: "You are new to English or TOEIC. Go to the next level when every lesson has a flower." },
+  { name: "Basic", score: "300 to 500", about: "You can make simple sentences. Go to the next level when a full test gives you 500." },
+  { name: "Middle", score: "500 to 700", about: "You know the main grammar. Go to the next level when a full test gives you 700." },
+  { name: "Advanced", score: "700 to 850+", about: "You want the last points: traps, long texts, and what is not said directly." },
+];
+
+/** The way to the exam, from design/lo-trinh-toeic.md. A stage without lessons can send the learner to another page. */
+export const stages: { name: string; about: string; link?: { to: string; text: string } }[] = [
+  { name: "Basics", about: "Skip this if you know it already." },
+  { name: "First test", about: "Take a real test first. Then you know where you stand.", link: { to: "/placement-test", text: "Placement test" } },
+  { name: "Find the gaps", about: "See why each answer was wrong, and what to learn first. We are still making this." },
+  { name: "Grammar", about: "Move on when every lesson here has a flower." },
+  { name: "Sounds", about: "Move on when you can read a new word from its sound signs." },
+  { name: "Listening and words", about: "Move on when you understand your first test without the text." },
+  { name: "Part by part", about: "Learn how each part works, then practice it." },
+  { name: "Full tests", about: "Learn from each wrong answer before the next test.", link: { to: "/tests", text: "Tests" } },
+  { name: "Mock exam", about: "Take a full exam in one sitting, like the real day.", link: { to: "/tests", text: "Tests" } },
+  { name: "Fix and test again", about: "Practice your weak parts. Move on when your score stays at your goal.", link: { to: "/tests", text: "Tests" } },
+  { name: "Exam day", about: "Learn nothing new now. Look at your old mistakes, and sleep well." },
+];

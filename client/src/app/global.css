@@ -156,7 +156,7 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
   .app-header nav { gap: 24px; }
   #account-menu { right: 20px; }
 }
-@media (max-width: 520px) {
+@media (max-width: 800px) {
   :root { --header: 104px; }
   .app-header { flex-wrap: wrap; align-content: space-between; }
   .join { height: 60px; }
@@ -168,6 +168,10 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
   .app-header nav { order: 1; width: 100%; height: 44px; }
   .app-header nav a { flex: 1; justify-content: center; }
   #account-menu { top: 62px; }
+}
+@media (max-width: 520px) {
+  .app-header nav { gap: 0; justify-content: space-between; font-size: 15px; white-space: nowrap; }
+  .app-header nav a { flex: none; }
   .footer-top { grid-template-columns: 1fr 1fr; }
   .footer-about { grid-column: 1 / -1; }
   .app > .chat-button { right: 14px; bottom: 12px; width: 72px; height: 75px; }

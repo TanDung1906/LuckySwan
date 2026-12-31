@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn - LuckySwan design draft</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Copied from client/src/app/global.css, so the draft looks like the real site. */
+:root {
+  --wine: #4a1528;
+  --soft: #8a4a61;
+  --rose: #c2255c;
+  --rose-dark: #a31c4b;
+  --petal: #fff0f4;
+  --control: #bf7890;
+  --good: #1b7a4b;
+  --bad: #b3261e;
+  --header: 72px; /* the bar that stays on top, other things stick below it */
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; color: var(--wine); font: 400 17px/1.6 "Be Vietnam Pro", sans-serif; }
+h1 { font: 600 44px/1.15 "Bricolage Grotesque", sans-serif; }
+h2 { font: 600 22px/1.15 "Bricolage Grotesque", sans-serif; }
+a { color: var(--rose); }
+.soft { color: var(--soft); }
+.error { color: var(--bad); }
+.success { color: var(--good); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* for screen readers only */
+:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+
+label { display: block; font-weight: 500; margin: 18px 0 6px; }
+input { width: 100%; font: inherit; color: inherit; border: 1.5px solid var(--control); border-radius: 10px; padding: 12px 14px; }
+input[aria-invalid="true"] { border-color: var(--bad); }
+.field { position: relative; }
+.field:has(.eye) input { padding-right: 52px; }
+input::-ms-reveal { display: none; } /* Edge adds its own eye */
+.field + p { font-size: 15px; margin-top: 4px; }
+
+button, .button { font: 500 17px "Be Vietnam Pro", sans-serif; color: var(--wine); background: #fff; border: 1.5px solid var(--control); border-radius: 999px; padding: 15px 30px; cursor: pointer; }
+button:hover, .button:hover { background: var(--petal); }
+button.main, .button.main { background: var(--rose); border-color: var(--rose); color: #fff; }
+button.main:hover, .button.main:hover { background: var(--rose-dark); }
+button:disabled { background: #fff; border-color: #e3c3ce; color: var(--soft); cursor: default; }
+button.eye { position: absolute; inset: 0 4px 0 auto; width: 44px; margin: 0; padding: 10px; border: 0; background: none; color: var(--soft); }
+button.eye:hover { color: var(--wine); }
+.eye svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.button { display: inline-block; text-decoration: none; }
+
+.cygnet { width: 124px; }
+.hand { transform-origin: 62px 152px; transition: rotate .25s; }
+.runner { width: 140px; }
+.ground { fill: none; stroke: #f7a8be; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 34 20 12 20; }
+.leg { transform: rotate(-42deg); }
+.leg.far { transform: rotate(42deg); }
+button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle; }
+.loading { display: grid; justify-items: center; gap: 12px; padding-block: 120px; }
+@media (prefers-reduced-motion: no-preference) {
+  .swimmer { transform-origin: 38px 50px; animation: paddle 1.2s ease-in-out infinite; }
+  .waddler { transform-origin: 100px 206px; animation: rock .9s ease-in-out infinite; }
+  .feet path { animation: lift .9s ease-in-out infinite; }
+  .feet path + path { animation-delay: -.45s; }
+  .leg { animation: run .56s linear infinite; }
+  .leg.far { animation-delay: -.28s; }
+  .runner-body { animation: bounce .14s ease-in-out infinite alternate; }
+  .wing { transform-origin: 98px 146px; animation: flap .28s ease-in-out infinite alternate; }
+  .ground { animation: slide .5s linear infinite; }
+  .loading { animation: appear .3s .3s both; } /* a fast page never shows it */
+}
+@keyframes paddle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: translateY(3px) rotate(5deg); } }
+@keyframes rock { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes lift { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-9px); } }
+/* A foot goes back on the ground, then comes forward in the air. */
+@keyframes run { 0%, 100% { transform: rotate(-46deg); } 25% { transform: none; } 50% { transform: rotate(46deg); } 75% { transform: translateY(-9px) rotate(10deg); } }
+@keyframes bounce { from { transform: translateY(-5px); } to { transform: translateY(3px); } }
+@keyframes flap { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+@keyframes slide { to { stroke-dashoffset: 86; } }
+@keyframes appear { from { opacity: 0; } }
+
+.logo { display: flex; align-items: flex-end; font: 700 40px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; }
+.logo svg { width: 38px; height: 48px; margin: 0 -3px -4px 1px; }
+
+.wrap { max-width: 1280px; margin: 0 auto; padding-inline: 40px; }
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.app > * { flex: none; width: 100%; }
+.app-bar { position: sticky; z-index: 5; top: 0; background: #fff; box-shadow: 0 1px 0 #f7c4d2; }
+.app-header { display: flex; align-items: stretch; gap: 0 48px; height: var(--header); }
+.home-link { align-self: center; color: inherit; text-decoration: none; }
+.app-header .logo { font-size: 32px; }
+.app-header .logo svg { width: 31px; height: 39px; }
+.app-header nav { display: flex; gap: 36px; }
+.app-header nav a { display: flex; align-items: center; color: var(--soft); font-weight: 500; text-decoration: none; }
+.app-header nav a:hover { color: var(--wine); }
+.app-header nav a[aria-current] { color: var(--rose); background: linear-gradient(var(--rose) 0 0) bottom / 100% 3px no-repeat; }
+.account { display: flex; align-items: center; align-self: center; gap: 10px; margin-left: auto; padding: 5px 14px 5px 5px; border-color: transparent; font-size: 16px; }
+.join { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+.join a:not(.button) { color: inherit; font-weight: 500; text-decoration: none; }
+.join a:not(.button):hover { color: var(--rose); }
+.join .button { padding: 8px 20px; font-size: 16px; }
+.account:has(+ :popover-open) { background: var(--petal); }
+.account svg { width: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.initial { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--rose); color: #fff; }
+.account-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#account-menu { inset: calc(var(--header) + 6px) max(40px, calc(50vw - 600px)) auto auto; width: 240px; padding: 8px; border: 1px solid #f7c4d2; border-radius: 16px; color: inherit; box-shadow: 0 12px 32px rgb(74 21 40 / .16); }
+#account-menu p { display: grid; margin: 0 0 8px; padding: 8px 12px 12px; border-bottom: 1px solid #f7c4d2; overflow-wrap: anywhere; }
+#account-menu .soft { font-size: 15px; }
+#account-menu a, #account-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; color: inherit; font: inherit; text-align: left; text-decoration: none; }
+#account-menu :is(a, button):hover { background: var(--petal); }
+.app-footer { margin-top: auto; padding-block: 48px 24px; border-top: 1px solid #f7c4d2; background: var(--petal); font-size: 16px; }
+.app-footer p { margin: 0; }
+.app-footer .logo { font-size: 28px; }
+.app-footer .logo svg { width: 27px; height: 34px; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+.footer-about p { max-width: 260px; margin-top: 12px; }
+.footer-top nav { display: grid; align-content: start; justify-items: start; gap: 10px; }
+.footer-top h2 { margin: 0 0 4px; font: 600 17px/1.4 "Be Vietnam Pro", sans-serif; }
+.footer-top a { color: var(--soft); text-decoration: none; }
+.footer-top a:hover { color: var(--rose); text-decoration: underline; }
+.footer-end { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: 40px; padding: 20px 110px 0 0; border-top: 1px solid #f7c4d2; font-size: 14px; }
+.app > .chat-button { position: fixed; z-index: 6; right: 24px; bottom: 18px; width: 92px; height: 96px; padding: 0; border: 0; background: none; }
+.chat-button .cygnet { display: block; width: 100%; margin: 0; filter: drop-shadow(0 4px 8px rgb(74 21 40 / .28)); transition: translate .2s; }
+.chat-button:hover .cygnet { translate: 0 -4px; }
+.chat-button .waddler { animation: none; }
+.chat-button:is(:hover, :focus-visible) .hand { rotate: 95deg; } /* it wakes up and waves */
+.chat-button:is(:hover, :focus-visible) .lids { opacity: 0; }
+#root:has(.chat-button) .notices { bottom: 126px; }
+.not-ready { padding-block: 72px; }
+.not-ready .button { margin-top: 28px; }
+
+.ask { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 28px 32px; border: 0; border-radius: 24px; color: inherit; font-size: 16px; text-align: center; overflow-wrap: anywhere; }
+.ask::backdrop { background: rgb(74 21 40 / .45); }
+.ask .cygnet { width: 100px; }
+.ask h2 { margin: 8px 0; }
+.ask ul { list-style: none; max-height: 220px; overflow-y: auto; margin: 14px 0 0; padding: 10px 16px; border-radius: 12px; background: var(--petal); }
+.ask .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
+.ask .actions button { min-width: 120px; padding: 10px 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ask[open] { animation: ask-in .2s ease-out; }
+}
+@keyframes ask-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+
+.test-clock { font: 600 32px/1.3 "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; }
+.test-clock span { font: 400 17px "Be Vietnam Pro", sans-serif; }
+.test-clock.late { color: var(--bad); }
+
+.notices { position: fixed; z-index: 20; right: 24px; bottom: 24px; display: grid; gap: 10px; width: min(380px, calc(100vw - 32px)); }
+.notice { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 10px 12px 16px; border-radius: 18px; background: #fff; box-shadow: 0 10px 34px rgb(74 21 40 / .24); font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.notice.error { color: var(--bad); }
+.notice .cygnet { display: block; width: 52px; }
+.notice button { padding: 10px; border: 0; background: none; color: var(--soft); }
+.notice button svg { display: block; width: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .notice { animation: notice-in .35s cubic-bezier(.2, 1.4, .4, 1); }
+}
+@keyframes notice-in { from { opacity: 0; transform: translateY(24px); } }
+@media (max-width: 520px) {
+  .notices { right: 16px; bottom: 16px; }
+}
+
+
+/* ---- Learn page ---- */
+.learn { padding-block: 32px 72px; }
+.learn-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; margin-bottom: 32px; }
+.next { display: flex; align-items: center; gap: 20px; }
+.next p { line-height: 1.4; }
+.next strong { display: block; font-weight: 500; }
+.next button { padding: 11px 28px; }
+.learn-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: start; }
+
+.stages { position: sticky; top: calc(var(--header) + 20px); list-style: none; padding: 0; }
+.stages li { position: relative; }
+.stages li:not(:last-child)::after { content: ""; position: absolute; left: 22px; top: 38px; bottom: -8px; width: 6px; background: #ffd6e2; }
+.stages li.done:not(:last-child)::after { background: #f28bac; }
+.stages button { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; width: 100%; padding: 6px 12px 6px 9px; border: 0; background: none; font-weight: 400; font-size: 16px; line-height: 1.3; text-align: left; }
+.stages button:hover { background: var(--petal); }
+.stages i { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border: 2px solid #ffd6e2; border-radius: 50%; background: #fff; font: 500 15px "Be Vietnam Pro", sans-serif; }
+.stages .done i { border-color: #f28bac; background: #f28bac; }
+.stages .now i { border-color: var(--rose); background: var(--rose); color: #fff; }
+.stages button[aria-pressed="true"] { background: var(--petal); font-weight: 500; }
+.stages svg { width: 48px; margin: -16px -4px -8px auto; }
+
+.pond { padding: 30px 36px 36px; border-radius: 28px; background: linear-gradient(#ffeaf0, #ffdbe5); }
+.pond-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+.pond-top h2 { font-size: 30px; }
+.pond > p { max-width: 620px; margin-top: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; font-size: 15px; }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.legend svg { width: 38px; }
+.group { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 20px; padding-top: 20px; margin-top: 20px; border-top: 2px solid #ffc9d7; }
+.group h3 { padding-top: 13px; font: 600 18px/1.3 "Bricolage Grotesque", sans-serif; }
+.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 12px; }
+.pad { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 6px; border: 0; border-radius: 16px; background: none; font-weight: 400; font-size: 16px; line-height: 1.35; text-align: left; }
+.pad:hover { background: rgb(255 255 255 / .6); }
+.pad.next-one { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(--rose); }
+.pad > svg { flex: none; width: 56px; }
+.pad small { display: block; color: var(--rose-dark); font-size: 14px; font-weight: 400; }
+
+/* ---- One lesson ---- */
+.lesson-bar { position: sticky; top: var(--header); z-index: 2; border-bottom: 2px solid #f7c4d2; background: #fff; }
+.lesson-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; min-height: 60px; }
+.lesson-bar a { margin-right: auto; font-size: 16px; }
+.steps { display: flex; gap: 28px; padding: 0; list-style: none; }
+.steps li { padding: 15px 0; border-bottom: 3px solid transparent; margin-bottom: -2px; color: var(--soft); font-size: 16px; }
+.steps li.past { color: inherit; }
+.steps li[aria-current] { border-color: var(--rose); color: var(--rose); font-weight: 500; }
+.lesson { max-width: 860px; padding-block: 40px 88px; margin: 0 auto; }
+.lesson h1 { font-size: 38px; margin-bottom: 10px; text-wrap: balance; }
+.lesson .go { margin-top: 32px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; margin: 26px 0 0; border-radius: 24px; overflow: hidden; }
+.pair > div { padding: 24px 28px; background: var(--petal); }
+.pair > div + div { background: #ffdbe5; }
+.pair b { display: block; font: 600 28px/1.2 "Bricolage Grotesque", sans-serif; color: var(--rose-dark); }
+.pair .then { margin-bottom: 16px; }
+.say { display: flex; align-items: start; gap: 10px; margin-top: 12px; line-height: 1.5; }
+.say button { flex: none; width: 34px; height: 34px; margin-top: -4px; padding: 0; display: grid; place-items: center; }
+.say button svg { width: 11px; fill: var(--rose); }
+mark { padding: 1px 3px; border-radius: 4px; background: #fff; color: inherit; font-weight: 500; }
+.tip { margin-top: 24px; }
+.count { color: var(--soft); }
+.ask-line { margin: 6px 0 20px; font: 500 22px/1.5 "Be Vietnam Pro", sans-serif; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choices button { display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 10px; font-weight: 400; text-align: left; border-radius: 16px; }
+.choices button:disabled { color: inherit; border-color: #ecd0d9; }
+.choices i { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border: 1.5px solid var(--control); border-radius: 50%; font-style: normal; font-weight: 500; }
+.choices .right { border-color: var(--good) !important; } .choices .right i { border-color: var(--good); background: var(--good); color: #fff; }
+.choices .wrong { border-color: var(--bad) !important; } .choices .wrong i { border-color: var(--bad); background: var(--bad); color: #fff; }
+.after { min-height: 150px; margin-top: 22px; }
+.after strong { font-weight: 600; }
+.after button { margin-top: 18px; }
+textarea { width: 100%; min-height: 96px; margin-top: 20px; padding: 14px 16px; border: 1.5px solid var(--control); border-radius: 14px; font: inherit; color: inherit; resize: vertical; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.fix { margin-top: 24px; padding: 20px 24px; border-radius: 20px; background: var(--petal); }
+.fix p + p { margin-top: 8px; }
+.fix del { color: var(--bad); } .fix ins { color: var(--good); font-weight: 500; text-decoration: none; }
+.end { text-align: center; }
+.end > svg { width: 220px; }
+.end .row { justify-content: center; margin-top: 28px; }
+@media (prefers-reduced-motion: no-preference) {
+  .end .flower { transform-origin: 32px 33px; animation: grow .9s .2s cubic-bezier(.2, 1.3, .4, 1) both; }
+}
+@keyframes grow { from { transform: scale(0); } }
+
+@media (max-width: 960px) {
+  .wrap { padding-inline: 20px; }
+  :root { --header: 104px; }
+  .app-header { flex-wrap: wrap; align-content: space-between; }
+  .app-header .home-link { height: 60px; display: flex; align-items: center; }
+  .app-header nav { order: 3; width: 100%; height: 44px; justify-content: space-between; gap: 0; font-size: 15px; }
+  .account { height: 48px; } .account-name { display: none; }
+  .learn { padding-top: 24px; }
+  .learn-top { margin-bottom: 20px; }
+  .next { width: 100%; justify-content: space-between; }
+  .learn-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .stages { position: static; display: flex; gap: 0; margin-inline: -20px; padding: 10px 20px; overflow-x: auto; }
+  .stages li { flex: none; }
+  .stages li:not(:last-child)::after { left: 24px; right: -10px; top: 24px; bottom: auto; width: auto; height: 6px; }
+  .stages button { width: auto; padding: 8px 12px 8px 9px; }
+  .stages button[aria-pressed="false"] span { display: none; }
+  .stages button[aria-pressed="true"] { background: #fff; }
+  .pond { margin-inline: -20px; padding: 24px 20px 32px; border-radius: 0; }
+  .group { grid-template-columns: minmax(0, 1fr); }
+  .group h3 { padding-top: 0; }
+  .steps { width: 100%; gap: 24px; } .steps li { padding: 4px 0 8px; }
+  .lesson-bar .wrap { padding-top: 10px; }
+  .lesson { padding-block: 28px 72px; }
+  .lesson h1 { font-size: 30px; }
+  .pair, .choices { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="app-bar"><div class="wrap app-header"><a class="home-link" href="#"><span class="logo" role="img" aria-label="LuckySwan">Lucky<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M3 41C8 45 16 43 23 42C31 41 34 38 31 32C27 26 11 26 11 14C11 5 20 1 27 4C32 6 34 10 33 14L25 15C24 11 19 11 19 15C19 22 41 22 42 39C43 51 33 58 22 57C11 56 4 50 3 41Z" fill="#c2255c"></path><path d="M32 7L46 14L31 15Z" fill="#f2a93b"></path><circle cx="27" cy="9" r="1.7" fill="#fff"></circle><path d="M12 49C18 44 27 45 34 43C31 51 20 54 12 49Z" fill="#ffd6e2"></path></svg>wan</span></a><nav aria-label="Main"><a href="#">Today</a><a href="#" aria-current=page>Learn</a><a href="#">Tests</a><a href="#">Progress</a><a href="#">About us</a></nav><button class="account"><span class="initial">D</span><span class="account-name">Dung</span></button></div></header>
+<div id="view"></div>
+<div class="notices" id="note" aria-live="polite"></div>
+<script>
+const PARTS = {"duck": "<svg class=\"cygnet\" viewBox=\"0 0 212 220\" aria-hidden=\"true\"><g class=\"feet\"><path fill=\"#f7923a\" stroke=\"#dd7420\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M65 212C65 202 74 199 80 199S95 202 95 212C91 216 87 214 86 213C83 217 77 217 74 213C73 214 69 216 65 212Z\"></path><path fill=\"#f7923a\" stroke=\"#dd7420\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M105 212C105 202 114 199 120 199S135 202 135 212C131 216 127 214 126 213C123 217 117 217 114 213C113 214 109 216 105 212Z\"></path></g><g class=\"waddler\"><path fill=\"#ffd95e\" stroke=\"#efb53c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M100 118C136 118 150 150 148 172C146 194 124 203 100 203S54 194 52 172C50 150 64 118 100 118Z\"></path><path fill=\"#ffd95e\" stroke=\"#efb53c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M140 146C156 149 164 162 161 175C149 176 137 168 134 156Z\"></path><path fill=\"#fff\" stroke=\"#f2a3b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M30 160C14 154 6 142 8 130C18 132 34 142 40 152Z\"></path><path fill=\"none\" stroke=\"#f2a3b8\" stroke-width=\"21\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M166 172C190 160 172 136 180 116\"></path><circle cx=\"184\" cy=\"108\" r=\"14.5\" fill=\"#f2a3b8\"></circle><path fill=\"#f7923a\" stroke=\"#dd7420\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M194 102Q209 108 211 114Q200 117 192 114Z\"></path><path fill=\"none\" stroke=\"#fff\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M166 172C190 160 172 136 180 116\"></path><circle cx=\"184\" cy=\"108\" r=\"11.5\" fill=\"#fff\"></circle><circle cx=\"188\" cy=\"106\" r=\"2.4\" fill=\"#3b1a28\"></circle><path fill=\"#fff\" stroke=\"#f2a3b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M22 158C18 190 58 204 100 204S182 190 178 158C174 146 160 146 152 154C144 168 122 173 100 173S56 168 48 154C40 146 26 146 22 158Z\"></path><path fill=\"none\" stroke=\"#fff\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M166 172C187 160 172 137 180 117\"></path><path fill=\"none\" stroke=\"#f2a3b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M54 180C70 178 82 184 88 194M62 190\"></path><path fill=\"none\" stroke=\"#efb53c\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M92 32C86 22 84 16 88 10M100 30C99 18 101 12 106 6M108 32C112 24 116 20 122 19\"></path><path fill=\"#ffd95e\" stroke=\"#efb53c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M100 30C142 30 168 58 168 92C168 126 138 140 100 140S32 126 32 92C32 58 58 30 100 30Z\"></path><ellipse cx=\"72\" cy=\"98\" rx=\"8\" ry=\"9\" fill=\"#3b1a28\"></ellipse><circle cx=\"69.6\" cy=\"94.6\" r=\"2.9\" fill=\"#fff\"></circle><circle cx=\"74.6\" cy=\"101\" r=\"1.4\" fill=\"#fff\"></circle><ellipse cx=\"128\" cy=\"98\" rx=\"8\" ry=\"9\" fill=\"#3b1a28\"></ellipse><circle cx=\"125.6\" cy=\"94.6\" r=\"2.9\" fill=\"#fff\"></circle><circle cx=\"130.6\" cy=\"101\" r=\"1.4\" fill=\"#fff\"></circle><ellipse cx=\"54\" cy=\"114\" rx=\"11\" ry=\"7\" fill=\"#ffa9b8\"></ellipse><ellipse cx=\"146\" cy=\"114\" rx=\"11\" ry=\"7\" fill=\"#ffa9b8\"></ellipse><path fill=\"#c9571c\" stroke=\"#dd7420\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M91 110Q100 121 109 110Z\"></path><path fill=\"#f7923a\" stroke=\"#dd7420\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M86 107C90 100 96 99 100 99S110 100 114 107C109 113 91 113 86 107Z\"></path><path fill=\"#ffd95e\" stroke=\"#efb53c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"hand\" d=\"M60 146C44 149 36 162 39 175C51 176 63 168 66 156Z\"></path></g></svg>", "side": "<svg viewBox=\"-6 -22 86 86\" aria-hidden=\"true\"><g transform=\"translate(-6 -19) scale(.42)\"><path fill=\"#ffd95e\" stroke=\"#efb53c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M28 128C38 138 50 134 62 126C84 112 130 114 138 146C142 176 114 190 86 189C52 188 30 164 28 128Z\"></path><path fill=\"#ffd95e\" stroke=\"#efb53c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"wing\" d=\"M98 140C78 128 56 130 42 140C46 146 52 149 58 150C70 160 90 160 100 154Z\"></path><path fill=\"#fff\" stroke=\"#f2a3b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M34 152C18 148 10 136 12 124C24 128 38 138 44 148Z\"></path><path fill=\"none\" stroke=\"#f2a3b8\" stroke-width=\"21\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M144 164C172 160 156 134 174 128\"></path><circle cx=\"180\" cy=\"123\" r=\"14.5\" fill=\"#f2a3b8\"></circle><path fill=\"#f7923a\" stroke=\"#dd7420\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M190 117Q205 123 207 129Q196 132 188 129Z\"></path><path fill=\"none\" stroke=\"#fff\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M144 164C172 160 156 134 174 128\"></path><circle cx=\"180\" cy=\"123\" r=\"11.5\" fill=\"#fff\"></circle><circle cx=\"184\" cy=\"121\" r=\"2.4\" fill=\"#3b1a28\"></circle><path fill=\"#fff\" stroke=\"#f2a3b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M26 156C24 180 58 188 94 184S162 172 160 154C156 146 146 146 138 152C124 162 104 164 86 164S54 160 44 150C36 144 28 148 26 156Z\"></path><path fill=\"none\" stroke=\"#fff\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M144 164C169 160 157 136 174 128\"></path><path fill=\"none\" stroke=\"#efb53c\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M94 22C84 16 76 14 70 16M102 20C94 10 88 6 80 5M110 20C106 10 102 4 96 0\"></path><path fill=\"#ffd95e\" stroke=\"#efb53c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M106 20C144 20 168 46 168 80C168 114 140 130 106 130S42 112 42 78C42 44 70 20 106 20Z\"></path><ellipse cx=\"136\" cy=\"82\" rx=\"8\" ry=\"9\" fill=\"#3b1a28\"></ellipse><circle cx=\"133.6\" cy=\"78.6\" r=\"2.9\" fill=\"#fff\"></circle><circle cx=\"138.6\" cy=\"85\" r=\"1.4\" fill=\"#fff\"></circle><ellipse cx=\"118\" cy=\"101\" rx=\"11\" ry=\"7\" fill=\"#ffa9b8\"></ellipse><path fill=\"#c9571c\" stroke=\"#dd7420\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M160 97Q168 107 176 98Z\"></path><path fill=\"#f7923a\" stroke=\"#dd7420\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M159 87C168 83 181 89 186 96C178 102 166 102 157 98Z\"></path></g></svg>"};
+const duck = PARTS;
+const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+// state: 0 new, 1 learned once (bud), 2 known (flower)
+const petal = (angle, color, extra = "") => `<path transform="rotate(${angle} 32 33)${extra}" fill="${color}" d="M32 33C23 25 26 12 32 5C38 12 41 25 32 33Z"/>`;
+const lily = (state) => `<svg viewBox="0 0 64 48" aria-hidden="true">
+  <path d="M32 35L58.3 31.2A28 11 0 1 1 51.8 27.2Z" fill="${state ? "#7fae90" : "#fff"}" stroke="${state ? "#5f9374" : "#e09db1"}" stroke-width="1.6" stroke-linejoin="round"/>
+  ${state ? '<path d="M32 35L12 38M32 35L26 44M32 35L46 42" stroke="#a9cdb5" stroke-width="1.4" stroke-linecap="round"/>' : ""}
+  <g class="flower">${state === 1 ? petal(-14, "#d64a7a", " translate(9.6 9.9) scale(.7)") + petal(14, "#e66b93", " translate(9.6 9.9) scale(.7)") + petal(0, "#ffb3c8", " translate(9.6 9.9) scale(.7)") : ""}${state === 2 ? petal(-68, "#d64a7a") + petal(68, "#d64a7a") + petal(-38, "#f28bac") + petal(38, "#f28bac") + petal(0, "#fff") : ""}</g></svg>`;
+
+// "2 Name" gives the state, "2! Name" is due for a review, "> Name" is the next one
+const STAGES = [
+  ["Basics", "Skip this if your first test shows you know it.", { "Sentences": ["2 Subject and verb", "2 Be and other verbs", "2 Yes/no and wh- questions"], "Small words": ["2 One or many", "2 A, an, the", "2 In, on, at", "2 Can, must, should", "2 There is, there are"], "Words": ["2 Numbers, times, prices", "2 People, office, shopping"] }],
+  ["First test", "Take it like the real exam.", { "Test": ["2 Listening and Reading", "2 A short speaking test", "2 A short writing test"] }],
+  ["Find the gaps", "See why each answer was wrong. Then you know what to learn.", { "Your list": ["2 Say why, for each wrong answer", "2 What to learn first", "2 What to skip"] }],
+  ["Grammar", "Move on when every lesson here has a flower.", {
+    "Word forms": ["2 Nouns", "2! Adjectives, -ing and -ed", "2 Adverbs", "2 Verbs", "1 Count and noncount nouns"],
+    "Pronouns": ["2 I, my, me", "2 Mine and myself", "2 Each, every, most, few"],
+    "Tenses": ["2 Present simple and continuous", "2 Past simple, present perfect", "2! Will, and time clauses", "2 Since, ago, already"],
+    "Subject and verb": ["2 Find the real subject", "1 Tricky subjects"],
+    "Active and passive": ["2 See the passive", "1 Passive in each tense", "1 Look for the object"],
+    "To do or doing": ["2 Verbs with to", "2 Verbs with -ing", "1 Ask someone to do it"],
+    "Linking words": ["> Because or because of", "0 By, until, for, since, during", "0 Both, either, neither", "0 However, therefore"],
+    "Relative clauses": ["0 Who, which, that", "0 Whose, where, when", "0 Shorter with -ing and -ed"],
+    "If and suggest": ["0 If, types 1 and 2", "0 If sentences without if", "0 Suggest that he go"],
+    "Fixed phrases": ["0 Adjective + preposition", "0 Verb + preposition", "0 Compare things"],
+  }],
+  ["Sounds", "Move on when you can read a new word from its sound signs.", { "Single sounds": ["0 Long and short vowels", "0 Double vowels", "0 Hard consonants", "0 Last sounds: s, t, d, k", "0 Sounds you mix up"], "In a sentence": ["0 Word stress", "0 Sentence stress", "0 Linked sounds", "0 Weak and lost sounds"], "Speaking 1-2": ["0 Read a text aloud"] }],
+  ["Listening and words", "Move on when you understand your first test without the text.", { "Listen": ["0 Write what you hear", "0 Say it after the speaker", "0 Four accents"], "Words": ["0 Words in phrases", "0 Word families", "0 Words by topic"], "Use them": ["0 Tell what you heard", "0 Write with new phrases"] }],
+  ["Part by part", "Learn a part, then speak and write with it.", {
+    "Part 1": ["0 Read the picture", "0 Doing or done", "0 Traps in pictures", "0 Speaking 3-4: describe a picture", "0 Writing 1-5: picture sentences"],
+    "Part 2": ["0 Wh- questions", "0 Yes/no and tag questions", "0 Offers and requests", "0 Indirect answers", "0 Words that sound the same", "0 Speaking 5-7: answer questions"],
+    "Part 3": ["0 Read the questions first", "0 Who, where, why", "0 What happens next", "0 When plans change", "0 Charts and pictures"],
+    "Part 4": ["0 Kinds of talks", "0 Words that show a change", "0 Purpose and details", "0 Speaking 8-10: use a schedule"],
+    "Part 5": ["0 What to check first", "0 Look around the gap", "0 Words that are close"],
+    "Part 6": ["0 Grammar or meaning", "0 Link two sentences", "0 Choose a whole sentence", "0 Writing 6-7: answer an email"],
+    "Part 7": ["0 See the kind of text", "0 Find the proof", "0 Same idea, other words", "0 Not and except", "0 Two and three texts", "0 Use your time", "0 Speaking 11: your opinion", "0 Writing 8: an essay"],
+  }],
+  ["Full tests", "Learn from each wrong answer before the next test.", { "Tests": ["0 Listening and Reading", "0 Speaking, 11 questions", "0 Writing, 8 questions"] }],
+  ["Mock exam", "One sitting, no pause.", { "Exam": ["0 Listening and Reading", "0 Speaking and Writing", "0 Choose 2 or 3 things to fix"] }],
+  ["Fix and test again", "Move on when your score stays at your goal.", { "Fix": ["0 Your weak parts", "0 Every wrong answer again", "0 Speak and write again"], "Test": ["0 New full tests"] }],
+  ["Exam day", "Nothing new now. Review and sleep well.", { "Get ready": ["0 Your wrong answers", "0 Plan for each part", "0 The day itself"] }],
+];
+const NOW = 3;
+
+const QUESTIONS = [
+  ["The flight was late _____ bad weather.", ["because", "because of", "although", "so"], 1, "Sau chỗ trống là “bad weather”, một cụm danh từ, không có động từ. Vì vậy dùng because of."],
+  ["_____ the price is high, many people buy this phone.", ["Despite", "Because of", "Although", "During"], 2, "“The price is high” là một câu có chủ ngữ và động từ. Hai ý trái ngược nhau nên dùng although."],
+  ["We moved the meeting _____ Ms. Lee was in another city.", ["because", "because of", "despite", "during"], 0, "“Ms. Lee was in another city” là một câu, và nó là lý do. Vì vậy dùng because."],
+  ["_____ the heavy traffic, the team arrived on time.", ["Because", "Although", "Because of", "Despite"], 3, "“The heavy traffic” là cụm danh từ nên chỉ còn because of và despite. Kẹt xe mà vẫn đúng giờ là hai ý trái ngược, chọn despite."],
+];
+
+const view = document.querySelector("#view");
+let open = NOW, line = [], total = 0, firstRight = 0, missed = new Set();
+const go = (html) => { view.innerHTML = html; scrollTo(0, 0); };
+
+function learn() {
+  const [name, about, groups] = STAGES[open];
+  const all = Object.values(groups).flat();
+  const top = scrollY;
+  go(`<main class="wrap learn">
+    <div class="learn-top"><h1>Learn</h1>
+      <div class="next"><p><span class="soft">Next lesson</span><strong>Because or because of</strong></p><button class="main" data-do="lesson">Start</button></div></div>
+    <div class="learn-body">
+      <ol class="stages">${STAGES.map(([stage], i) => `<li class="${i < NOW ? "done" : i === NOW ? "now" : ""}"><button data-stage="${i}" aria-pressed="${i === open}" aria-label="${i}. ${stage}"><i>${i < NOW ? "✓" : i}</i><span>${stage}</span>${i === NOW ? duck.side : ""}</button></li>`).join("")}</ol>
+      <section class="pond">
+        <div class="pond-top"><h2>${name}</h2><span>${all.filter((l) => l[0] === "2").length} of ${all.length} known</span></div>
+        <p>${about}</p>
+        <div class="legend soft"><span>${lily(0)}New</span><span>${lily(1)}Learned once</span><span>${lily(2)}Known</span></div>
+        ${Object.entries(groups).map(([group, lessons]) => `<div class="group"><h3>${group}</h3><div class="pads">${lessons.map(pad).join("")}</div></div>`).join("")}
+      </section>
+    </div></main>`);
+  scrollTo(0, top);
+  if (innerWidth <= 960) { const list = document.querySelector(".stages"); list.scrollLeft = list.querySelector('[aria-pressed="true"]').offsetLeft + list.querySelector('[aria-pressed="true"]').parentElement.offsetLeft - 60; }
+}
+function pad(text) {
+  const next = text[0] === ">", due = text[1] === "!";
+  const state = next ? 0 : Number(text[0]);
+  return `<button class="pad ${next ? "next-one" : ""}" data-do="${next ? "lesson" : "other"}">${lily(state)}<span>${esc(text.replace(/^\S+ /, ""))}${due ? "<small>Review today</small>" : ""}<span class="hidden">, ${["new", "learned once", "known"][state]}</span></span></button>`;
+}
+
+const bar = (step) => `<div class="lesson-bar"><div class="wrap"><a href="#" data-do="learn">All lessons</a><ol class="steps">${["Learn", "Practice", "Your turn"].map((s, i) => `<li class="${i < step ? "past" : ""}" ${i === step ? 'aria-current="step"' : ""}>${s}</li>`).join("")}</ol></div></div>`;
+const play = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v12l10-6z"/></svg>';
+const say = (html) => `<p class="say"><button data-say="${html.replace(/<[^>]+>/g, "")}" aria-label="Listen">${play}</button><span>${html}</span></p>`;
+
+function lesson() {
+  go(`${bar(0)}<main class="wrap"><div class="lesson">
+    <h1>Because or because of</h1>
+    <p lang="vi">Cả hai đều nghĩa là “vì”. Khác nhau ở thứ đứng ngay sau.</p>
+    <div class="pair">
+      <div><b>because</b><p class="then" lang="vi">rồi tới một câu có chủ ngữ và động từ</p>${say("The shop is closed because <mark>the owner is ill</mark>.")}${say("I took a taxi because <mark>it was late</mark>.")}</div>
+      <div><b>because of</b><p class="then" lang="vi">rồi tới một danh từ</p>${say("The shop is closed because of <mark>the rain</mark>.")}${say("I took a taxi because of <mark>the bad weather</mark>.")}</div>
+    </div>
+    <p class="tip" lang="vi">“Mặc dù” cũng chia hai như vậy:</p>
+    <div class="pair" style="margin-top:12px">
+      <div><b>although</b>${say("Although <mark>it was expensive</mark>, she bought it.")}</div>
+      <div><b>despite</b>${say("Despite <mark>the price</mark>, she bought it.")}</div>
+    </div>
+    <p class="tip" lang="vi"><strong>Khi làm bài:</strong> nhìn ngay sau chỗ trống. Có chủ ngữ và động từ thì chọn because hoặc although.</p>
+    <button class="main go" data-do="practice">Practice</button></div></main>`);
+}
+
+function practice() { line = QUESTIONS.map((_, i) => i); total = line.length; firstRight = 0; missed = new Set(); question(); }
+function question() {
+  if (!line.length) return turn();
+  const [text, options] = QUESTIONS[line[0]];
+  const again = missed.has(line[0]);
+  go(`${bar(1)}<main class="wrap"><div class="lesson">
+    <p class="count">${again ? "Try this one again" : `Question ${line[0] + 1} of ${total}`}</p>
+    <p class="ask-line">${text}</p>
+    <div class="choices">${options.map((o, i) => `<button data-answer="${i}"><i>${"ABCD"[i]}</i>${o}</button>`).join("")}</div>
+    <div class="after" aria-live="polite"></div></div></main>`);
+}
+function answer(chosen) {
+  const id = line.shift(), [, options, right, why] = QUESTIONS[id];
+  const ok = chosen === right;
+  document.querySelectorAll("[data-answer]").forEach((b, i) => { b.disabled = true; if (i === right) b.classList.add("right"); else if (i === chosen) b.classList.add("wrong"); });
+  if (ok && !missed.has(id)) firstRight++;
+  if (!ok) { missed.add(id); line.push(id); }
+  document.querySelector(".after").innerHTML = `<p><strong class="${ok ? "success" : "error"}">${ok ? "Right." : `The answer is “${options[right]}”.`}</strong> <span lang="vi">${why}</span></p>${ok ? "" : '<p class="soft">You get this one again at the end.</p>'}<button class="main" data-do="question">Next</button>`;
+  document.querySelector(".after button").focus({ preventScroll: true });
+}
+
+function turn() {
+  go(`${bar(2)}<main class="wrap"><div class="lesson">
+    <h1>Your turn</h1>
+    <p lang="vi">Viết hoặc nói một câu về hôm nay của bạn, dùng because hoặc because of.</p>
+    <textarea aria-label="Your sentence" readonly>I am tired because of I work late.</textarea>
+    <div class="row"><button class="main" data-do="check">Check</button><button data-do="speak">Speak</button></div>
+    <div id="fix" aria-live="polite"></div></div></main>`);
+}
+function check() {
+  document.querySelector("#fix").innerHTML = `<div class="fix"><p>I am tired because <del>of</del> I work late.</p><p><ins>I am tired because I work late.</ins></p><p lang="vi">“I work late” có chủ ngữ và động từ, nên bỏ “of”. Muốn giữ because of thì viết: because of my work.</p></div><button class="main go" data-do="end">Finish</button>`;
+}
+function end() {
+  const good = firstRight / total >= .8;
+  go(`<main class="wrap"><div class="lesson end">${lily(good ? 1 : 0)}
+    <h1>${good ? "You have a bud" : "Almost there"}</h1>
+    <p>${firstRight} of ${total} right the first time.</p>
+    <p class="soft">${good ? "Do well again on another day and the flower opens." : "Get 80% right and a bud comes. Read the lesson once more."}</p>
+    <div class="row">${good ? '<button class="main" data-do="other">Next lesson</button>' : '<button class="main" data-do="lesson">Try again</button>'}<button data-do="learn">All lessons</button></div></div></main>`);
+}
+let timer;
+function other(text) {
+  const box = document.querySelector("#note");
+  box.innerHTML = `<div class="notice">${duck.duck}<span>${text}</span><span></span></div>`;
+  clearTimeout(timer); timer = setTimeout(() => { box.innerHTML = ""; }, 3500);
+}
+
+const actions = { learn, lesson, practice, question, check, end, other: () => other("Bản vẽ chỉ có bài “Because or because of” mở được."), speak: () => other("Bản vẽ chưa thu âm được.") };
+document.addEventListener("click", (event) => {
+  const el = event.target.closest("[data-do],[data-stage],[data-answer],[data-say],.app-bar a");
+  if (!el) return;
+  event.preventDefault();
+  if (el.dataset.do) actions[el.dataset.do]();
+  else if (el.dataset.stage) { open = Number(el.dataset.stage); learn(); }
+  else if (el.dataset.answer) answer(Number(el.dataset.answer));
+  else if (el.dataset.say) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(el.dataset.say); u.lang = "en-US"; u.rate = .9; speechSynthesis.speak(u); }
+});
+learn();
+</script>
+</body>
+</html>

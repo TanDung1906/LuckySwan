@@ -4,7 +4,7 @@ import { cheerOf } from "./cheer";
 
 test("the duckling looks at the last days", () => {
   const cheer = (studied: number[], done: number[]) => { const { text, run } = cheerOf({ today: 100, studied, done }); return `${run} ${text.slice(0, 18)}`; };
-  assert.equal(cheer([], []), "0 You have not studi");
+  assert.equal(cheer([], []), "0 Learn your first w");
   assert.equal(cheer([100], []), "0 You have started. ");
   assert.equal(cheer([100], [100]), "1 You finished today");
   assert.equal(cheer([98, 99, 100], [98, 99, 100]), "3 {n} days in a row!");

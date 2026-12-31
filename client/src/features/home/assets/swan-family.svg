@@ -3,8 +3,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .bob { animation: bob 4.5s ease-in-out infinite; }
   .bob.b { animation-delay: -1.4s; animation-duration: 3.4s; }
+  .eye { transform-box: fill-box; transform-origin: center; animation: blink 11s infinite; }
   .bob.c { animation-delay: -2.6s; animation-duration: 3.8s; }
 }
+@keyframes blink { 0%, 43.5%, 45.5%, 96.5%, 98.5%, 100% { transform: none; } 44.5%, 97.5% { transform: scaleY(.1); } }
 @keyframes bob { 50% { transform: translateY(6px); } }
 </style>
   <defs>
@@ -13,7 +15,7 @@
       <path d="M232 46C230 30 212 22 198 30C180 40 182 66 194 90C206 114 212 130 200 146C186 160 160 150 132 146C98 140 60 138 22 108C24 128 30 140 40 150C32 148 24 146 16 140C30 186 80 212 140 212C200 212 238 190 242 152C246 118 214 92 212 70C211 60 218 56 226 56C230 55 233 51 232 46Z" fill="url(#feather)"/>
       <path d="M230 41L264 57C254 64 238 61 227 56Z" fill="#f2a93b"/>
       <path d="M221 42C226 36 232 39 233 44L228 56C224 53 221 48 221 42Z" fill="#4a1528"/>
-      <circle cx="216" cy="40" r="2.6" fill="#4a1528"/>
+      <circle class="eye" cx="216" cy="40" r="2.6" fill="#4a1528"/>
       <path d="M34 136C70 112 146 118 190 156C168 192 92 194 34 136Z" fill="#fff"/>
       <path d="M34 136C76 176 140 186 190 156M58 142C90 164 136 170 172 152M86 138C108 150 136 154 156 146" fill="none" stroke="#f7b3c6" stroke-width="3" stroke-linecap="round"/>
     </g>
@@ -31,9 +33,11 @@
         <ellipse cx="172" cy="126" rx="4.5" ry="3" fill="#ffb7cb"/>
         <path fill="none" stroke="#efb53c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M94 22C84 16 76 14 70 16M102 20C94 10 88 6 80 5M110 20C106 10 102 4 96 0"/>
         <path fill="#ffd95e" stroke="#efb53c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M106 20C144 20 168 46 168 80C168 114 140 130 106 130S42 112 42 78C42 44 70 20 106 20Z"/>
+        <g class="eye">
         <ellipse cx="136" cy="82" rx="8" ry="9" fill="#3b1a28"/>
         <circle cx="133.6" cy="78.6" r="2.9" fill="#fff"/>
         <circle cx="138.6" cy="85" r="1.4" fill="#fff"/>
+        </g>
         <ellipse cx="118" cy="101" rx="11" ry="7" fill="#ffa9b8"/>
         <path fill="#c9571c" stroke="#dd7420" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M160 97Q168 107 176 98Z"/>
         <path fill="#f7923a" stroke="#dd7420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M159 87C168 83 181 89 186 96C178 102 166 102 157 98Z"/>

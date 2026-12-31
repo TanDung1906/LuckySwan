@@ -57,7 +57,7 @@ describe("the plan of a day with a real database", { skip: !databaseUrl && "TEST
   test("a day has new words and a new lesson, and the next one starts with the old ones", async () => {
     const first = await today();
     assert.deepEqual(first.review, { kind: "day", waits: false, done: false });
-    assert.deepEqual([first.words.number, first.words.left, first.lesson.done], [1, 12, false]);
+    assert.deepEqual([first.words.number, first.words.total, first.words.left, first.lesson.done], [1, 12, 12, false]);
     assert.deepEqual([first.progress.studied, first.progress.done], [[], []]);
     assert.ok(first.progress.best.id && first.progress.best.total > 0 && first.progress.best.more === 0);
     assert.deepEqual((await send("today/review", {})).data, { lessons: [], words: [] });

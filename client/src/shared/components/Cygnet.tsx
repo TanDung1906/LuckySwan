@@ -28,7 +28,7 @@ export function Cygnet({ sleepy }: { sleepy?: boolean }) {
         {sleepy && <Lids />}
         <ellipse cx="54" cy="114" rx="11" ry="7" fill="#ffa9b8" />
         <ellipse cx="146" cy="114" rx="11" ry="7" fill="#ffa9b8" />
-        <path {...orange} fill="#c9571c" strokeWidth="2" d="M91 110Q100 121 109 110Z" />
+        <path {...orange} fill="#c9571c" strokeWidth="2" d="M89 109Q100 127 111 109Z" />
         <path {...orange} d="M86 107C90 100 96 99 100 99S110 100 114 107C109 113 91 113 86 107Z" />
         <path {...down} className="hand" d="M60 146C44 149 36 162 39 175C51 176 63 168 66 156Z" />
       </g>
@@ -50,13 +50,14 @@ function SittingFeet() {
   );
 }
 
+/** Closed with a smile, so it looks happy and not cross. */
 function Lids() {
   return (
     <g className="lids">
-      {["translate(72 98) rotate(-14)", "translate(128 98) rotate(14)"].map((place) => (
-        <g key={place} transform={place}>
-          <path d="M-11 1C-11 -15 11 -15 11 1Z" fill={down.fill} />
-          <path d="M-11 1Q0 -3 11 1" fill="none" stroke="#3b1a28" strokeWidth="3.5" strokeLinecap="round" />
+      {[72, 128].map((x) => (
+        <g key={x} transform={`translate(${x} 98)`}>
+          <ellipse rx="11" ry="12" fill={down.fill} />
+          <path d="M-11 4Q0 -12 11 4" fill="none" stroke="#3b1a28" strokeWidth="4" strokeLinecap="round" />
         </g>
       ))}
     </g>
@@ -90,11 +91,11 @@ function SwanNeck({ d, x, y }: { d: string; x: number; y: number }) {
 
 function Eye({ x, y }: { x: number; y: number }) {
   return (
-    <>
+    <g className="eye">
       <ellipse cx={x} cy={y} rx="8" ry="9" fill="#3b1a28" />
       <circle cx={x - 2.4} cy={y - 3.4} r="2.9" fill="#fff" />
       <circle cx={x + 2.6} cy={y + 3} r="1.4" fill="#fff" />
-    </>
+    </g>
   );
 }
 
@@ -125,12 +126,14 @@ function SideBody() {
       <path {...down} d="M28 128C38 138 50 134 62 126C84 112 130 114 138 146C142 176 114 190 86 189C52 188 30 164 28 128Z" />
       <path {...down} className="wing" d="M98 140C78 128 56 130 42 140C46 146 52 149 58 150C70 160 90 160 100 154Z" />
       <SideRing />
-      <path {...down} fill="none" strokeWidth="4" d="M94 22C84 16 76 14 70 16M102 20C94 10 88 6 80 5M110 20C106 10 102 4 96 0" />
-      <path {...down} d="M106 20C144 20 168 46 168 80C168 114 140 130 106 130S42 112 42 78C42 44 70 20 106 20Z" />
-      <Eye x={136} y={82} />
-      <ellipse cx="118" cy="101" rx="11" ry="7" fill="#ffa9b8" />
-      <path {...orange} fill="#c9571c" strokeWidth="2" d="M160 97Q168 107 176 98Z" />
-      <path {...orange} d="M159 87C168 83 181 89 186 96C178 102 166 102 157 98Z" />
+      <g className="head">
+        <path {...down} fill="none" strokeWidth="4" d="M94 22C84 16 76 14 70 16M102 20C94 10 88 6 80 5M110 20C106 10 102 4 96 0" />
+        <path {...down} d="M106 20C144 20 168 46 168 80C168 114 140 130 106 130S42 112 42 78C42 44 70 20 106 20Z" />
+        <Eye x={136} y={82} />
+        <ellipse cx="118" cy="101" rx="11" ry="7" fill="#ffa9b8" />
+        <path {...orange} fill="#c9571c" strokeWidth="2" d="M160 97Q168 107 176 98Z" />
+        <path {...orange} d="M159 87C168 83 181 89 186 96C178 102 166 102 157 98Z" />
+      </g>
     </>
   );
 }

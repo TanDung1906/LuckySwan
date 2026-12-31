@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import lake from "./assets/lake.svg";
+import lotus from "./assets/lotus.svg";
 import swanFamily from "./assets/swan-family.svg";
 import { t } from "../../shared/language";
 import "./landing.css";
@@ -12,6 +13,7 @@ export function Landing() {
       <title>{`LuckySwan - ${t("Practice for TOEIC")}`}</title>
       <div className="lake hero">
         <img className="lake-scene" src={lake} alt="" />
+        <img className="lake-lotus" src={lotus} alt="" />
         <div className="wrap">
           <main className="hero-text">
             <h1>{t("Get ready for TOEIC, a little every day")}</h1>

@@ -17,7 +17,7 @@ export function GrowingSwan({ stage }: { stage: number }) {
 const shell = { fill: "#fffaf0", stroke: "#e9cdb0", strokeWidth: 3, strokeLinejoin: "round" } as const;
 
 /** It stays on the shore with three eggs. Yours is in the middle and opens when you study, the others sleep on. */
-export function Nest({ hatched }: { hatched: boolean }) {
+export function Nest({ hatched, opening }: { hatched: boolean; opening: boolean }) {
   return (
     <svg className="nest" viewBox="-8 18 240 166" aria-hidden="true">
       <ellipse cx="112" cy="134" rx="98" ry="17" fill="#99683f" />
@@ -28,16 +28,22 @@ export function Nest({ hatched }: { hatched: boolean }) {
           <circle cx="-12" cy="-16" r="4" fill="#ffc3d3" /><circle cx="12" cy="-24" r="3" fill="#ffc3d3" />
         </g>
       ))}
-      {!hatched && <g className="bob">
-        <circle cx="112" cy="82" r="36" fill="#ffd95e" stroke="#efb53c" strokeWidth="3" />
-        <ellipse cx="126" cy="80" rx="6.5" ry="7.5" fill="#3b1a28" />
-        <circle cx="124" cy="77" r="2.4" fill="#fff" />
-        <ellipse cx="111" cy="95" rx="8.5" ry="5.5" fill="#ffa9b8" />
-        <path d="M144 84C152 80 162 85 166 91C160 97 150 97 142 93Z" fill="#f7923a" stroke="#dd7420" strokeWidth="3" strokeLinejoin="round" />
-        <path {...shell} d="M76 68C78 40 94 26 113 26C132 26 146 40 149 64L138 57L127 67L115 56L102 68L90 58Z" />
-      </g>}
-      <path {...shell} d="M66 104L80 113L93 101L107 114L121 102L135 113L147 101L158 107C160 138 142 160 112 160C82 160 64 136 66 104Z" />
-      <circle cx="88" cy="126" r="4" fill="#ffc3d3" /><circle cx="134" cy="128" r="5" fill="#ffc3d3" />
+      <g className={hatched ? "" : "egg"}>
+        {!hatched && (
+          <g className="head">
+            <circle cx="112" cy="82" r="36" fill="#ffd95e" stroke="#efb53c" strokeWidth="3" />
+            <g className="eye">
+              <ellipse cx="126" cy="80" rx="6.5" ry="7.5" fill="#3b1a28" />
+              <circle cx="124" cy="77" r="2.4" fill="#fff" />
+            </g>
+            <ellipse cx="111" cy="95" rx="8.5" ry="5.5" fill="#ffa9b8" />
+            <path d="M144 84C152 80 162 85 166 91C160 97 150 97 142 93Z" fill="#f7923a" stroke="#dd7420" strokeWidth="3" strokeLinejoin="round" />
+          </g>
+        )}
+        {(!hatched || opening) && <g className={hatched ? "cap off" : "head"}><path {...shell} d="M76 68C78 40 94 26 113 26C132 26 146 40 149 64L138 57L127 67L115 56L102 68L90 58Z" /></g>}
+        <path {...shell} d="M66 104L80 113L93 101L107 114L121 102L135 113L147 101L158 107C160 138 142 160 112 160C82 160 64 136 66 104Z" />
+        <circle cx="88" cy="126" r="4" fill="#ffc3d3" /><circle cx="134" cy="128" r="5" fill="#ffc3d3" />
+      </g>
       <g transform="translate(-39 0) scale(1.35 1)">
         <path d="M38 132C42 168 72 180 112 180S182 168 186 132C162 152 62 152 38 132Z" fill="#c48f5f" stroke="#99683f" strokeWidth="3" strokeLinejoin="round" />
         <path d="M52 152C80 166 120 160 150 170M64 164C96 158 136 166 172 150M88 174C112 164 148 172 164 162" fill="none" stroke="#99683f" strokeWidth="3" strokeLinecap="round" />
@@ -56,12 +62,16 @@ function BigDuckling() {
       <path {...down} d="M14 118C30 134 58 140 92 138C130 136 152 128 160 100L222 92C224 118 238 138 234 164C228 196 186 210 136 210C74 210 20 180 14 118Z" />
       <path {...down} fill="#fff1c2" d="M44 146C76 124 136 128 172 156C152 190 84 190 44 146Z" />
       <path {...down} fill="none" d="M74 154C98 168 128 170 150 160" />
-      <path {...down} fill="none" d="M188 36C182 28 176 26 170 28M196 34C192 26 188 24 182 23" />
-      <circle {...down} cx="196" cy="72" r="38" />
-      <ellipse cx="212" cy="66" rx="6.5" ry="7.5" fill="#3b1a28" />
-      <circle cx="210" cy="63" r="2.4" fill="#fff" />
-      <ellipse cx="197" cy="84" rx="9" ry="6" fill="#ffa9b8" />
-      <path {...line} strokeWidth="3" fill="#f7923a" stroke="#dd7420" d="M231 66C242 62 256 68 264 76C254 84 240 84 230 80Z" />
+      <g className="head">
+        <path {...down} fill="none" d="M188 36C182 28 176 26 170 28M196 34C192 26 188 24 182 23" />
+        <circle {...down} cx="196" cy="72" r="38" />
+        <g className="eye">
+          <ellipse cx="212" cy="66" rx="6.5" ry="7.5" fill="#3b1a28" />
+          <circle cx="210" cy="63" r="2.4" fill="#fff" />
+        </g>
+        <ellipse cx="197" cy="84" rx="9" ry="6" fill="#ffa9b8" />
+        <path {...line} strokeWidth="3" fill="#f7923a" stroke="#dd7420" d="M231 66C242 62 256 68 264 76C254 84 240 84 230 80Z" />
+      </g>
     </>
   );
 }
@@ -75,8 +85,10 @@ function YoungSwan() {
       <path {...line} fill="none" stroke="#f0d79a" d="M66 146C96 164 138 168 168 154" />
       <path {...line} fill="none" stroke="#efc257" d="M200 34C195 26 189 24 183 25M208 32C205 24 201 21 195 20" />
       <path {...line} strokeWidth="2.5" fill="#f7a23f" stroke="#e08a2c" d="M231 47L263 62C253 69 238 67 227 62Z" />
-      <circle cx="217" cy="48" r="4" fill="#3b1a28" />
-      <circle cx="215.8" cy="46.6" r="1.4" fill="#fff" />
+      <g className="eye">
+        <circle cx="217" cy="48" r="4" fill="#3b1a28" />
+        <circle cx="215.8" cy="46.6" r="1.4" fill="#fff" />
+      </g>
       <ellipse cx="207" cy="58" rx="6" ry="4" fill="#ffb3c0" />
     </>
   );

@@ -5,6 +5,7 @@
 .hero-text p { margin-top: 14px; font-size: 20px; }
 .hero-text .button { margin: 28px 12px 0 0; }
 .hero .lake-swan { right: 27%; }
+.lake-lotus { position: absolute; right: 24px; bottom: 34px; width: 180px; }
 .landing { display: grid; grid-template-columns: 1.3fr 1fr; gap: 72px; padding-block: 64px 80px; }
 .landing h2 { margin-bottom: 18px; font-size: 28px; }
 .try-text { font-size: 20px; }
@@ -21,5 +22,6 @@
   .hero-text { padding-top: 40px; }
   .hero-text h1 { font-size: 40px; }
   .hero .lake-swan { right: 10px; }
+  .lake-lotus { display: none; }
   .landing { grid-template-columns: 1fr; gap: 44px; padding-block: 40px 56px; }
 }

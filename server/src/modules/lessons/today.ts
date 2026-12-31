@@ -53,7 +53,7 @@ export async function getToday(_req: Request, res: Response) {
   const studied = [...new Set([...lessons.flatMap((lesson) => lesson.days), ...wordDays, ...reviewed])];
   res.json({
     review: { kind, waits: hasReview, done: !hasReview && reviewed.includes(today) },
-    words: !isBig && topic ? { number: topic.number, topic: topic.topic, left: topic.total - topic.learned } : null,
+    words: !isBig && topic ? { number: topic.number, topic: topic.topic, total: topic.total, left: topic.total - topic.learned } : null,
     lesson: !isBig && fresh ? { id: fresh.id, title: fresh.title, done: learnedToday !== undefined } : null,
     progress: {
       best: best && { id: best.id, total: totalOf(best), more: totalOf(best) - totalOf(scores[0]) },

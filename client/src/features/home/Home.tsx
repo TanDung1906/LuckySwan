@@ -11,6 +11,7 @@ import { ChooseCertificate } from "./components/ChooseCertificate";
 import { Journey } from "./components/Journey";
 import { Progress } from "./components/Progress";
 import { growthOf } from "./growth";
+import { useSeen } from "./use-seen";
 import { t, tName } from "../../shared/language";
 import "./home.css";
 
@@ -46,14 +47,16 @@ export function Home() {
   }
 
   const learning = Boolean(certificate) && canLearn;
-  const steps: Step[] = learning ? (today ? planOf(today) : []) : [
+  const tasks = learning && today ? planOf(today) : [];
+  const steps: Step[] = [
     { title: t("Choose a certificate"), detail: certificate ?? t("TOEIC first, IELTS later."), done: Boolean(certificate), action: certificate && <button type="button" className="small" onClick={() => setChoosing(true)}>{t("Change")}</button> },
     { title: t("Find your level"), detail: t("Take a full test, or skip it and start from zero.") },
     { title: t("Study every day"), detail: t("Old lessons, new words and one new lesson.") },
     { title: t("Test yourself again"), detail: t("See how far you have come.") },
   ];
-  const next = steps.findIndex((step) => !step.done);
-  const { stage, way } = today ? growthOf(today.progress) : { stage: 0, way: 0 };
+  const next = (learning ? tasks : steps).findIndex((step) => !step.done);
+  const growth = today ? growthOf(today.progress) : { stage: 0, walk: 0, swim: 0 };
+  const before = useSeen(today || !learning ? growth : null);
   const cheer = today ? cheerOf(today.progress) : { text: "I grow when you learn. At 850 points I become a swan!" as const, run: 0 };
 
   return (
@@ -77,8 +80,8 @@ export function Home() {
                     </>
                   ) : (
                     <>
-                      <h1>{steps[next].title}</h1>
-                      <p>{steps[next].detail}</p>
+                      <h1>{tasks[next].title}</h1>
+                      <p>{tasks[next].detail}</p>
                       <Link className="button main" to="/today">{next > 0 ? t("Go on") : t("Start")}</Link>
                     </>
                   ))}
@@ -98,13 +101,11 @@ export function Home() {
                 </>
               )}
             </div>
-            {(today || !learning) && <Journey stage={stage} way={way} text={t(cheer.text, { n: cheer.run })} />}
+            {(today || !learning) && <Journey now={growth} before={before} text={t(cheer.text, { n: cheer.run })} />}
           </div>
         </div>
-        <div className="wrap home">
-          {steps.length > 0 && <Steps title={learning ? t("Today") : t("Your path")} steps={steps} next={next} />}
-          {learning && today && <Progress progress={today.progress} />}
-        </div>
+        {!learning && <div className="sand"><div className="wrap"><Steps title={t("Your path")} steps={steps} next={next} /></div></div>}
+        {learning && today && <Progress progress={today.progress} tasks={tasks} />}
       </main>
       {choosing && (
         <ChooseCertificate
@@ -120,14 +121,14 @@ export function Home() {
   );
 }
 
-type Step = { title: string; detail: string; done?: boolean; action?: ReactNode };
+type Step = { title: string; detail: string; done?: boolean; note?: string; action?: ReactNode };
 
 /** What there is to do today, old things first. */
 function planOf({ review, words, lesson }: Today): Step[] {
   return [
     ...(review.waits || review.done ? [{ title: t(reviewNames[review.kind]), detail: t("See what you still know."), done: review.done }] : []),
-    ...(words ? [{ title: t("New words"), detail: tName(words.topic), done: words.left === 0 }] : []),
-    ...(lesson ? [{ title: t("New lesson"), detail: tName(lesson.title), done: lesson.done }] : []),
+    ...(words ? [{ title: t("New words"), detail: tName(words.topic), done: words.left === 0, note: t("{n}/{all} words", { n: words.total - words.left, all: words.total }) }] : []),
+    ...(lesson ? [{ title: t("New lesson"), detail: tName(lesson.title), done: lesson.done, note: `· ${tName(lesson.title)}` }] : []),
   ];
 }
 

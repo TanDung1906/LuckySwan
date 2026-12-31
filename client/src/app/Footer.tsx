@@ -20,11 +20,11 @@ export function Footer({ user }: { user?: User }) {
           </nav>
           <nav aria-labelledby="footer-help">
             <h2 id="footer-help">{t("Help")}</h2>
-            <Link to="/help">{t("Questions")}</Link>
+            <Link to="/help">{t("FAQ")}</Link>
             <Link to="/contact">{t("Contact")}</Link>
           </nav>
           <nav aria-labelledby="footer-about">
-            <h2 id="footer-about">LuckySwan</h2>
+            <h2 id="footer-about">{t("About")}</h2>
             <Link to="/about">{t("About us")}</Link>
             <Link to="/privacy">{t("Privacy")}</Link>
             <Link to="/terms">{t("Terms")}</Link>

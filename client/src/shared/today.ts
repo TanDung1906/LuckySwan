@@ -5,7 +5,7 @@ export type Score = { id: string; at: string; listening: number; reading: number
 /** What the learner does today, and how far they are. Old things come first, and a weekend goes over the week or the month. */
 export type Today = {
   review: { kind: "day" | "week" | "month"; waits: boolean; done: boolean };
-  words: { number: number; topic: string; left: number } | null;
+  words: { number: number; topic: string; total: number; left: number } | null;
   lesson: { id: number; title: string; done: boolean } | null;
   progress: {
     best: { id: string; total: number; more: number } | null; // the best of the last three tests, and how much more than the first test

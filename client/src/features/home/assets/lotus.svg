@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="106" viewBox="-126 -76 210 106">
+<style>
+@media (prefers-reduced-motion: no-preference) { .bob { animation: bob 4.5s ease-in-out infinite; } }
+@keyframes bob { 50% { transform: translateY(4px); } }
+</style>
+  <defs>
+    <path id="lp" d="M0 0C-17 -16 -13 -42 0 -58C13 -42 17 -16 0 0Z"/>
+    <g id="lotus">
+      <use href="#lp" transform="rotate(-72)" fill="#d94f7c"/><use href="#lp" transform="rotate(72)" fill="#d94f7c"/>
+      <use href="#lp" transform="rotate(-46)" fill="#ef87a6"/><use href="#lp" transform="rotate(46)" fill="#ef87a6"/>
+      <use href="#lp" transform="rotate(-22)" fill="#ffb7cb"/><use href="#lp" transform="rotate(22)" fill="#ffb7cb"/>
+      <use href="#lp" fill="#fff0f4"/>
+    </g>
+    <g id="pad"><ellipse rx="78" ry="20" fill="#5f9a78"/><path d="M0 0L30 -19L52 -15Z" fill="#f08fab"/><path d="M0 0L-60 -6M0 0L-46 11M0 0L10 18M0 0L64 6" stroke="#93c2a5" stroke-width="2.5"/></g>
+  </defs>
+  <g class="bob"><use href="#pad" transform="translate(-68 -10) scale(.7)"/><use href="#pad" y="6"/><use href="#lotus" y="2" transform="scale(1.2)"/></g>
+</svg>

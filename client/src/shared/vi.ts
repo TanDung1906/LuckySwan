@@ -66,6 +66,7 @@ export const vi = {
   "Enter your password.": "Bạn chưa nhập mật khẩu.",
   "This account is blocked. Ask the admin for help.": "Tài khoản này đang bị khoá. Bạn liên hệ admin nhé.",
   "The email or password is wrong.": "Email hoặc mật khẩu chưa đúng.",
+  "Too many wrong tries. Wait {n} min, or set a new password.": "Bạn nhập sai quá nhiều lần. Chờ {n} phút, hoặc đặt mật khẩu mới nhé.",
   "We could not sign you in. Try again in a moment.": "Chưa đăng nhập được. Bạn thử lại sau một lát nhé.",
   "Create your account": "Tạo tài khoản",
   "or fill in your details": "hoặc điền thông tin",

@@ -45,5 +45,5 @@ export async function register(req: Request, res: Response) {
     throw error;
   }
   await log(userId, "Created an account");
-  res.status(201).json({ code: await sendCode(userId, email) });
+  res.status(201).json({ code: await sendCode(req, userId, email) });
 }

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Home } from "../features/home/Home";
 import { Landing } from "../features/home/Landing";
@@ -6,16 +7,6 @@ import { Login } from "../features/auth/pages/Login";
 import { ResetPassword } from "../features/auth/pages/ResetPassword";
 import { Signup } from "../features/auth/pages/Signup";
 import { VerifyEmail } from "../features/auth/pages/VerifyEmail";
-import { LessonQuestions } from "../features/admin/pages/LessonQuestions";
-import { Lessons } from "../features/admin/pages/Lessons";
-import { Logs } from "../features/admin/pages/Logs";
-import { Messages } from "../features/admin/pages/Messages";
-import { Overview } from "../features/admin/pages/Overview";
-import { Papers } from "../features/admin/pages/Papers";
-import { Questions } from "../features/admin/pages/Questions";
-import { Review } from "../features/admin/pages/Review";
-import { ToCheck } from "../features/admin/pages/ToCheck";
-import { Users } from "../features/admin/pages/Users";
 import { Day } from "../features/learn/Day";
 import { Learn } from "../features/learn/Learn";
 import { Lesson } from "../features/learn/Lesson";
@@ -30,14 +21,16 @@ import { Terms } from "../features/info/Terms";
 import { Attempt } from "../features/tests/pages/Attempt";
 import { LevelCheck } from "../features/tests/pages/LevelCheck";
 import { Tests } from "../features/tests/pages/Tests";
-import { useLanguage } from "../shared/language";
+import { RunningDuckling } from "../shared/components/Cygnet";
+import { t, useLanguage } from "../shared/language";
 import { Notices } from "../shared/components/Notices";
 import { AfterTest } from "./AfterTest";
-import { AdminLayout } from "./AdminLayout";
 import { AppLayout } from "./AppLayout";
 import { NotFound } from "./NotFound";
 import { PageFade } from "./PageFade";
 import { SignedOutPages } from "./SignedOutPages";
+
+const AdminPages = lazy(() => import("./AdminPages"));
 
 export function App() {
   useLanguage();
@@ -53,18 +46,7 @@ export function App() {
             <Route path="/verify" element={<VerifyEmail />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<Overview />} />
-              <Route path="papers" element={<Papers />} />
-              <Route path="papers/:testId" element={<Review />} />
-              <Route path="to-check" element={<ToCheck />} />
-              <Route path="questions" element={<Questions />} />
-              <Route path="lessons" element={<Lessons />} />
-              <Route path="lessons/:lessonId" element={<LessonQuestions />} />
-              <Route path="users" element={<Users />} />
-              <Route path="messages" element={<Messages />} />
-              <Route path="logs" element={<Logs />} />
-            </Route>
+            <Route path="/admin/*" element={<Suspense fallback={<div className="loading" role="status"><RunningDuckling />{t("Loading your page...")}</div>}><AdminPages /></Suspense>} />
             <Route element={<AppLayout isOpen />}>
               <Route path="/about" element={<About />} />
               <Route path="/help" element={<Help />} />

@@ -1,3 +1,4 @@
+import compression from "compression";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { adminRoutes } from "./modules/admin/admin.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
@@ -13,6 +14,11 @@ import { log } from "./shared/log.js";
 
 export const app = express();
 
+// The server only listens on this computer, so the real address of a visitor comes from the web server in front of it.
+// shortcut: trusts a web server on the same computer only, change this when it runs on another one
+app.set("trust proxy", "loopback");
+
+app.use(compression()); // only text, sound and pictures are small already
 app.use(express.json());
 
 app.use("/api/health", healthRoutes);

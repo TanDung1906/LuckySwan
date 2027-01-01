@@ -10,6 +10,7 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
   delete process.env.GMAIL_USER; // codes go to console.log, never to a real inbox
   const url = await startServer(databaseUrl);
   const { db } = await import("../../database/pool.js");
+  const { hashToken } = await import("../../shared/current-user.js");
 
   const run = Date.now();
   let count = 0;
@@ -19,6 +20,7 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
     if (found) codes.set(found[1], [...(codes.get(found[1]) ?? []), found[2]]);
   });
   after(async () => {
+    await db.query("DELETE FROM limits");
     await db.query("DELETE FROM users WHERE email LIKE $1", [`%.${run}@example.com`]);
     await db.end();
   });
@@ -29,10 +31,10 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
   const sent = (email: string) => codes.get(email)?.length ?? 0;
   const wrong = (email: string) => (latest(email) === "000000" ? "000001" : "000000");
 
-  async function post(path: string, body: unknown, cookie = "") {
+  async function post(path: string, body: unknown, cookie = "", ip = "") {
     const response = await fetch(`${url}/api/auth/${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", cookie },
+      headers: { "Content-Type": "application/json", cookie, ...(ip && { "x-forwarded-for": ip }) },
       body: JSON.stringify(body),
     });
     const text = await response.text();
@@ -43,6 +45,8 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
   const me = async (cookie: string) => (await fetch(`${url}/api/auth/me`, { headers: { cookie } })).status;
   const change = (email: string, set: string) =>
     db.query(`UPDATE email_codes SET ${set} FROM users WHERE user_id = id AND email = $1`, [email]);
+  const idOf = async (email: string) => (await db.query("SELECT id FROM users WHERE email = $1", [email])).rows[0].id as string;
+  const endLimits = (...keys: string[]) => db.query("UPDATE limits SET ends_at = now() WHERE key = ANY($1)", [keys.map(hashToken)]);
   const expire = (email: string) => change(email, "expires_at = now()");
 
   async function verified() {
@@ -174,12 +178,14 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
 
     await expire(email);
     const third = await post("resend-code", { email });
-    assert.deepEqual(third.data.code, { expiresIn: 180, resendIn: 86400, sendsLeft: 0 });
+    const { resendIn, ...rest3 } = third.data.code;
+    assert.deepEqual(rest3, { sent: true, expiresIn: 180, sendsLeft: 0 });
+    assert.ok(resendIn > 86300 && resendIn <= 86400);
 
-    await change(email, "expires_at = now(), sent_at = now() - interval '23 hours 59 minutes'");
+    await expire(email);
     await post("resend-code", { email });
     assert.equal(sent(email), 3);
-    await change(email, "sent_at = now() - interval '24 hours'");
+    await endLimits(`codes ${await idOf(email)} 127.0.0.1`, `codes ${await idOf(email)}`);
     assert.equal((await post("resend-code", { email })).data.code.sendsLeft, 2);
     assert.equal(sent(email), 4);
   });
@@ -192,7 +198,7 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
     delete process.env.NODE_ENV;
     errors.mock.restore();
     assert.equal(reply.status, 201);
-    assert.deepEqual(reply.data.code, { expiresIn: 0, resendIn: 0, sendsLeft: 3 });
+    assert.deepEqual(reply.data.code, { sent: false, expiresIn: 0, resendIn: 0, sendsLeft: 3 });
     assert.equal((await post("resend-code", { email: user.email })).data.code.sendsLeft, 2);
   });
 
@@ -282,6 +288,56 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
     assert.equal((await post("login", other)).status, 200);
     assert.equal((await post("forgot-password", { email: `none.${run}@example.com` })).status, 404);
     assert.equal((await post("forgot-password", { email: "not an email" })).status, 400);
+  });
+
+  test("five wrong passwords close the sign-in there, not for the owner somewhere else", async () => {
+    const user = await verified();
+    const bad = { email: user.email, password: "wrong password" };
+    const replies = await Promise.all(Array.from({ length: 12 }, () => post("login", bad, "", "198.51.100.1")));
+    assert.equal(replies.filter((reply) => reply.status === 401).length, 5);
+    const closed = await post("login", user, "", "198.51.100.1"); // the right password does not help now
+    assert.equal(closed.status, 429);
+    assert.ok(closed.data.wait > 850 && closed.data.wait <= 900);
+    assert.equal((await post("login", user, "", "198.51.100.2")).status, 200);
+
+    await endLimits(`login ${user.email} 198.51.100.1`);
+    assert.equal((await post("login", user, "", "198.51.100.1")).status, 200);
+    for (let i = 0; i < 12; i++) assert.equal((await post("login", i % 5 === 4 ? user : bad)).status, i % 5 === 4 ? 200 : 401); // a right one starts again
+  });
+
+  test("an unknown email is limited the same way, and one place cannot try many accounts", async () => {
+    const tryOne = (n: number, ip: string) => post("login", { email: `none${n}.${run}@example.com`, password: "password1" }, "", ip);
+    for (let i = 0; i < 5; i++) assert.equal((await tryOne(0, "198.51.100.3")).status, 401);
+    assert.equal((await tryOne(0, "198.51.100.3")).status, 429);
+    const replies = await Promise.all(Array.from({ length: 60 }, (_, n) => tryOne(n, `2001:db8::${n + 1}`))); // one IPv6 network
+    assert.equal(replies.filter((reply) => reply.status === 401).length, 50);
+    assert.equal((await tryOne(1, "2001:db8:0:1::1")).status, 401);
+  });
+
+  test("a new password opens the sign-in again", async () => {
+    const { email } = await verified();
+    for (let i = 0; i < 6; i++) await post("login", { email, password: "wrong password" });
+    await post("forgot-password", { email });
+    assert.equal((await post("reset-password", { email, code: latest(email), password: "new password" })).status, 200);
+    assert.equal((await post("login", { email, password: "new password" })).status, 200);
+  });
+
+  test("a stranger cannot use up the owner's codes or tries", async () => {
+    const { email } = await verified();
+    const stranger = "198.51.100.4";
+    for (let i = 0; i < 4; i++) {
+      await expire(email);
+      await post("forgot-password", { email }, "", stranger);
+    }
+    assert.equal(sent(email), 4); // one from signing up, three for the stranger
+    await change(email, "expires_at = now() + interval '1 minute'");
+    for (let i = 0; i < 5; i++) await post("reset-password", { email, code: wrong(email), password: "new password" }, "", stranger);
+    assert.equal((await post("reset-password", { email, code: latest(email), password: "new password" }, "", stranger)).status, 429);
+
+    await expire(email);
+    const reply = await post("forgot-password", { email });
+    assert.deepEqual(reply.data.code, { sent: true, expiresIn: 180, resendIn: 180, sendsLeft: 2 });
+    assert.equal((await post("reset-password", { email, code: latest(email), password: "new password" })).status, 200);
   });
 
   test("resending never helps a confirmed or unknown email", async () => {

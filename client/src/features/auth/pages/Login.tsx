@@ -26,7 +26,7 @@ export function Login() {
     if (!check(event) || sending) return;
 
     setSending(true);
-    const { status, data } = await post<CodeReply & { blocked?: boolean }>("/api/auth/login", { ...values, remember });
+    const { status, data } = await post<CodeReply & { blocked?: boolean; wait?: number }>("/api/auth/login", { ...values, remember });
     setSending(false);
 
     if (status === 200) {
@@ -34,6 +34,7 @@ export function Login() {
       navigate("/");
     } else if (data?.blocked) setServerErrors({ form: t("This account is blocked. Ask the admin for help.") });
     else if (status === 403 && data) navigate("/verify", { state: toVerifyState(values.email, data, remember) });
+    else if (status === 429 && data?.wait) setServerErrors({ form: t("Too many wrong tries. Wait {n} min, or set a new password.", { n: Math.ceil(data.wait / 60) }) });
     else if (status === 401) setServerErrors({ form: t("The email or password is wrong.") });
     else setServerErrors({ form: t("We could not sign you in. Try again in a moment.") });
   }

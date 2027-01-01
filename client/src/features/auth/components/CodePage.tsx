@@ -43,10 +43,9 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
 
   if (!state?.expiresAt) return <Navigate to={startPage} replace />;
 
-  const { email, expiresAt, resendAt, sendsLeft, remember } = state;
+  const { email, expiresAt, resendAt, sendsLeft, remember, neverSent } = state;
   const expiresIn = Math.max(0, Math.ceil((expiresAt - now) / 1000));
   const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
-  const neverSent = sendsLeft === 3; // the first email failed
   const locked = sendsLeft <= 0 && resendIn > 0;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

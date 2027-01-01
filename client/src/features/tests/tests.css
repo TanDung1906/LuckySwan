@@ -86,7 +86,7 @@
 .why { margin-top: 14px; padding-left: 18px; border-left: 3px solid #f7c4d2; font-size: 16px; }
 .why p[lang] { margin-top: 4px; white-space: pre-line; }
 
-.numbers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 36px; }
+.numbers { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 36px 24px; }
 .numbers button { min-width: 42px; padding: 6px 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .numbers .answered { border-color: #f28bac; background: #ffc3d3; }
 .numbers .right { border-color: var(--good); color: var(--good); }

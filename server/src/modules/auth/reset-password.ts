@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
 import { log } from "../../shared/log.js";
+import { clearUses } from "./limits.js";
+import { loginKey } from "./login.js";
 import { parseEmail } from "./parse-email.js";
 import { hashPassword } from "./password.js";
 import { startSession } from "./session.js";
@@ -19,7 +21,7 @@ export async function forgotPassword(req: Request, res: Response) {
     res.status(404).json({ field: "email" });
     return;
   }
-  res.json({ code: await sendCode(rows[0].id, email) });
+  res.json({ code: await sendCode(req, rows[0].id, email) });
 }
 
 export async function resetPassword(req: Request, res: Response) {
@@ -39,6 +41,7 @@ export async function resetPassword(req: Request, res: Response) {
      UPDATE users SET password_hash = $2, email_verified_at = coalesce(email_verified_at, now()) WHERE id = $1`,
     [userId, await hashPassword(password)],
   );
+  await clearUses(loginKey(parseEmail(req.body.email)!, req)); // they had tried the old password too often
   await log(userId, "Set a new password");
   await startSession(res, userId, false);
   res.json({ ok: true });

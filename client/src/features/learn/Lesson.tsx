@@ -4,7 +4,7 @@ import { post } from "../../shared/api";
 import { RunningDuckling } from "../../shared/components/Cygnet";
 import { notify } from "../../shared/notify";
 import { LessonText } from "./LessonText";
-import { Lily } from "./Lily";
+import { Lily } from "../../shared/components/Lily";
 import { Practice } from "./Practice";
 import { Checked, QuickCheck } from "./QuickCheck";
 import type { CheckResult, LessonData, Question, Result } from "./types";
@@ -21,7 +21,7 @@ export function Lesson() {
 function OneLesson({ id }: { id: string }) {
   const api = `/api/lessons/${encodeURIComponent(id)}`;
   const [lesson, setLesson] = useState<LessonData>();
-  const [missing, setMissing] = useState(false);
+  const [missing, setMissing] = useState<"locked" | "not ready">();
   const [error, setError] = useState("");
   const [questions, setQuestions] = useState<Question[]>(); // empty while reading the lesson
   const [result, setResult] = useState<Result>();
@@ -31,7 +31,7 @@ function OneLesson({ id }: { id: string }) {
   useEffect(() => {
     fetch(api)
       .then(async (response) => {
-        if (response.status === 404) setMissing(true);
+        if (response.status === 404 || response.status === 403) setMissing(response.status === 403 ? "locked" : "not ready");
         else if (response.ok) setLesson(await response.json());
         else throw new Error(`Status ${response.status}`);
       })
@@ -50,7 +50,8 @@ function OneLesson({ id }: { id: string }) {
   if (missing) {
     return (
       <main className="wrap not-ready">
-        <h1>{t("This lesson is not ready yet")}</h1>
+        <h1>{missing === "locked" ? t("This level is still locked") : t("This lesson is not ready yet")}</h1>
+        {missing === "locked" && <p className="soft">{t("Finish the lessons of your level, or pass the level-up test.")}</p>}
         <Link className="button main" to="/learn">{t("All lessons")}</Link>
       </main>
     );

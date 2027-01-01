@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import lake from "./assets/lake.svg";
+import lake from "../../shared/assets/lake.svg";
 import lotus from "./assets/lotus.svg";
-import swanFamily from "./assets/swan-family.svg";
+import swanFamily from "../../shared/assets/swan-family.svg";
 import { t } from "../../shared/language";
 import "./landing.css";
 
@@ -10,13 +10,13 @@ import "./landing.css";
 export function Landing() {
   return (
     <>
-      <title>{`LuckySwan - ${t("Practice for TOEIC")}`}</title>
+      <title>{`LuckySwan - ${t("Practice for English exams")}`}</title>
       <div className="lake hero">
         <img className="lake-scene" src={lake} alt="" />
         <img className="lake-lotus" src={lotus} alt="" />
         <div className="wrap">
           <main className="hero-text">
-            <h1>{t("Get ready for TOEIC, a little every day")}</h1>
+            <h1>{t("Get ready for your English exam, a little every day")}</h1>
             <p>{t("Find your level, see your weak parts and practice them.")}</p>
             <Link className="button main" to="/signup">{t("Create account")}</Link>
             <Link className="button" to="/about">{t("About us")}</Link>
@@ -29,7 +29,7 @@ export function Landing() {
         <section>
           <h2>{t("How it works")}</h2>
           <ol className="path">
-            <li><strong>{t("Find your level")}</strong><span className="soft">{t("One full test with Listening and Reading.")}</span></li>
+            <li><strong>{t("Find your level")}</strong><span className="soft">{t("A short test with Listening and Reading.")}</span></li>
             <li><strong>{t("Learn a little every day")}</strong><span className="soft">{t("One topic of words and one lesson. You see the right answer at once, like here.")}</span></li>
             <li><strong>{t("Test yourself again")}</strong><span className="soft">{t("With a clock, like on the real day.")}</span></li>
           </ol>

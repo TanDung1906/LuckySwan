@@ -66,15 +66,25 @@ describe("the plan of a day with a real database", { skip: !databaseUrl && "TEST
     for (const { id, word } of words) await send("words/answer", { wordId: id, text: word });
     const { progress } = await today();
     assert.deepEqual([progress.studied, progress.done], [[progress.today], []], "words alone do not finish a day");
-    const { questions } = (await send(`lessons/${first.lesson.id}/start`, {})).data;
-    for (const { id, kind } of questions) await send(`lessons/${first.lesson.id}/answer`, { questionId: id, ...(kind === "choice" ? { label: "A" } : { text: "no idea" }) });
-    await send(`lessons/${first.lesson.id}/finish`, {});
+    const practice = async (isRight: boolean) => {
+      const { questions } = (await send(`lessons/${first.lesson.id}/start`, {})).data;
+      for (const { id, kind } of questions) {
+        const { rows: [{ typed, label }] } = await db.query("SELECT accepted[1] AS typed, (SELECT label FROM options WHERE question_id = questions.id AND is_correct) AS label FROM questions WHERE id = $1", [id]);
+        await send(`lessons/${first.lesson.id}/answer`, { questionId: id, ...(kind === "choice" ? { label: isRight ? label : label === "A" ? "B" : "A" } : { text: isRight ? typed : "no idea" }) });
+      }
+      return send(`lessons/${first.lesson.id}/finish`, {});
+    };
+    await practice(false);
+    const failed = await today();
+    assert.deepEqual([failed.lesson, failed.quiz, failed.progress.done], [first.lesson, null, []], "a lesson that went badly is still to learn");
+    await db.query(`UPDATE attempts SET submitted_at = submitted_at - interval '1 day' WHERE lesson_id IS NOT NULL AND user_id = ${user}`, [email]);
+    await practice(true); // on the next day it counts as the lesson of that day
     const later = await today();
     assert.deepEqual([later.words.left, later.lesson, later.progress.words], [0, { ...first.lesson, done: true }, words.length]);
     assert.deepEqual(later.progress.done, [progress.today]);
 
     // A day goes by.
-    await db.query(`UPDATE user_words SET started_on = started_on - 1, due_on = due_on - 1 WHERE user_id = ${user}`, [email]);
+    await db.query(`UPDATE user_words SET started_on = started_on - 1, learned_on = learned_on - 1, due_on = due_on - 1 WHERE user_id = ${user}`, [email]);
     await db.query(`UPDATE attempts SET submitted_at = submitted_at - interval '1 day' WHERE lesson_id IS NOT NULL AND user_id = ${user}`, [email]);
     const { rows } = await db.query<{ day: number }>(`SELECT (now() AT TIME ZONE timezone)::date - date '2000-01-01' AS day FROM profiles WHERE user_id = ${user}`, [email]);
     const big = bigReview(rows[0].day);

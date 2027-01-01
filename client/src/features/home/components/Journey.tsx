@@ -3,7 +3,8 @@ import { t } from "../../../shared/language";
 import lotus from "../assets/lotus.svg";
 import pad from "../assets/pad.svg";
 import shore from "../assets/shore.svg";
-import { type Growth, marks, MOST, newsOf, swimOf } from "../growth";
+import { marks, MOST } from "../../../shared/marks";
+import { type Growth, newsOf, swimOf } from "../growth";
 import { GrowingSwan, Nest } from "./GrowingSwan";
 
 const route = "M0 7Q12.5 1 25 7T50 7T75 7T100 7";

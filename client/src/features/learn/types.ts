@@ -1,4 +1,5 @@
-export type State = "new" | "once" | "known"; // an empty leaf, a bud, a flower
+import type { State } from "../../shared/components/Lily";
+
 export type LessonItem = { id: number; level: number; stage: number; group: string; title: string; ready: boolean; state: State; due: boolean };
 export type LessonBody = {
   intro: string;
@@ -12,6 +13,7 @@ export type Question = {
   id: string;
   kind: "choice" | "fill" | "write";
   prompt: string | null; // empty when it is only heard, or when the gap is in the text
+  hasMistake: boolean; // the word in brackets is a clear mistake when it fills the gap
   answered: boolean | null; // true when it was right
   choices: { label: string; content: string | null }[];
   passage: { id: string; text: string | null; hasAudio: boolean; hasPicture: boolean } | null;
@@ -24,5 +26,5 @@ export type Answer = {
   script: string | null;
 };
 export type Quiz = { id: string; questions: Question[] };
-export type CheckResult = { right: number; total: number; again: { id: number; title: string }[] };
+export type CheckResult = { right: number; total: number; again: { id: number; title: string }[]; topics?: { number: number; topic: string }[] }; // lessons and topics of words to look at again
 export type Result = { right: number; total: number; passed: boolean; state: State; next: number | null };

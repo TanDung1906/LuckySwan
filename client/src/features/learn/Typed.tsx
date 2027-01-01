@@ -11,7 +11,7 @@ export function Typed({ isSentence, label, busy, answer, onSend }: { isSentence:
   return (
     <form className={isSentence ? "typed sentence" : "typed"} onSubmit={submit}>
       <input
-        aria-label={label} placeholder={label} value={text} onChange={(event) => setText(event.target.value)}
+        aria-label={label} aria-describedby="prompt gap" placeholder={label} value={text} onChange={(event) => setText(event.target.value)}
         className={answer && (answer.isRight ? "right" : "wrong")} readOnly={busy || Boolean(answer)} maxLength={300} autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
       />
       {!answer && <button type="submit" disabled={busy || !text.trim()}>{t("Check")}</button>}

@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router";
 import { DucklingFromSide, RunningDuckling } from "../../shared/components/Cygnet";
 import type { UserContext } from "../../shared/user";
-import { Lily } from "./Lily";
+import { Lily } from "../../shared/components/Lily";
 import { levels, parts, stages } from "../../shared/stages";
 import type { LessonItem } from "./types";
 import { t, tName, type Text } from "../../shared/language";
@@ -81,7 +81,7 @@ export function Learn() {
             <button key={name} type="button" disabled={index + 1 > data.open} aria-pressed={index + 1 === level} onClick={() => setSearch({ level: String(index + 1) }, { replace: true })}>{t(name)}{index + 1 > data.open && <Lock />}<small>{t(score)}</small></button>
           ))}
         </div>
-        <p className="soft">{level === data.open && level < 4 ? <>{t("Learn every lesson here once to open the next level, or")} <Link to="/tests">{t("take a test")}</Link>.</> : t(levels[level - 1].about)}</p>
+        <p className="soft">{level === data.open && level < 4 ? <>{t("Learn every lesson here once to open the next level, or")} <Link to="/tests/level">{user.testDone ? t("pass the level-up test") : t("take a test")}</Link>.</> : t(levels[level - 1].about)}</p>
       </div>
       <div className="learn-body">
         <div className="stages" ref={list}>
@@ -111,7 +111,7 @@ export function Learn() {
           </div>
           {ready > 0 && <div className="bloom-bar" aria-hidden="true" style={{ "--done": known / shown.length } as CSSProperties}><Lily state={known === shown.length ? "known" : "once"} /></div>}
           <p>{t(about)} {open === 0 && (!user.testDone
-            ? <Link className="button small" to="/tests">{t("Take the first test")}</Link>
+            ? <Link className="button small" to="/tests/level">{t("Take the first test")}</Link>
             : after && <Link className="button small" to={`/learn?level=${level}&stage=${after}`} replace>{t("Go to {name}", { name: t(stages[after].name) })}</Link>)}</p>
           {link && <Link className="button main" to={link.to}>{t(link.text)}</Link>}
           {shown.length > 0 && (ready > 0 ? (

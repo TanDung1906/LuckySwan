@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { post } from "../../shared/api";
 import { Marked, Passage } from "../../shared/components/Passage";
 import { notify } from "../../shared/notify";
+import { FindMistake } from "./FindMistake";
+import { readMistake } from "./mistake";
+import { Swim } from "./Swim";
 import { Typed } from "./Typed";
 import type { Answer, Question, Result } from "./types";
 import { t } from "../../shared/language";
@@ -15,7 +18,8 @@ export function Practice<T extends { right: number; total: number } = Result>({ 
   const [busy, setBusy] = useState(false);
   const prompt = useRef<HTMLHeadingElement>(null);
   const question = line[0];
-  useEffect(() => { prompt.current?.focus({ preventScroll: true }); }, [line]);
+  // A question to type puts the cursor in its own box.
+  useEffect(() => { if (!document.activeElement?.closest(".typed")) prompt.current?.focus({ preventScroll: true }); }, [line]);
 
   async function send(chosen: string) {
     setBusy(true);
@@ -42,11 +46,15 @@ export function Practice<T extends { right: number; total: number } = Result>({ 
   // Every answer was given before a refresh, only the result is missing.
   if (!question) return <><h1>{title}</h1><p>{t("You answered every question.")}</p><button type="button" className="main" disabled={busy} onClick={next}>{endLabel}</button></>;
   const { id, kind, passage, choices } = question;
+  // Every second question that can, asks for the mistake. The other ones ask for the missing word.
+  const isHunt = questions.filter((one) => one.hasMistake).findIndex((one) => one.id === id) % 2 === 0;
+  const mistake = isHunt ? readMistake(question.prompt) : undefined;
   const mark = (label: string) => (!answer ? "" : label === answer.correct ? "right" : label === answer.chosen ? "wrong" : "");
   const said = question.prompt ?? answer?.heard?.prompt;
   const script = passage?.text ?? answer?.script;
   return (
     <div className={passage && (passage.hasPicture || !passage.hasAudio) ? "practice beside" : "practice"}>
+      <Swim done={questions.length - line.length + (answer?.isRight ? 1 : 0)} all={questions.length} hops={Boolean(answer?.isRight)} />
       {passage && (
         <div className="practice-source" lang="en">
           {passage.hasAudio && <audio key={passage.id} controls autoPlay src={`${api}/audio/${passage.id}`} />}
@@ -56,7 +64,7 @@ export function Practice<T extends { right: number; total: number } = Result>({ 
       )}
       <div>
         <p className="soft">{missed.has(id) ? t("Try this one again") : t("Question {n} of {all}", { n: questions.length - line.filter((one) => !missed.has(one.id)).length + 1, all: questions.length })}</p>
-        <h1 className="prompt" ref={prompt} tabIndex={-1} lang={said ? "en" : undefined}>{said ? <Marked text={said} /> : passage?.hasAudio ? t("Listen and choose") : t("Choose the best answer")}</h1>
+        <h1 className="prompt" id="prompt" ref={prompt} tabIndex={-1} lang={said && !mistake ? "en" : undefined}>{mistake ? t("One word is wrong. Find it and fix it.") : said ? <Marked text={said} /> : passage?.hasAudio ? t("Listen and choose") : t("Choose the best answer")}</h1>
         {kind === "choice" ? (
           <div className="picks" lang="en">
             {choices.map(({ label, content }, index) => (
@@ -65,7 +73,8 @@ export function Practice<T extends { right: number; total: number } = Result>({ 
               </button>
             ))}
           </div>
-        ) : <Typed key={`${id}-${line.length}`} isSentence={kind === "write"} label={kind === "write" ? t("Write the sentence") : t("Type the missing words")} busy={busy} answer={answer} onSend={send} />}
+        ) : mistake ? <FindMistake key={`${id}-${line.length}`} mistake={mistake} busy={busy} answer={answer} onSend={send} />
+          : <Typed key={`${id}-${line.length}`} isSentence={kind === "write"} label={kind === "write" ? t("Write the sentence") : t("Type the missing words")} busy={busy} answer={answer} onSend={send} />}
         <div className="after" role="status">
           {answer && (
             <>

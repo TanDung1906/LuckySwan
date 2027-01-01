@@ -11,7 +11,7 @@ export function Footer({ user }: { user?: User }) {
         <div className="footer-top">
           <div className="footer-about">
             <Logo />
-            <p className="soft">{t("Practice for TOEIC Listening and Reading, a little every day.")}</p>
+            <p className="soft">{t("Practice for your English exam, a little every day.")}</p>
           </div>
           <nav aria-labelledby="footer-study">
             <h2 id="footer-study">{t("Study")}</h2>
@@ -32,7 +32,6 @@ export function Footer({ user }: { user?: User }) {
         </div>
         <div className="footer-end soft">
           <p>© {new Date().getFullYear()} LuckySwan</p>
-          <p>{t("TOEIC is a trademark of ETS. LuckySwan is not affiliated with ETS.")}</p>
         </div>
       </div>
     </footer>

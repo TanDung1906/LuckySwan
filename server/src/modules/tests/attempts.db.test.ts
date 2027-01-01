@@ -85,7 +85,7 @@ describe("practice and exams with a real database", { skip: !databaseUrl && "TES
   test("needs a signed-in user with a certificate that has papers", async () => {
     assert.equal((await fetch(`${url}/api/tests`)).status, 401);
     const none = await signedIn("none", null);
-    assert.deepEqual((await none("")).data, { ready: false, open: null, scores: [] });
+    assert.deepEqual((await none("")).data, { ready: false, learned: false, allLearned: false, level: null, nextTry: null, open: null, checkIsOpen: false, scores: [] });
     assert.equal((await none("/start", {})).status, 404);
     assert.equal((await (await signedIn("list"))("")).data.ready, true);
   });
@@ -146,6 +146,59 @@ describe("practice and exams with a real database", { skip: !databaseUrl && "TES
     assert.notEqual((await send("/start", {})).data.id, id, "the next one is new");
   });
 
+  test("two warnings, then the whole exam is handed in, also when Reading did not start", async () => {
+    const send = await signedInHere("left");
+    const { id } = (await send("/start", {})).data;
+    assert.equal((await send(`/attempts/${id}/warn`, { reason: "toString" })).status, 400);
+    await send(`/attempts/${id}/answer`, { number: 1, label: "A" });
+    assert.deepEqual((await send(`/attempts/${id}/warn`, { reason: "left", key: "k1" })).data, { count: 1, over: false });
+    const reading = await next(send, id);
+    assert.equal((await send(`/attempts/${id}/warn`, { reason: "left", key: "k2" })).status, 409, "this half is over");
+    assert.deepEqual((await send(`/attempts/${reading}/warn`, { reason: "copy", key: "k3" })).data, { count: 2, over: false }, "Reading goes on counting");
+    assert.equal((await send(`/attempts/${reading}/answer`, { number: 101, label: "A" })).status, 204);
+    assert.deepEqual((await send(`/attempts/${reading}/warn`, { reason: "left", key: "k4" })).data, { count: 3, over: true });
+    assert.equal((await send(`/attempts/${reading}/answer`, { number: 102, label: "A" })).status, 409);
+    const { done, score } = (await send(`/attempts/${reading}`)).data;
+    assert.deepEqual([done, score.listening, score.reading], [true, 165, 165], "what was answered counts");
+
+    const early = await signedInHere("early");
+    const first = (await early("/start", {})).data.id;
+    for (const count of [1, 2, 3]) assert.equal((await early(`/attempts/${first}/warn`, { reason: "left", key: `n${count}` })).data.count, count);
+    const data = (await early(`/attempts/${first}`)).data;
+    assert.ok(data.done && data.otherId && data.score);
+    assert.equal((await early("")).data.open, null);
+  });
+
+  test("one page at a time, closing is free once, and a warning that is sent again counts once", async () => {
+    const send = await signedInHere("pages");
+    const { id } = (await send("/start", {})).data;
+    const path = `/attempts/${id}`;
+    const open = async (page: unknown, on = path) => { const { status, data } = await send(`${on}/open`, { page }); return status === 200 ? data.closed : status; };
+    for (const page of [undefined, "", 5, "x".repeat(65)]) assert.equal(await open(page), 400);
+    assert.equal(await open("a"), null);
+    assert.equal(await open("a"), null, "the same page is no return");
+    assert.equal(await open("b"), 423);
+    for (const [route, body] of [["?page=b", undefined], ["/answer", { number: 1, label: "A", page: "b" }], ["/position", { number: 1, page: "b" }], ["/warn", { reason: "left", key: "b", page: "b" }], ["/close", { page: "b" }], ["/finish", { page: "b" }]] as const) {
+      assert.equal((await send(path + route, body)).status, 423, route);
+    }
+    assert.equal((await send(`${path}?page=a`)).status, 200);
+    for (const _ of [1, 2]) assert.deepEqual((await send(`${path}/warn`, { reason: "left", key: "same", page: "a" })).data, { count: 1, over: false });
+
+    await send(`${path}/close`, { page: "a", covered: true });
+    assert.equal(await open("b"), null, "closed behind the cover");
+    await send(`${path}/close`, { page: "b" });
+    assert.deepEqual(await open("c"), { count: 0, over: false }, "the first time is free");
+    const second = `/attempts/${(await send(`${path}/finish`, { page: "c" })).data.next}`;
+    assert.equal(await open("c", second), null, "Reading stays on the page");
+    assert.equal(await open("d", second), 423);
+    await db.query("UPDATE attempts SET page_seen_at = now() - interval '26 seconds' WHERE id = $1", [second.split("/")[2]]);
+    assert.deepEqual(await open("d", second), { count: 2, over: false }, "a silent page lost it, and Reading knows the first return");
+    await send(`${second}/close`, { page: "d" });
+    assert.deepEqual(await open("e", second), { count: 3, over: true });
+    assert.equal(await open("e", second), 409);
+    assert.equal((await send(path)).data.done, true, "every page can see the result");
+  });
+
   test("closes Reading after 75 minutes, and nobody opens the work of others", async () => {
     const send = await signedInHere("late");
     const id = await next(send, (await send("/start", {})).data.id);
@@ -155,7 +208,7 @@ describe("practice and exams with a real database", { skip: !databaseUrl && "TES
     assert.equal((await send(`${path}/answer`, { number: 101, label: "A" })).status, 409);
 
     const other = await signedIn("other");
-    for (const [route, body] of [["", undefined], ["/audio/1", undefined], ["/picture/1", undefined], ["/answer", { number: 101, label: "A" }], ["/position", { number: 1 }], ["/finish", {}]] as const) {
+    for (const [route, body] of [["", undefined], ["/audio/1", undefined], ["/picture/1", undefined], ["/answer", { number: 101, label: "A" }], ["/position", { number: 1 }], ["/finish", {}], ["/open", { page: "a" }], ["/close", { page: "a" }], ["/warn", { reason: "left", key: "k6" }]] as const) {
       assert.equal((await other(path + route, body)).status, 404, route);
     }
     for (const body of [{}, { number: "101", label: "A" }, { number: 101, label: "E" }, { number: 101, label: ["A"] }]) assert.equal((await send(`${path}/answer`, body)).status, 400);

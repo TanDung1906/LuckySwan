@@ -2,7 +2,9 @@ import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
 import { log } from "../../shared/log.js";
 import { storage } from "../../shared/storage.js";
-import { estimateScore, getScores } from "./scores.js";
+import { findLessons, findPlace, getStart, isAllLearned } from "../lessons/lessons.js";
+import { findNextTry, findOpenCheck } from "./level.js";
+import { getScores } from "./scores.js";
 
 type Attempt = {
   id: string;
@@ -16,9 +18,10 @@ type Attempt = {
   nextTestId: number | null;
   otherId: string | null; // the other half of the exam, once it exists
   otherOpen: boolean;
+  page: string | null; // the browser page that holds it
 };
 
-type Row = {
+export type Row = {
   number: number;
   part: string;
   prompt: string | null;
@@ -41,19 +44,22 @@ async function findOpen(userId: string) {
   return rows[0] ?? null;
 }
 
-/** Whether there are papers to draw from, the exam that is still open, and the finished ones. */
+/** Whether there are papers to draw from, what is still open, the finished exams, and how far the learner is. */
 export async function getTests(_req: Request, res: Response) {
-  const { rows } = await db.query<{ total: number }>(
-    `SELECT count(DISTINCT section)::int AS total FROM tests JOIN profiles USING (certificate_id) WHERE user_id = $1 AND state = 'published'`,
-    [res.locals.userId],
+  const { userId } = res.locals;
+  const { rows } = await db.query<{ total: number; learned: boolean }>(
+    `SELECT count(DISTINCT section)::int AS total,
+       EXISTS (SELECT FROM attempts WHERE user_id = $1 AND lesson_id IS NOT NULL AND submitted_at IS NOT NULL) OR EXISTS (SELECT FROM user_words WHERE user_id = $1 AND learned_on IS NOT NULL) AS learned
+     FROM tests JOIN profiles USING (certificate_id) WHERE user_id = $1 AND state = 'published'`,
+    [userId],
   );
-  const [open, scores] = await Promise.all([findOpen(res.locals.userId), getScores(res.locals.userId)]);
-  res.json({ ready: rows[0].total === 2, open, scores: scores.reverse() });
+  const [open, openCheck, nextTry, scores, lessons, start] = await Promise.all([findOpen(userId), findOpenCheck(userId), findNextTry(userId), getScores(userId), findLessons(userId), getStart(userId)]);
+  res.json({ ready: rows[0].total === 2, learned: rows[0].learned, allLearned: isAllLearned(lessons, scores, start), level: start || scores.length ? findPlace(lessons, scores, start).open : null, nextTry, open, checkIsOpen: openCheck !== undefined, scores: scores.reverse() });
 }
 
 /** Opens Learn and Words without a test. The learner starts at the first lesson, and can take a test later. */
 export async function skipTest(_req: Request, res: Response) {
-  const { rowCount } = await db.query("UPDATE profiles SET skipped_test_of = certificate_id WHERE user_id = $1 AND certificate_id IS NOT NULL", [res.locals.userId]);
+  const { rowCount } = await db.query("UPDATE profiles SET skipped_test_of = certificate_id, start_level = CASE WHEN skipped_test_of = certificate_id THEN start_level END WHERE user_id = $1 AND certificate_id IS NOT NULL", [res.locals.userId]);
   if (rowCount) res.status(204).end();
   else res.status(409).json({ error: "Choose a certificate first" });
 }
@@ -92,7 +98,7 @@ export async function startExam(_req: Request, res: Response) {
 async function findAttempt(req: Request, res: Response): Promise<Attempt | undefined> {
   const id = /^\d{1,18}$/.test(String(req.params.id)) ? req.params.id : 0;
   const { rows } = await db.query<Attempt>(
-    `SELECT attempts.id, attempts.test_id AS "testId", books.name AS book, tests.number, tests.section, attempts.submitted_at IS NOT NULL AS submitted, attempts.reached,
+    `SELECT attempts.id, attempts.test_id AS "testId", books.name AS book, tests.number, tests.section, attempts.submitted_at IS NOT NULL AS submitted, attempts.reached, attempts.page,
        attempts.next_test_id AS "nextTestId", other.id AS "otherId", other.id IS NOT NULL AND other.submitted_at IS NULL AS "otherOpen",
        CASE WHEN tests.section = 'reading' AND attempts.submitted_at IS NULL
          THEN greatest(0, extract(epoch FROM attempts.started_at + interval '75 minutes' - now()))::float END AS "secondsLeft"
@@ -105,16 +111,24 @@ async function findAttempt(req: Request, res: Response): Promise<Attempt | undef
   return rows[0];
 }
 
+/** The same, and an open exam answers only the page that holds it. */
+async function findHeld(req: Request, res: Response) {
+  const attempt = await findAttempt(req, res);
+  if (!attempt || attempt.submitted || attempt.page === null || attempt.page === (req.body?.page ?? req.query.page)) return attempt;
+  res.status(423).json({ error: "This test is open on another page" });
+}
+
 /** The right answers leave the server only when both halves are over. */
 const isDone = (attempt: Attempt) => attempt.submitted && attempt.otherId !== null && !attempt.otherOpen;
 
-/** Questions that belong on one page: they share a text or a sound. Part 5 comes in fives. */
+/** What a page needs to show a question, except its number, its page and the chosen letter. */
+export const QUESTION = `parts.name AS part, prompt, explanation, passages.content AS text,
+  passages.audio_path IS NOT NULL AS "hasAudio", passages.image_path IS NOT NULL AS "hasPicture",
+  (SELECT json_agg(json_build_object('label', label, 'content', content, 'correct', is_correct) ORDER BY label) FROM options WHERE question_id = questions.id) AS choices`;
+
 async function getSets(attempt: Attempt) {
   const { rows } = await db.query<Row>(
-    `SELECT test_questions.position AS number, parts.name AS part, prompt, explanation, passages.content AS text,
-       coalesce(passage_id::text, 'page ' || (test_questions.position - 1) / 5) AS group,
-       passages.audio_path IS NOT NULL AS "hasAudio", passages.image_path IS NOT NULL AS "hasPicture", chosen.label AS chosen,
-       (SELECT json_agg(json_build_object('label', label, 'content', content, 'correct', is_correct) ORDER BY label) FROM options WHERE question_id = questions.id) AS choices
+    `SELECT test_questions.position AS number, coalesce(passage_id::text, 'page ' || (test_questions.position - 1) / 5) AS group, chosen.label AS chosen, ${QUESTION}
      FROM test_questions JOIN questions ON questions.id = question_id JOIN parts ON parts.id = part_id
        LEFT JOIN passages ON passages.id = passage_id
        LEFT JOIN answers ON answers.question_id = questions.id AND attempt_id = $2
@@ -122,14 +136,18 @@ async function getSets(attempt: Attempt) {
      WHERE test_id = $1 ORDER BY test_questions.position`,
     [attempt.testId, attempt.id],
   );
-  const done = isDone(attempt);
+  return toSets(rows, isDone(attempt));
+}
+
+/** Questions that belong on one page: they share a text or a sound. Part 5 comes in fives. The answers stay on the server until it is done. */
+export function toSets(rows: Row[], done: boolean) {
   return [...new Set(rows.map((row) => row.group))].map((group) => {
     const own = rows.filter((row) => row.group === group);
     return {
       part: own[0].part,
       hasAudio: own[0].hasAudio,
       hasPicture: own[0].hasPicture,
-      text: attempt.section === "reading" || done ? own[0].text : null, // what the speakers say would give the answers away
+      text: !own[0].hasAudio || done ? own[0].text : null, // what the speakers say would give the answers away
       questions: own.map((row) => {
         const onlyHeard = !done && (row.part === "Part 1" || row.part === "Part 2");
         return {
@@ -146,7 +164,7 @@ async function getSets(attempt: Attempt) {
 }
 
 export async function getAttempt(req: Request, res: Response) {
-  const attempt = await findAttempt(req, res);
+  const attempt = await findHeld(req, res);
   if (!attempt) return;
   const { id, book, number, section, reached, secondsLeft, otherId } = attempt;
   const done = isDone(attempt);
@@ -162,7 +180,7 @@ export async function answerQuestion(req: Request, res: Response) {
     res.status(400).json({ error: "Choose an answer" });
     return;
   }
-  const attempt = await findAttempt(req, res);
+  const attempt = await findHeld(req, res);
   if (!attempt) return;
   // One extra minute, so an answer chosen in the last second still arrives in time.
   const { rowCount } = await db.query(
@@ -185,7 +203,7 @@ export async function savePosition(req: Request, res: Response) {
     res.status(400).json({ error: "Send a question number" });
     return;
   }
-  const attempt = await findAttempt(req, res);
+  const attempt = await findHeld(req, res);
   if (!attempt) return;
   // Never back: a second tab must not start the sound again.
   await db.query("UPDATE attempts SET reached = greatest(reached, $2) WHERE id = $1 AND submitted_at IS NULL", [attempt.id, number]);
@@ -194,12 +212,12 @@ export async function savePosition(req: Request, res: Response) {
 
 /** Hands in one half. After Listening, Reading starts at once, like in the real exam. */
 export async function finishAttempt(req: Request, res: Response) {
-  const attempt = await findAttempt(req, res);
+  const attempt = await findHeld(req, res);
   if (!attempt) return;
   if (attempt.nextTestId) {
     const { rows } = await db.query<{ id: string }>(
-      `WITH ended AS (UPDATE attempts SET submitted_at = now() WHERE id = $1 AND submitted_at IS NULL RETURNING user_id, next_test_id, id),
-            started AS (INSERT INTO attempts (user_id, test_id, after_id) SELECT user_id, next_test_id, id FROM ended RETURNING id)
+      `WITH ended AS (UPDATE attempts SET submitted_at = now() WHERE id = $1 AND submitted_at IS NULL RETURNING user_id, next_test_id, id, warnings, page, page_seen_at, returns),
+            started AS (INSERT INTO attempts (user_id, test_id, after_id, warnings, page, page_seen_at, returns) SELECT user_id, next_test_id, id, warnings, page, page_seen_at, returns FROM ended RETURNING id)
        SELECT id FROM started UNION ALL SELECT id FROM attempts WHERE after_id = $1`,
       [attempt.id],
     );
@@ -209,6 +227,77 @@ export async function finishAttempt(req: Request, res: Response) {
   const { rowCount } = await db.query("UPDATE attempts SET submitted_at = now() WHERE id = $1 AND submitted_at IS NULL", [attempt.id]);
   if (rowCount) await log(res.locals.userId, "Finished an exam", `Reading from ${attempt.book} Test ${attempt.number}`);
   res.json({ next: null });
+}
+
+const reasons = { left: "left the test", copy: "used copy or paste", closed: "closed the test and came back" };
+const MOST = 2; // warnings, and the next time it is over
+
+/** Counts a warning, once for each key. After the last one the whole exam is handed in, also a Reading half that did not start. */
+async function warn(userId: string, attemptId: string, reason: keyof typeof reasons, key: string) {
+  const { rows } = await db.query<{ count: number }>(
+    `WITH warned AS (UPDATE attempts SET warnings = warnings + 1, last_warning = $3, submitted_at = CASE WHEN warnings >= $2 THEN now() END
+                     WHERE id = $1 AND submitted_at IS NULL AND last_warning IS DISTINCT FROM $3 RETURNING id, user_id, next_test_id, warnings),
+          reading AS (INSERT INTO attempts (user_id, test_id, after_id, warnings, submitted_at) SELECT user_id, next_test_id, id, warnings, now() FROM warned WHERE warnings > $2 AND next_test_id IS NOT NULL)
+     SELECT warnings AS count FROM warned`,
+    [attemptId, MOST, key],
+  );
+  if (rows[0]) {
+    const { count } = rows[0];
+    await log(userId, count > MOST ? "An exam was handed in by the rules" : "A warning in an exam", `Number ${count}: ${reasons[reason]}`, "warning");
+    return { count, over: count > MOST };
+  }
+  // It was counted before, but the answer did not reach the page.
+  const again = await db.query<{ count: number }>("SELECT warnings AS count FROM attempts WHERE id = $1 AND last_warning = $2", [attemptId, key]);
+  return again.rows[0] && { count: again.rows[0].count, over: again.rows[0].count > MOST };
+}
+
+const isKey = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 64;
+
+/** The learner left the screen or used copy and paste. */
+export async function warnAttempt(req: Request, res: Response) {
+  const { reason, key } = req.body ?? {};
+  if ((reason !== "left" && reason !== "copy") || !isKey(key)) {
+    res.status(400).json({ error: "Send a reason and a key" });
+    return;
+  }
+  const attempt = await findHeld(req, res);
+  if (!attempt) return;
+  const warned = await warn(res.locals.userId, attempt.id, reason, key);
+  if (warned) res.json(warned);
+  else res.status(409).json({ error: "This test is over" });
+}
+
+/** A page takes the exam, and says every few seconds that it is still there. Another page gets it only when this one is closed or silent. */
+export async function openAttempt(req: Request, res: Response) {
+  const page: unknown = req.body?.page;
+  if (!isKey(page)) {
+    res.status(400).json({ error: "Send a page" });
+    return;
+  }
+  const attempt = await findAttempt(req, res);
+  if (!attempt) return;
+  const { rows } = await db.query<{ back: boolean; returns: number }>(
+    `UPDATE attempts SET page = $2, page_seen_at = now(), returns = returns + (page IS NOT NULL AND page <> $2)::int
+     WHERE id = $1 AND submitted_at IS NULL AND (page IS NULL OR page = $2 OR page_seen_at IS NULL OR page_seen_at < now() - interval '25 seconds')
+     RETURNING old.page <> new.page AS back, returns`,
+    [attempt.id, page],
+  );
+  if (!rows[0]) {
+    if (attempt.submitted) res.status(409).json({ error: "This test is over" });
+    else res.status(423).json({ error: "This test is open on another page" });
+    return;
+  }
+  if (!rows[0].back) res.json({ closed: null });
+  else if (rows[0].returns === 1) res.json({ closed: { count: 0, over: false } });
+  else res.json({ closed: (await warn(res.locals.userId, attempt.id, "closed", page)) ?? null });
+}
+
+/** The page is closing. When its questions were covered, that is no new way out, so the next page does not count. */
+export async function closeAttempt(req: Request, res: Response) {
+  const attempt = await findHeld(req, res);
+  if (!attempt) return;
+  await db.query("UPDATE attempts SET page_seen_at = NULL, page = CASE WHEN $2 THEN NULL ELSE page END WHERE id = $1 AND submitted_at IS NULL", [attempt.id, req.body?.covered === true]);
+  res.status(204).end();
 }
 
 /** The sound or picture of a question. The path comes from the database, never from the address. */

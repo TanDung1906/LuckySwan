@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
 import { bestOf, totalOf } from "../tests/best.js";
 import { getScores } from "../tests/scores.js";
-import { findLessons, findLevel, findNext, openLevel, openPractice } from "./lessons.js";
+import { findLessons, findNext, findPlace, getStart, openPractice } from "./lessons.js";
 import { bigReview, finishedDays } from "./plan.js";
 import { openQuiz } from "./quiz.js";
 import { findTopics, FIELDS, topicOfToday } from "./words.js";
@@ -12,10 +12,11 @@ const most = { day: { lessons: 3, words: 20 }, week: { lessons: 6, words: 25 }, 
 
 /** What the learner does today. A day starts with old things, a weekend with everything of the week or the month. */
 async function makePlan(userId: string) {
-  const [lessons, topics, scores, { rows }] = await Promise.all([
+  const [lessons, topics, scores, start, { rows }] = await Promise.all([
     findLessons(userId),
     findTopics(userId),
     getScores(userId),
+    getStart(userId),
     db.query<{ today: number; reviewed: number[]; bigReviews: number[]; wordDays: number[]; dueWords: number; dueQuestions: number; quizzed: number[] }>(
       `SELECT day.today, ARRAY(SELECT done_on - date '2000-01-01' FROM user_reviews WHERE user_id = $1) AS reviewed,
          ARRAY(SELECT done_on - date '2000-01-01' FROM user_reviews WHERE user_id = $1 AND kind <> 'day') AS "bigReviews",
@@ -34,7 +35,7 @@ async function makePlan(userId: string) {
   const isBig = big !== null && !reviewed.some((day) => day >= big.saturday) && (ofPeriod.length > 0 || wordDays.some((day) => day >= big.from));
   const kind = isBig ? big.kind : "day";
   return {
-    lessons, topics, scores, today, big, kind, reviewed, bigReviews, wordDays, dueWords, dueQuestions, quizzed,
+    lessons, topics, scores, level: findPlace(lessons, scores, start).fits, today, big, kind, reviewed, bigReviews, wordDays, dueWords, dueQuestions, quizzed,
     toReview: [...new Set([...due, ...(isBig ? ofPeriod : [])])].slice(0, most[kind].lessons),
     hasReview: isBig || (!reviewed.includes(today) && (due.length > 0 || dueWords > 0 || dueQuestions > 0)),
   } as const;
@@ -43,13 +44,13 @@ async function makePlan(userId: string) {
 export async function getToday(_req: Request, res: Response) {
   const { userId } = res.locals;
   const plan = await makePlan(userId);
-  const { lessons, topics, scores, today, big, reviewed, bigReviews, wordDays, hasReview, quizzed } = plan;
+  const { lessons, topics, scores, level, today, big, reviewed, bigReviews, wordDays, hasReview, quizzed } = plan;
   // On the day of a big review nothing new has to be learned, also after it is done.
   const bigDone = big !== null && reviewed.includes(today) && !reviewed.some((day) => day >= big.saturday && day < today);
   const kind = bigDone ? big.kind : plan.kind;
   const isBig = kind !== "day";
-  const learnedToday = lessons.find((lesson) => lesson.days[0] === today);
-  const fresh = learnedToday ?? lessons.find((lesson) => lesson.id === findNext(lessons.map((one) => ({ ...one, due: false })), findLevel(scores)));
+  const learnedToday = lessons.find((lesson) => lesson.learnedOn === today);
+  const fresh = learnedToday ?? lessons.find((lesson) => lesson.id === findNext(lessons.map((one) => ({ ...one, due: false })), level));
   const topic = topicOfToday(topics);
   const ready = lessons.filter((lesson) => lesson.ready);
   const best = bestOf(scores);
@@ -61,12 +62,12 @@ export async function getToday(_req: Request, res: Response) {
     quiz: learnedToday && !quizzed.includes(learnedToday.id) ? { id: learnedToday.id, title: learnedToday.title } : null, // the quick check that still waits
     progress: {
       best: best && { id: best.id, total: totalOf(best), more: totalOf(best) - totalOf(scores[0]) },
-      level: scores.length ? findLevel(scores) : openLevel(lessons, scores),
+      level,
       lessons: ready.filter((lesson) => lesson.state !== "new").length,
       words: topics.reduce((sum, one) => sum + one.learned, 0),
       today,
       studied,
-      done: finishedDays(ready.map((lesson) => lesson.days[0] ?? null), topics.map((one) => one.doneOn), studied, bigReviews),
+      done: finishedDays(ready.map((lesson) => lesson.learnedOn), topics.map((one) => one.doneOn), studied, bigReviews),
     },
   });
 }

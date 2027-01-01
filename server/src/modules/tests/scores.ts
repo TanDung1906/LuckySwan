@@ -1,8 +1,5 @@
 import { db } from "../../database/pool.js";
-import type { Score } from "./best.js";
-
-/** shortcut: a straight line from 5 to 495, use the paper's own score table once we have one */
-export const estimateScore = (correct: number, total: number) => (total ? Math.max(5, Math.round(((correct / total) * 495) / 5) * 5) : 0);
+import { estimateScore, type Score } from "./best.js";
 
 /** Every exam the user finished for their certificate, the first one first. The id is the Reading half. */
 export async function getScores(userId: string): Promise<Score[]> {

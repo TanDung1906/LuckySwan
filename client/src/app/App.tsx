@@ -19,6 +19,7 @@ import { Users } from "../features/admin/pages/Users";
 import { Day } from "../features/learn/Day";
 import { Learn } from "../features/learn/Learn";
 import { Lesson } from "../features/learn/Lesson";
+import { ReviewOf } from "../features/learn/ReviewOf";
 import { WordsPath } from "../features/learn/WordsPath";
 import { WordsTopic } from "../features/learn/WordsTopic";
 import { About } from "../features/info/About";
@@ -27,6 +28,7 @@ import { Help } from "../features/info/Help";
 import { Privacy } from "../features/info/Privacy";
 import { Terms } from "../features/info/Terms";
 import { Attempt } from "../features/tests/pages/Attempt";
+import { LevelCheck } from "../features/tests/pages/LevelCheck";
 import { Tests } from "../features/tests/pages/Tests";
 import { useLanguage } from "../shared/language";
 import { Notices } from "../shared/components/Notices";
@@ -78,10 +80,12 @@ export function App() {
                 <Route path="/today" element={<Day />} />
                 <Route path="/learn" element={<Learn />} />
                 <Route path="/learn/:lessonId" element={<Lesson />} />
+                <Route path="/tests/review" element={<ReviewOf />} />
                 <Route path="/words" element={<WordsPath />} />
                 <Route path="/words/:number" element={<WordsTopic />} />
               </Route>
               <Route path="/tests" element={<Tests />} />
+              <Route path="/tests/level" element={<LevelCheck />} />
               <Route path="/tests/:attemptId" element={<Attempt />} />
               <Route path="/placement-test" element={<Navigate to="/tests" replace />} />
               <Route path="/progress" element={<Navigate to="/" replace />} />

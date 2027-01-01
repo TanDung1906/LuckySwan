@@ -1,12 +1,19 @@
 import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
 import { storage } from "../../shared/storage.js";
-import { type Candidate, chooseQuiz } from "./choose-quiz.js";
-import { explain, grade, idOf, QUESTION, type Row, withoutAnswer } from "./lessons.js";
+import { type Candidate, chooseQuiz, chooseReview, type Item } from "./choose-quiz.js";
+import { explain, findLessons, grade, idOf, QUESTION, type Row, withoutAnswer } from "./lessons.js";
 import { afterReview } from "./memory.js";
+import { FIELDS, findTopics } from "./words.js";
 
 const KNOWN = 2; // right on two different days, then a missed question does not come back
 const TODAY = "(now() AT TIME ZONE timezone)::date";
+
+/** SQL: 0 for a question this user never saw, 1 when it was wrong last time, 2 when it was right. */
+const RANK = `coalesce(
+  (SELECT CASE WHEN coalesce(is_correct, is_right) THEN 2 ELSE 1 END FROM answers JOIN attempts ON attempts.id = attempt_id LEFT JOIN options ON options.id = option_id
+   WHERE answers.question_id = questions.id AND attempts.user_id = $1 ORDER BY answers.id DESC LIMIT 1),
+  (SELECT 2 FROM quiz_questions JOIN quizzes ON quizzes.id = quiz_id WHERE quiz_questions.question_id = questions.id AND quizzes.user_id = $1 LIMIT 1), 0)`;
 
 /** Questions for a check after this lesson, or the missed ones that are due when there is no lesson.
  * What the learner never saw comes first, then what went wrong last time. */
@@ -17,20 +24,27 @@ async function findQuestions(userId: string, lessonId: number | null) {
        LEFT JOIN missed_questions ON missed_questions.user_id = profiles.user_id AND question_id = questions.id
      WHERE profiles.user_id = $1 AND status = 'reviewed'
        AND (due_on <= ${TODAY} OR lesson_id = $2 OR ($2::int IS NOT NULL AND lesson_id IN (SELECT lesson_id FROM attempts WHERE user_id = $1 AND submitted_at IS NOT NULL)))
-     ORDER BY coalesce(
-         (SELECT CASE WHEN coalesce(is_correct, is_right) THEN 2 ELSE 1 END FROM answers JOIN attempts ON attempts.id = attempt_id LEFT JOIN options ON options.id = option_id
-          WHERE answers.question_id = questions.id AND attempts.user_id = $1 ORDER BY answers.id DESC LIMIT 1),
-         (SELECT 2 FROM quiz_questions JOIN quizzes ON quizzes.id = quiz_id WHERE quiz_questions.question_id = questions.id AND quizzes.user_id = $1 LIMIT 1), 0),
-       random()`,
+     ORDER BY ${RANK}, random()`,
     [userId, lessonId],
   );
   return chooseQuiz(rows);
 }
 
-async function findOpen(userId: string, lessonId: number | null) {
-  const { rows } = await db.query<{ id: string }>("SELECT id FROM quizzes WHERE user_id = $1 AND lesson_id IS NOT DISTINCT FROM $2 AND finished_at IS NULL", [userId, lessonId]);
+type Kind = "lesson" | "missed" | "chosen";
+
+async function findOpen(userId: string, kind: Kind, lessonId: number | null) {
+  const { rows } = await db.query<{ id: string }>("SELECT id FROM quizzes WHERE user_id = $1 AND kind = $2 AND lesson_id IS NOT DISTINCT FROM $3 AND finished_at IS NULL", [userId, kind, lessonId]);
   return rows[0]?.id;
 }
+
+/** A double click must not start two. */
+const insertQuiz = (userId: string, kind: Kind, lessonId: number | null, ids: string[]) => db.query(
+  `WITH quiz AS (INSERT INTO quizzes (user_id, kind, lesson_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING id)
+   INSERT INTO quiz_questions (quiz_id, question_id, position) SELECT quiz.id, one.id, one.position FROM quiz, unnest($4::bigint[]) WITH ORDINALITY AS one (id, position)`,
+  [userId, kind, lessonId, ids],
+);
+
+const readQuiz = async (userId: string, id: string) => ({ id, questions: (await getQuestions(userId, id)).map(withoutAnswer) });
 
 type QuizRow = Row & { lessonId: number; title: string };
 
@@ -48,19 +62,69 @@ async function getQuestions(userId: string, quizId: string | number) {
 
 /** Starts a check, or goes on with the open one. Null when there is nothing to ask. */
 export async function openQuiz(userId: string, lessonId: number | null) {
-  if (!(await findOpen(userId, lessonId))) {
+  const kind = lessonId === null ? "missed" : "lesson";
+  if (!(await findOpen(userId, kind, lessonId))) {
     const ids = await findQuestions(userId, lessonId);
-    // A double click must not start two.
-    if (ids.length) {
-      await db.query(
-        `WITH quiz AS (INSERT INTO quizzes (user_id, lesson_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id)
-         INSERT INTO quiz_questions (quiz_id, question_id, position) SELECT quiz.id, one.id, one.position FROM quiz, unnest($3::bigint[]) WITH ORDINALITY AS one (id, position)`,
-        [userId, lessonId, ids],
-      );
-    }
+    if (ids.length) await insertQuiz(userId, kind, lessonId, ids);
   }
-  const id = await findOpen(userId, lessonId);
-  return id ? { id, questions: (await getQuestions(userId, id)).map(withoutAnswer) } : null;
+  const id = await findOpen(userId, kind, lessonId);
+  return id ? readQuiz(userId, id) : null;
+}
+
+/** The lessons and topics of words the learner can review: only what was learned, and which of it is weak. */
+async function findLearned(userId: string) {
+  const [lessons, topics, { rows }] = await Promise.all([
+    findLessons(userId),
+    findTopics(userId),
+    db.query<{ id: number; count: number; missed: boolean }>(
+      `SELECT lesson_id AS id, count(*)::int AS count, coalesce(bool_or(due_on IS NOT NULL), false) AS missed
+       FROM questions LEFT JOIN missed_questions ON question_id = questions.id AND user_id = $1 WHERE lesson_id IS NOT NULL AND status = 'reviewed' GROUP BY lesson_id`,
+      [userId],
+    ),
+  ]);
+  const questions = new Map(rows.map((row) => [row.id, row]));
+  return {
+    lessons: lessons.filter((lesson) => lesson.ready && lesson.days.length > 0).map(({ id, title, state }) => ({ id, title, isWeak: state !== "known" || questions.get(id)!.missed, count: questions.get(id)!.count })),
+    topics: topics.filter((topic) => topic.learned > 0).map(({ number, topic, learned, known }) => ({ number, topic, isWeak: known < learned, count: learned })),
+  };
+}
+
+export async function getLearned(_req: Request, res: Response) {
+  res.json(await findLearned(res.locals.userId));
+}
+
+/** Starts a review of the parts the learner chose. The last one that was not finished makes place for it. */
+export async function startReviewOf(req: Request, res: Response) {
+  const { userId } = res.locals;
+  const { lessons, topics, size } = req.body ?? {};
+  const isList = (list: unknown): list is number[] => Array.isArray(list) && list.length <= 500 && list.every(Number.isInteger);
+  if (!isList(lessons) || !isList(topics) || ![10, 20, 30].includes(size)) {
+    res.status(400).json({ error: "Choose what to review" });
+    return;
+  }
+  const learned = await findLearned(userId);
+  const [{ rows: questions }, { rows: words }] = await Promise.all([
+    db.query<Item>(
+      `SELECT 'lesson ' || lesson_id AS from, questions.id, passage_id AS "passageId" FROM questions WHERE lesson_id = ANY($2::int[]) AND status = 'reviewed' ORDER BY ${RANK}, random()`,
+      [userId, learned.lessons.filter((one) => lessons.includes(one.id)).map((one) => one.id)],
+    ),
+    db.query<Item & Record<string, unknown>>(
+      `SELECT 'words ' || topic AS from, NULL AS "passageId", ${FIELDS} FROM user_words JOIN words ON words.id = word_id JOIN profiles USING (user_id, certificate_id)
+       WHERE user_id = $1 AND topic = ANY($2::text[]) AND NOT is_hidden AND learned_on IS NOT NULL ORDER BY is_known, step, random()`,
+      [userId, learned.topics.filter((one) => topics.includes(one.number)).map((one) => one.topic)],
+    ),
+  ]);
+  const chosen = chooseReview<Item>([...questions, ...words], size);
+  if (!chosen.length) {
+    res.status(400).json({ error: "Choose what to review" });
+    return;
+  }
+  const isWord = (item: Item) => item.from.startsWith("words ");
+  const ids = chosen.filter((item) => !isWord(item)).map((item) => item.id);
+  await db.query("DELETE FROM quizzes WHERE user_id = $1 AND kind = 'chosen' AND finished_at IS NULL", [userId]);
+  if (ids.length) await insertQuiz(userId, "chosen", null, ids);
+  const id = await findOpen(userId, "chosen", null);
+  res.json({ quiz: id ? await readQuiz(userId, id) : null, words: chosen.filter(isWord).map(({ from, passageId, ...word }) => word) });
 }
 
 /** The check of a lesson comes once a day, after its practice. */

@@ -1,4 +1,4 @@
-import type { State } from "./types";
+import type { State } from "../../shared/components/Lily";
 
 export type Word = { id: number; topic: string; word: string; kind: string; sound: string; meaning: string; example: string; translation: string };
 export type Topic = { number: number; topic: string; total: number; learned: number; known: number; isToday: boolean };

@@ -11,8 +11,8 @@ function English() {
       <h1>Help</h1>
       <p className="lead">Short answers to common questions.</p>
       <details>
-        <summary>Is my score an official TOEIC score?</summary>
-        <p>No. It is our estimate from your correct answers. Only a real TOEIC test gives you an official score.</p>
+        <summary>Is my score an official score?</summary>
+        <p>No. It is our estimate from your correct answers. Only the real exam gives you an official score.</p>
       </details>
       <details>
         <summary>What do the flowers in Learn mean?</summary>
@@ -28,11 +28,15 @@ function English() {
       </details>
       <details>
         <summary>I closed the page during a test. Is my work lost?</summary>
-        <p>No. Every answer is saved at once. Open <Link to="/tests">Tests</Link> and go on. The clock of Reading does not stop while you are away.</p>
+        <p>No. Every answer is saved at once. Open <Link to="/tests">Tests</Link> and go on. The short level test has no clock. In a full test, the clock of Reading does not stop while you are away.</p>
+      </details>
+      <details>
+        <summary>Why does the full test fill my screen?</summary>
+        <p>It works like the real exam, so you stay on one screen until the end. Leaving it, or using copy and paste, gives a warning. The third time your test is handed in, and what you answered is marked. If the page closes by accident, the first time does not count. A test is open on one device at a time.</p>
       </details>
       <details>
         <summary>Can I take a test again?</summary>
-        <p>Yes, as often as you like. Each time you get other papers, until you have seen them all.</p>
+        <p>Yes, as often as you like. Each time you get other papers, until you have seen them all. The level test has 3 tries a day, with new questions. An empty paper gives a warning, and the second one closes the test for 3 days. You never lose a level.</p>
       </details>
       <details>
         <summary>The code did not come to my email.</summary>
@@ -54,8 +58,8 @@ function Vietnamese() {
       <h1>Trợ giúp</h1>
       <p className="lead">Trả lời ngắn cho những câu hay gặp.</p>
       <details>
-        <summary>Điểm ở đây có phải điểm TOEIC chính thức không?</summary>
-        <p>Không. Đây là điểm ước tính từ số câu bạn làm đúng. Chỉ bài thi TOEIC thật mới cho điểm chính thức.</p>
+        <summary>Điểm ở đây có phải điểm chính thức không?</summary>
+        <p>Không. Đây là điểm ước tính từ số câu bạn làm đúng. Chỉ kỳ thi thật mới cho điểm chính thức.</p>
       </details>
       <details>
         <summary>Những bông hoa trong Bài học nghĩa là gì?</summary>
@@ -71,11 +75,15 @@ function Vietnamese() {
       </details>
       <details>
         <summary>Mình lỡ đóng trang khi đang làm bài thi. Có mất bài không?</summary>
-        <p>Không. Câu trả lời nào cũng được lưu ngay. Bạn mở <Link to="/tests">Thi thử</Link> rồi làm tiếp. Riêng đồng hồ của phần Reading vẫn chạy khi bạn đi vắng.</p>
+        <p>Không. Câu trả lời nào cũng được lưu ngay. Bạn mở <Link to="/tests">Thi thử</Link> rồi làm tiếp. Bài tìm mức và bài thi lên cấp không tính giờ. Riêng thi thử đầy đủ thì đồng hồ Reading vẫn chạy khi bạn đi vắng.</p>
+      </details>
+      <details>
+        <summary>Sao thi thử đầy đủ lại hiện toàn màn hình?</summary>
+        <p>Để giống thi thật, bạn ở nguyên một màn hình đến hết bài. Rời màn hình hoặc dùng copy, dán sẽ bị nhắc. Đến lần thứ ba thì bài tự nộp, các câu đã làm vẫn được chấm. Lỡ đóng trang thì lần đầu được bỏ qua. Mỗi bài chỉ mở trên một máy.</p>
       </details>
       <details>
         <summary>Mình thi thử lại được không?</summary>
-        <p>Được, bao nhiêu lần cũng được. Mỗi lần là một đề khác, cho đến khi bạn làm hết các đề.</p>
+        <p>Được, bao nhiêu lần cũng được. Mỗi lần là một đề khác, cho đến khi bạn làm hết các đề. Bài tìm mức và bài thi lên cấp làm được 3 lần mỗi ngày, câu hỏi luôn mới. Nộp giấy trắng lần đầu sẽ bị cảnh báo, lần hai thì bị khoá 3 ngày. Bạn không bao giờ bị tụt cấp.</p>
       </details>
       <details>
         <summary>Mình không nhận được mã trong email.</summary>

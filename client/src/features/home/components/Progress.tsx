@@ -2,14 +2,14 @@ import { Link } from "react-router";
 import { DucklingFromSide } from "../../../shared/components/Cygnet";
 import { Egg } from "../../../shared/components/Egg";
 import { t, type Text } from "../../../shared/language";
+import { nextStop } from "../../../shared/marks";
 import { levels } from "../../../shared/stages";
 import type { Today } from "../../../shared/today";
-import { nextStop } from "../growth";
 
 const days: Text[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** On the sand: today, this week and the level. It counts small things only, never how much the whole course has left. */
-export function Progress({ progress, tasks }: { progress: Today["progress"]; tasks: { title: string; done?: boolean; note?: string }[] }) {
+export function Progress({ progress, tasks, testDone }: { testDone: boolean; progress: Today["progress"]; tasks: { title: string; done?: boolean; note?: string }[] }) {
   const { best, level, lessons, words, today, studied, done } = progress;
   const monday = today - ((today + 5) % 7);
   const thisWeek = studied.filter((day) => day >= monday).length;
@@ -51,7 +51,7 @@ export function Progress({ progress, tasks }: { progress: Today["progress"]; tas
           <p>
             {best && <><Link to={`/tests/${best.id}`}>{t("{n} points", { n: best.total })}</Link>{best.more > 0 && t(", {n} more than your first test", { n: best.more })}. </>}
             {stop && `${t("Next stop: {n}", { n: stop })}.`}
-            {!best && <Link className="button small" to="/tests">{t("Take a test")}</Link>}
+            {!best && <Link className="button small" to={testDone ? "/tests" : "/tests/level"}>{t("Take a test")}</Link>}
           </p>
           {studied.length > 0 && <p>{t("Learned so far:")} <Link to="/words">{t("{n} words", { n: words })}</Link>, <Link to="/learn">{t("{n} lessons", { n: lessons })}</Link>.</p>}
         </div>

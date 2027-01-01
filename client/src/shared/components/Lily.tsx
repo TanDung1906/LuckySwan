@@ -1,4 +1,4 @@
-import type { State } from "./types";
+export type State = "new" | "once" | "known"; // an empty leaf, a bud, a flower
 
 const PETAL = "M32 33C23 25 26 12 32 5C38 12 41 25 32 33Z";
 const flower: [number, string][] = [[-68, "#d64a7a"], [68, "#d64a7a"], [-38, "#f28bac"], [38, "#f28bac"], [0, "#ffd0dd"]];

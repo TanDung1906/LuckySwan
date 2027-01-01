@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { db } from "../../database/pool.js";
 import { storage } from "../../shared/storage.js";
-import { bestOf, totalOf, type Score } from "../tests/best.js";
+import { bestOf, levelOf, totalOf, type Score } from "../tests/best.js";
 import { getScores } from "../tests/scores.js";
 import { choosePractice, type Kind } from "./choose.js";
 import { isAccepted } from "./grade.js";
@@ -11,7 +11,7 @@ const GOOD = 0.8;
 const READY = "body IS NOT NULL AND EXISTS (SELECT FROM questions WHERE lesson_id = lessons.id AND status = 'reviewed')"; // written, with something to practice
 
 type Lesson = { id: number; level: number; stage: number; group: string; title: string; ready: boolean };
-type Known = Lesson & Memory & { days: number[] }; // days it was practiced on, the first one first
+type Known = Lesson & Memory & { days: number[]; learnedOn: number | null }; // days it was practiced on, the first one first, and the day it first went well
 type Work = { attemptId: string; lessonId: number; size: number | null };
 
 /** Every lesson of the user's certificate, in order, with how well the user knows it. */
@@ -27,7 +27,7 @@ export async function findLessons(userId: string): Promise<Known[]> {
      FROM profiles JOIN lessons USING (certificate_id) WHERE user_id = $1 ORDER BY stage, position`,
     [userId, GOOD],
   );
-  return rows.map(({ tries, today, ...lesson }) => ({ ...lesson, ...remember(tries ?? [], today), days: (tries ?? []).map((one) => one.day) }));
+  return rows.map(({ tries, today, ...lesson }) => ({ ...lesson, ...remember(tries ?? [], today), days: (tries ?? []).map((one) => one.day), learnedOn: tries?.find((one) => one.passed)?.day ?? null }));
 }
 
 /** What the user is about to forget comes first, then something new of the same level, then of a harder one. */
@@ -40,27 +40,52 @@ export function findNext(lessons: (Lesson & Memory)[], level: number) {
 /** The level that fits the best of the last exams. Without one it is the first. */
 export function findLevel(scores: Score[]) {
   const best = bestOf(scores);
-  const total = best ? totalOf(best) : 0;
-  return total < 300 ? 1 : total < 500 ? 2 : total < 700 ? 3 : 4;
+  return best ? levelOf(totalOf(best)) : 1;
 }
 
-/** Without a score the levels open one by one: the next one when every lesson of the last is learned. */
-export function openLevel(lessons: Pick<Known, "ready" | "state" | "level">[], scores: Score[]) {
-  return scores.length ? 4 : Math.min(4, ...lessons.filter((lesson) => lesson.ready && lesson.state === "new").map((lesson) => lesson.level));
+/** The level that fits, and the highest one that is open. The best full test ever and the short test say where to begin,
+ * and the next level opens when every lesson of the last is learned. What was open stays open after a worse test. */
+export function findPlace(lessons: Pick<Known, "ready" | "state" | "level">[], scores: Score[], start: number | null) {
+  const from = Math.max(start ?? 1, ...scores.map((score) => levelOf(totalOf(score))));
+  const open = Math.min(4, ...lessons.filter((lesson) => lesson.ready && lesson.state === "new" && lesson.level >= from).map((lesson) => lesson.level));
+  return { fits: scores.length ? findLevel(scores) : open, open };
+}
+
+/** Whether every lesson from the learner's own level up is learned. Then only full tests are left. */
+export function isAllLearned(lessons: Pick<Known, "ready" | "state" | "level">[], scores: Score[], start: number | null) {
+  const own = lessons.filter((lesson) => lesson.ready && lesson.level >= (scores.length ? findLevel(scores) : start ?? 1));
+  return own.length > 0 && own.every((lesson) => lesson.state !== "new");
+}
+
+/** The level the short test found for this certificate. */
+export async function getStart(userId: string) {
+  const { rows } = await db.query<{ start: number | null }>("SELECT start_level AS start FROM profiles WHERE user_id = $1 AND skipped_test_of = certificate_id", [userId]);
+  return rows[0]?.start ?? null;
+}
+
+/** Whether the learner can open this lesson. One they practiced before never closes. */
+async function isOpen(userId: string, lessonId: number) {
+  const [lessons, scores, start] = await Promise.all([findLessons(userId), getScores(userId), getStart(userId)]);
+  const lesson = lessons.find((one) => one.id === lessonId);
+  return !lesson || lesson.days.length > 0 || lesson.level <= findPlace(lessons, scores, start).open; // one that is not there gets its own error
 }
 
 /** The learner can look at another level than the one that fits, when it is open. */
 export async function getLessons(req: Request, res: Response) {
-  const [lessons, scores] = await Promise.all([findLessons(res.locals.userId), getScores(res.locals.userId)]);
-  const open = openLevel(lessons, scores);
-  const fits = scores.length ? findLevel(scores) : open;
+  const { userId } = res.locals;
+  const [lessons, scores, start] = await Promise.all([findLessons(userId), getScores(userId), getStart(userId)]);
+  const { fits, open } = findPlace(lessons, scores, start);
   const level = /^[1-4]$/.test(String(req.query.level)) ? Math.min(Number(req.query.level), open) : fits;
-  res.json({ lessons: lessons.map(({ days, ...lesson }) => lesson), level, open, next: findNext(lessons, level) });
+  res.json({ lessons: lessons.map(({ days, learnedOn, ...lesson }) => lesson), level, open, next: findNext(lessons, level) });
 }
 
 export const idOf = (req: Request) => (/^\d{1,9}$/.test(String(req.params.id)) ? Number(req.params.id) : 0);
 
 export async function getLesson(req: Request, res: Response) {
+  if (!(await isOpen(res.locals.userId, idOf(req)))) {
+    res.status(403).json({ error: "This level is still locked" });
+    return;
+  }
   const { rows } = await db.query(
     `SELECT id, title, body FROM lessons JOIN profiles USING (certificate_id)
      WHERE id = $1 AND user_id = $2 AND ${READY}`,
@@ -83,12 +108,13 @@ export type Row = {
   text: string | null;
   hasAudio: boolean;
   hasPicture: boolean;
+  hasMistake: boolean;
 };
 
 /** What a page needs to show and grade a question. */
-export const QUESTION = `questions.id, parts.name AS part, kind, prompt, accepted, explanation,
+export const QUESTION = `questions.id, parts.name AS part, questions.kind, prompt, accepted, explanation,
   coalesce((SELECT json_agg(json_build_object('label', label, 'content', content, 'correct', is_correct) ORDER BY label) FROM options WHERE question_id = questions.id), '[]') AS choices,
-  passage_id AS "passageId", passages.content AS text, passages.audio_path IS NOT NULL AS "hasAudio", passages.image_path IS NOT NULL AS "hasPicture"`;
+  passage_id AS "passageId", passages.content AS text, passages.audio_path IS NOT NULL AS "hasAudio", passages.image_path IS NOT NULL AS "hasPicture", has_mistake AS "hasMistake"`;
 
 /** The questions of one practice: those the user has seen least come first. The same ones come back after a refresh. */
 async function getQuestions({ attemptId, lessonId, size }: Work, userId: string) {
@@ -112,6 +138,7 @@ export const withoutAnswer = (row: Row) => ({
   id: row.id,
   kind: row.kind,
   prompt: onlyHeard(row) ? null : row.prompt,
+  hasMistake: row.hasMistake,
   answered: row.isRight,
   choices: row.choices.map(({ label, content }) => ({ label, content: onlyHeard(row) ? null : content })),
   passage: row.passageId && { id: row.passageId, text: row.hasAudio ? null : row.text, hasAudio: row.hasAudio, hasPicture: row.hasPicture },
@@ -158,6 +185,10 @@ export async function openPractice(userId: string, lessonId: number, size: numbe
 }
 
 export async function startPractice(req: Request, res: Response) {
+  if (!(await isOpen(res.locals.userId, idOf(req)))) {
+    res.status(403).json({ error: "This level is still locked" });
+    return;
+  }
   const questions = await openPractice(res.locals.userId, idOf(req));
   if (questions) res.json({ questions });
   else res.status(409).json({ error: "This practice is over. Start again." });
@@ -203,7 +234,8 @@ export async function finishPractice(req: Request, res: Response) {
   }
   await db.query("UPDATE attempts SET submitted_at = now() WHERE id = $1 AND submitted_at IS NULL", [work.attemptId]);
   const right = questions.filter((question) => question.isRight).length;
-  const lessons = await findLessons(res.locals.userId);
+  const { userId } = res.locals;
+  const [lessons, scores, start] = await Promise.all([findLessons(userId), getScores(userId), getStart(userId)]);
   const lesson = lessons.find((one) => one.id === work.lessonId);
-  res.json({ right, total: questions.length, passed: right >= GOOD * questions.length, state: lesson?.state, next: findNext(lessons, lesson?.level ?? 1) });
+  res.json({ right, total: questions.length, passed: right >= GOOD * questions.length, state: lesson?.state, next: findNext(lessons, Math.min(lesson?.level ?? 1, findPlace(lessons, scores, start).open)) });
 }

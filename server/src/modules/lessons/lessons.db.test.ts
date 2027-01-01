@@ -75,6 +75,10 @@ describe("lessons with a real database", { skip: !databaseUrl && "TEST_DATABASE_
     lesson = lessons.find((one) => one.title === "Because or because of")!.id;
     assert.equal(data.level, 1); // no score yet
     assert.equal(data.next, ready[0].id);
+    assert.equal((await send("?level=4", mai)).data.level, 1, "an empty exam opens nothing");
+    assert.equal((await send(`/${lesson}`, mai)).status, 403, "it is of level 2");
+    assert.equal((await send(`/${lesson}/start`, mai, {})).status, 403);
+    await db.query("UPDATE profiles SET start_level = 4, skipped_test_of = certificate_id FROM users WHERE users.id = user_id AND email LIKE $1", [`%.${run}@lessons.test`]);
     const last = (await send("?level=4", mai)).data;
     assert.equal(lessons.find((one) => one.id === last.next)?.level, 4);
 

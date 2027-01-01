@@ -2,7 +2,7 @@ import { Router } from "express";
 import { requireTest, requireUser } from "../../shared/current-user.js";
 import { answerPractice, finishPractice, getLesson, getLessons, sendMedia, startPractice } from "./lessons.js";
 import { countLessons, getLessonQuestions, saveLessonQuestion, setHidden } from "./manage.js";
-import { answerQuiz, finishQuiz, sendQuizMedia, startQuiz } from "./quiz.js";
+import { answerQuiz, finishQuiz, getLearned, sendQuizMedia, startQuiz, startReviewOf } from "./quiz.js";
 import { finishReview, getToday, startReview } from "./today.js";
 import { answerWord, findWords, getTopic, getWords, saveAccent, sendSound } from "./words.js";
 
@@ -21,6 +21,8 @@ lessonsRoutes.get("/:id/picture/:passageId", sendMedia("image"));
 export const quizzesRoutes = Router();
 
 quizzesRoutes.use(requireUser, requireTest);
+quizzesRoutes.get("/learned", getLearned);
+quizzesRoutes.post("/review", startReviewOf);
 quizzesRoutes.post("/:id/answer", answerQuiz);
 quizzesRoutes.post("/:id/finish", finishQuiz);
 quizzesRoutes.get("/:id/audio/:passageId", sendQuizMedia("audio"));

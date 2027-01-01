@@ -7,9 +7,9 @@ const white = { ...down, fill: "#fff", stroke: "#f2a3b8" } as const;
 const orange = { ...down, fill: "#f7923a", stroke: "#dd7420" } as const;
 
 /** From the front, for pop-ups, notices and the chat. A sleepy one sits down. Always put text next to it. */
-export function Cygnet({ sleepy }: { sleepy?: boolean }) {
+export function Cygnet({ sleepy, headphones }: { sleepy?: boolean; headphones?: boolean }) {
   return (
-    <svg className="cygnet" viewBox="0 0 212 220" aria-hidden="true">
+    <svg className="cygnet" viewBox="0 0 216 220" aria-hidden="true">
       {!sleepy && (
         <g className="feet">
           <path {...orange} d="M65 212C65 202 74 199 80 199S95 202 95 212C91 216 87 214 86 213C83 217 77 217 74 213C73 214 69 216 65 212Z" />
@@ -30,9 +30,19 @@ export function Cygnet({ sleepy }: { sleepy?: boolean }) {
         <ellipse cx="146" cy="114" rx="11" ry="7" fill="#ffa9b8" />
         <path {...orange} fill="#c9571c" strokeWidth="2" d="M89 109Q100 127 111 109Z" />
         <path {...orange} d="M86 107C90 100 96 99 100 99S110 100 114 107C109 113 91 113 86 107Z" />
+        {headphones && <Headphones />}
         <path {...down} className="hand" d="M60 146C44 149 36 162 39 175C51 176 63 168 66 156Z" />
       </g>
     </svg>
+  );
+}
+
+function Headphones() {
+  return (
+    <g strokeLinecap="round">
+      <path d="M31 92C28 6 172 6 169 92" fill="none" stroke="#a11d4b" strokeWidth="10" />
+      {[18, 154].map((x) => <rect key={x} x={x} y="74" width="28" height="44" rx="13" fill="#c2255c" stroke="#a11d4b" strokeWidth="3" />)}
+    </g>
   );
 }
 

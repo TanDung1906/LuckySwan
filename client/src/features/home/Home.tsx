@@ -3,10 +3,10 @@ import { Link, useOutletContext } from "react-router";
 import { EnglishName } from "../../shared/components/EnglishName";
 import { post } from "../../shared/api";
 import { useAsk } from "../../shared/components/use-ask";
-import { notify } from "../../shared/notify";
+import { skipTest } from "../../shared/skip-test";
 import { reviewNames, type Today } from "../../shared/today";
 import type { UserContext } from "../../shared/user";
-import lake from "./assets/lake.svg";
+import lake from "../../shared/assets/lake.svg";
 import { cheerOf } from "./cheer";
 import { ChooseCertificate } from "./components/ChooseCertificate";
 import { Journey } from "./components/Journey";
@@ -40,25 +40,21 @@ export function Home() {
   }, [canLearn]);
 
   async function skip() {
-    if (!(await ask({ title: t("Start from the beginning?"), text: t("You begin with the first lesson for beginners. Higher levels open when you finish a level or take a test."), action: t("Start") }))) return;
-    const { status } = await post("/api/tests/skip", {});
-    if (status !== 204) return notify(t("We could not save this. Try again."), "error");
-    setUser({ ...user, canLearn: true });
-    notify(t("Learn and Words are open. You can take a test at any time."));
+    if (await skipTest(ask)) setUser({ ...user, canLearn: true });
   }
 
   const learning = Boolean(certificate) && canLearn;
   const tasks = learning && today ? planOf(today) : [];
   const steps: Step[] = [
-    { title: t("Choose a certificate"), detail: certificate ?? t("TOEIC first, IELTS later."), done: Boolean(certificate), action: certificate && <button type="button" className="small" onClick={() => setChoosing(true)}>{t("Change")}</button> },
-    { title: t("Find your level"), detail: t("Take a full test, or skip it and start from zero.") },
+    { title: t("Choose a certificate"), detail: certificate ?? t("The exam you want to take."), done: Boolean(certificate), action: certificate && <button type="button" className="small" onClick={() => setChoosing(true)}>{t("Change")}</button> },
+    { title: t("Find your level"), detail: t("Take a short test, or skip it and start from zero.") },
     { title: t("Study every day"), detail: t("Old lessons, new words and one new lesson.") },
     { title: t("Test yourself again"), detail: t("See how far you have come.") },
   ];
   const next = (learning ? tasks : steps).findIndex((step) => !step.done);
   const growth = today ? growthOf(today.progress) : { stage: 0, walk: 0, swim: 0 };
   const before = useSeen(today || !learning ? growth : null);
-  const cheer = today ? cheerOf(today.progress) : { text: "I grow when you learn. At 850 points I become a swan!" as const, run: 0 };
+  const cheer = today ? cheerOf(today.progress) : { text: "I grow when you learn. One day I become a swan!" as const, run: 0 };
 
   return (
     <>
@@ -90,8 +86,8 @@ export function Home() {
               ) : certificate ? (
                 <>
                   <h1>{t("Find your {certificate} level", { certificate })}</h1>
-                  <p>{t("Take a full test, or start from the first lesson.")}</p>
-                  <Link className="button main" to="/tests">{t("Take the test")}</Link>
+                  <p>{t("Take a short test of 15 to 20 minutes, or start from the first lesson.")}</p>
+                  <Link className="button main" to="/tests/level">{t("Take the test")}</Link>
                   <button type="button" onClick={skip}>{t("Skip the test")}</button>
                 </>
               ) : (
@@ -106,7 +102,7 @@ export function Home() {
           </div>
         </div>
         {!learning && <div className="sand"><div className="wrap"><Steps title={t("Your path")} steps={steps} next={next} /></div></div>}
-        {learning && today && <Progress progress={today.progress} tasks={tasks} />}
+        {learning && today && <Progress progress={today.progress} tasks={tasks} testDone={user.testDone} />}
       </main>
       {choosing && (
         <ChooseCertificate

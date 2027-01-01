@@ -43,3 +43,6 @@ export const tName = (name: string) => (language === "vi" && names[name]) || nam
 
 /** What a name means in Vietnamese, for names that stay in English, such as the topics of words. */
 export const meaningOf = (name: string): string | undefined => names[name];
+
+/** A day like 2027-01-31, the way people write it. */
+export const showDay = (day: string) => new Date(`${day}T00:00`).toLocaleDateString(getLanguage() === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "long" });

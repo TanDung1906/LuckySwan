@@ -11,7 +11,7 @@ export const levels: { name: Text; score: Text; about: Text }[] = [
 /** The way to the exam, from design/lo-trinh-toeic.md. A stage without lessons can send the learner to another page. */
 export const stages: { name: Text; about: Text; link?: { to: string; text: Text } }[] = [
   { name: "Basics", about: "Know this already?" },
-  { name: "First test", about: "Take a real test first. Then you know where you stand.", link: { to: "/tests", text: "Tests" } },
+  { name: "First test", about: "Take a short test first. Then you know where you stand.", link: { to: "/tests/level", text: "Tests" } },
   { name: "Find the gaps", about: "See why each answer was wrong, and what to learn first. We are still making this." },
   { name: "Grammar", about: "Move on when every lesson here has a flower." },
   { name: "Sounds", about: "Move on when you can read a new word from its sound signs." },

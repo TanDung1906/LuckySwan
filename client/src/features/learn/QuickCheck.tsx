@@ -35,15 +35,15 @@ export function QuickCheck({ lessonId, onEnd }: { lessonId: number; onEnd: (resu
 }
 
 /** How the check went: right answers, and what to look at again. Every check hatches an egg, also a bad one. */
-export function Checked({ result: { right, total, again } }: { result: CheckResult }) {
+export function Checked({ result: { right, total, again, topics = [] } }: { result: CheckResult }) {
   return (
     <>
       <Hatch />
       <h1 ref={(title) => title?.focus({ preventScroll: true })} tabIndex={-1}>{t("{n}/{all} right", { n: right, all: total })}</h1>
-      {again.length === 0 ? <p>{t("You remember all of it.")}</p> : (
+      {again.length + topics.length === 0 ? <p>{t("You remember all of it.")}</p> : (
         <>
           <p>{t("We ask what you missed again tomorrow. To look at again:")}</p>
-          <div className="again">{again.map(({ id, title }) => <Link key={id} className="button small" to={`/learn/${id}`}>{tName(title)}</Link>)}</div>
+          <div className="again">{again.map(({ id, title }) => <Link key={id} className="button small" to={`/learn/${id}`}>{tName(title)}</Link>)}{topics.map(({ number, topic }) => <Link key={topic} className="button small" to={`/words/${number}`} lang="en">{topic}</Link>)}</div>
         </>
       )}
     </>

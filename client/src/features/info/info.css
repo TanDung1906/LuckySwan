@@ -4,7 +4,28 @@
 .info h2 { margin: 36px 0 8px; }
 .info ul { display: grid; gap: 8px; padding-left: 22px; }
 .info .button { margin-top: 32px; }
-.info-duck { display: block; width: 150px; margin-top: 28px; }
+.about-top { background: url("../../shared/assets/lake.svg") 60% bottom / cover; }
+.about-top > .wrap { display: flex; flex-direction: column; justify-content: space-between; min-height: 480px; padding-block: 44px 32px; }
+.about-top p { max-width: 640px; margin-top: 12px; font-size: 18px; text-wrap: pretty; }
+.about-birds { display: flex; align-items: flex-end; justify-content: flex-end; gap: 32px; margin-top: -120px; }
+.about-birds > * { flex: none; }
+.about-birds > :nth-child(1) { width: 72px; }
+.about-birds > :nth-child(2) { width: 150px; }
+.about-birds > :nth-child(3) { width: 290px; }
+.about-text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 72px; padding-block: 52px 72px; }
+.about-text h2 { margin-bottom: 8px; }
+.about-text p + p { margin-top: 12px; }
+.about-text ul { display: grid; gap: 8px; padding-left: 22px; }
+.about-text .button { margin-top: 24px; }
+@media (max-width: 960px) {
+  .about-top { background: #fff3f6 url("../../shared/assets/lake.svg") 66% bottom / auto 260px no-repeat; }
+  .about-top > .wrap { gap: 40px; min-height: 0; padding-block: 28px 20px; }
+  .about-birds { justify-content: center; gap: 16px; margin: 0; }
+  .about-birds > :nth-child(1) { width: min(13%, 58px); }
+  .about-birds > :nth-child(2) { width: min(26%, 120px); }
+  .about-birds > :nth-child(3) { width: min(42%, 200px); }
+  .about-text { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 36px 56px; }
+}
 .info details { border-bottom: 1px solid #f7c4d2; }
 .info .lead + details { margin-top: 28px; border-top: 1px solid #f7c4d2; }
 .info summary { padding: 18px 0; font-weight: 500; cursor: pointer; }

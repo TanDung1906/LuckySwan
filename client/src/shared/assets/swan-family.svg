@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="530" height="270" viewBox="0 478 530 270">
 <style>
+/* swan-family.svg#alone shows only the big one. */
+#alone:target ~ .small { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .bob { animation: bob 4.5s ease-in-out infinite; }
   .bob.b { animation-delay: -1.4s; animation-duration: 3.4s; }
@@ -45,9 +47,10 @@
       </g>
     </g>
   </defs>
-    <g class="bob b"><use href="#chick" transform="translate(6 612) scale(1.35)"/></g>
-    <g class="bob c"><use href="#chick" transform="translate(118 626) scale(1.1)"/></g>
+    <view id="alone" viewBox="200 484 330 252"/>
+    <g class="small bob b"><use href="#chick" transform="translate(6 612) scale(1.35)"/></g>
+    <g class="small bob c"><use href="#chick" transform="translate(118 626) scale(1.1)"/></g>
     <g class="bob"><use href="#swan" transform="translate(196 452) scale(1.25)"/></g>
     <path d="M190 704Q330 726 510 704M224 724Q340 740 470 724" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
-    <path d="M22 690Q60 698 98 690M120 688Q152 696 186 688" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <path class="small" d="M22 690Q60 698 98 690M120 688Q152 696 186 688" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
 </svg>

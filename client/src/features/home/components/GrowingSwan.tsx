@@ -1,5 +1,5 @@
 import { DucklingFromSide, RunningDuckling } from "../../../shared/components/Cygnet";
-import swanFamily from "../assets/swan-family.svg";
+import swanFamily from "../../../shared/assets/swan-family.svg";
 
 /** The learner: first in the egg, then a duckling that walks on the shore, swims, and grows with the score. From 850 it is a swan with its own ducklings. */
 export function GrowingSwan({ stage }: { stage: number }) {

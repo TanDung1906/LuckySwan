@@ -22,7 +22,7 @@ function English() {
       <p>Our scores are estimates. We cannot promise that you will get the same score in a real test.</p>
       <h2>The site</h2>
       <p>We are still building LuckySwan. Pages can change, and the site can be closed for a while when we repair it.</p>
-      <h2>TOEIC</h2>
+      <h2>Trademarks</h2>
       <p>TOEIC is a trademark of ETS. LuckySwan is not affiliated with ETS, and ETS has not checked or approved this site.</p>
     </main>
   );
@@ -46,7 +46,7 @@ function Vietnamese() {
       <p>Điểm ở đây là điểm ước tính. Chúng mình không hứa bạn sẽ được đúng điểm đó khi thi thật.</p>
       <h2>Trang web</h2>
       <p>LuckySwan vẫn đang được xây. Các trang có thể thay đổi, và web có thể tạm đóng khi sửa chữa.</p>
-      <h2>TOEIC</h2>
+      <h2>Nhãn hiệu</h2>
       <p>TOEIC là nhãn hiệu của ETS. LuckySwan không liên kết với ETS, và ETS chưa kiểm tra hay phê duyệt trang này.</p>
     </main>
   );

@@ -13,9 +13,9 @@ export type Topic = { number: number; topic: string; total: number; learned: num
 /** The topics in the order they are learned, and how far the user is with each. */
 export async function findTopics(userId: string): Promise<Topic[]> {
   const { rows } = await db.query<Topic>(
-    `SELECT row_number() OVER (ORDER BY min(position))::int AS number, topic, count(*)::int AS total, count(u.user_id)::int AS learned,
+    `SELECT row_number() OVER (ORDER BY min(position))::int AS number, topic, count(*)::int AS total, count(learned_on)::int AS learned,
        count(*) FILTER (WHERE is_known)::int AS known, coalesce(bool_or(started_on = ${TODAY}), false) AS "isToday",
-       CASE WHEN count(u.user_id) = count(*) THEN max(started_on) - date '2000-01-01' END AS "doneOn"
+       CASE WHEN count(learned_on) = count(*) THEN max(learned_on) - date '2000-01-01' END AS "doneOn"
      FROM words JOIN profiles p USING (certificate_id) LEFT JOIN user_words u ON u.word_id = words.id AND u.user_id = p.user_id
      WHERE p.user_id = $1 AND NOT is_hidden GROUP BY topic ORDER BY number`,
     [userId],
@@ -53,10 +53,10 @@ export async function findWords(req: Request, res: Response) {
   }
   const topics = await findTopics(res.locals.userId);
   const { rows } = await db.query<{ topic: string }>(
-    `SELECT ${FIELDS}, CASE WHEN is_known THEN 'known' WHEN step IS NOT NULL THEN 'once' ELSE 'new' END AS state
+    `SELECT ${FIELDS}, CASE WHEN is_known THEN 'known' WHEN learned_on IS NOT NULL THEN 'once' ELSE 'new' END AS state
      FROM words JOIN profiles p USING (certificate_id) LEFT JOIN user_words u ON u.word_id = words.id AND u.user_id = p.user_id
      WHERE p.user_id = $1 AND NOT is_hidden AND (strpos(lower(word), $2) > 0 OR strpos(lower(meaning), $2) > 0)
-     ORDER BY starts_with(lower(word), $2) DESC, step IS NULL, position LIMIT 20`,
+     ORDER BY starts_with(lower(word), $2) DESC, learned_on IS NULL, position LIMIT 20`,
     [res.locals.userId, text],
   );
   res.json({ words: rows.map((word) => ({ ...word, number: topics.find((one) => one.topic === word.topic)?.number })) });
@@ -71,7 +71,7 @@ export async function getTopic(req: Request, res: Response) {
     return;
   }
   const { rows: words } = await db.query(
-    `SELECT ${FIELDS}, u.user_id IS NOT NULL AS learned FROM words JOIN profiles p USING (certificate_id) LEFT JOIN user_words u ON u.word_id = words.id AND u.user_id = p.user_id
+    `SELECT ${FIELDS}, learned_on IS NOT NULL AS learned FROM words JOIN profiles p USING (certificate_id) LEFT JOIN user_words u ON u.word_id = words.id AND u.user_id = p.user_id
      WHERE p.user_id = $1 AND topic = $2 AND NOT is_hidden ORDER BY position`,
     [res.locals.userId, topic.topic],
   );
@@ -100,7 +100,7 @@ export function sendSound(req: Request, res: Response) {
   });
 }
 
-/** The first answer of a day counts. A word that is not due only comes back sooner when it was wrong. */
+/** The first answer of a day counts. A word that is not due only comes back sooner when it was wrong. It is learned once it was right, also on a second try. */
 export async function answerWord(req: Request, res: Response) {
   const { wordId, text } = req.body ?? {};
   if (!Number.isInteger(wordId) || wordId < 1 || wordId > 2 ** 31 - 1 || typeof text !== "string" || text.length > 300) {
@@ -127,5 +127,6 @@ export async function answerWord(req: Request, res: Response) {
       [res.locals.userId, wordId, step, word.today, wait],
     );
   }
+  if (isRight) await db.query("UPDATE user_words SET learned_on = $3 WHERE user_id = $1 AND word_id = $2 AND learned_on IS NULL", [res.locals.userId, wordId, word.today]);
   res.json({ isRight, correct: word.word });
 }

@@ -126,4 +126,26 @@ describe("the quick check with a real database", { skip: !databaseUrl && "TEST_D
     assert.deepEqual([data.right, data.total, data.again.length], [0, 6, 2]);
     assert.deepEqual(await states(), before);
   });
+
+  test("a review asks only what was learned, from every chosen part", async () => {
+    const learned = async (cookie: string) => (await send("quizzes/learned", cookie)).data;
+    assert.deepEqual(await learned(nam), { lessons: [], topics: [] });
+    const { words } = (await send("words/topics/1", mai)).data;
+    for (const { id, word } of words.slice(0, 3)) await send("words/answer", mai, { wordId: id, text: word });
+    const { lessons, topics } = await learned(mai);
+    assert.deepEqual(lessons.map(({ id, isWeak }: { id: number; isWeak: boolean }) => [id, isWeak]), [[first, true], [second, true]]);
+    assert.deepEqual(topics.map(({ number, count, isWeak }: { number: number; count: number; isWeak: boolean }) => [number, count, isWeak]), [[1, 3, true]]);
+
+    const review = (body: unknown, cookie = mai) => send("quizzes/review", cookie, body);
+    for (const body of [{}, { lessons: [], topics: [], size: 10 }, { lessons: [first], topics: [], size: 11 }, { lessons: ["x"], topics: [], size: 10 }]) assert.equal((await review(body)).status, 400);
+    assert.equal((await review({ lessons: [first], topics: [1], size: 10 }, nam)).status, 400, "nam learned nothing");
+
+    const { data } = await review({ lessons: [first, second], topics: [1], size: 10 });
+    assert.deepEqual([data.quiz.questions.length, data.words.length], [7, 3]);
+    assert.deepEqual([...new Set(await Promise.all(data.quiz.questions.map(lessonOf)))].toSorted(), [first, second].toSorted());
+    assert.doesNotMatch(JSON.stringify(data.quiz), /"correct"|explanation|accepted/);
+    const few = (await review({ lessons: [], topics: [1], size: 30 })).data;
+    assert.deepEqual([few.quiz, few.words.length], [null, 3], "fewer when there are not enough");
+    assert.equal((await send(`quizzes/${data.quiz.id}/finish`, mai, {})).status, 409, "a new review ends the last one");
+  });
 });

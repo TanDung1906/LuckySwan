@@ -5,7 +5,7 @@ import { EnglishName } from "../../shared/components/EnglishName";
 import { SearchBox } from "../../shared/components/SearchBox";
 import { Listen } from "./Example";
 import type { FoundWord, Topic } from "./gap";
-import { Lily } from "./Lily";
+import { Lily } from "../../shared/components/Lily";
 import { useLoad } from "./use-load";
 import { t, tName } from "../../shared/language";
 import "./learn.css";

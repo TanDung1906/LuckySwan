@@ -5,6 +5,7 @@ import { certificatesRoutes } from "./modules/certificates/certificates.routes.j
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { lessonsAdminRoutes, lessonsRoutes, quizzesRoutes, todayRoutes, wordsRoutes } from "./modules/lessons/lessons.routes.js";
 import { contactRoutes, messagesRoutes } from "./modules/messages/messages.routes.js";
+import { noticesRoutes } from "./modules/notices/notices.routes.js";
 import { papersRoutes } from "./modules/papers/papers.routes.js";
 import { testsRoutes } from "./modules/tests/attempts.routes.js";
 import { requireAdmin, requireUser } from "./shared/current-user.js";
@@ -22,6 +23,7 @@ app.use("/api/lessons", lessonsRoutes);
 app.use("/api/quizzes", quizzesRoutes);
 app.use("/api/words", wordsRoutes);
 app.use("/api/today", todayRoutes);
+app.use("/api/notices", noticesRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/admin", requireUser, requireAdmin, adminRoutes, messagesRoutes, papersRoutes, lessonsAdminRoutes);
 

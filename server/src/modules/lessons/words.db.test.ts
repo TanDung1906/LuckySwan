@@ -54,6 +54,7 @@ describe("words with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
     const [first, second, ...rest] = words;
 
     assert.deepEqual((await answer({ wordId: first.id, text: "no idea" })).data, { isRight: false, correct: first.word });
+    assert.ok((await getTopic(1)).words.every(({ learned }) => !learned), "a wrong word is not learned yet");
     assert.equal((await answer({ wordId: first.id, text: first.word })).data.isRight, true); // the second try of the day does not count
     assert.equal(await stepOf(first.id), 0);
     assert.equal((await answer({ wordId: second.id, text: ` ${second.word.toUpperCase()}.` })).data.isRight, true);

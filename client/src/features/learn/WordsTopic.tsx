@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router";
 import { EnglishName } from "../../shared/components/EnglishName";
 import { RunningDuckling } from "../../shared/components/Cygnet";
 import { Cards } from "./Cards";
-import { Lily } from "./Lily";
+import { Lily } from "../../shared/components/Lily";
 import { StepBar } from "./StepBar";
 import { TypeWords } from "./TypeWords";
 import type { TopicWords } from "./gap";

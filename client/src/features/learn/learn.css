@@ -29,7 +29,6 @@
 .stages .done i { border-color: #f28bac; background: #f28bac; }
 .stages .now i { border-color: var(--rose); background: var(--rose); color: #fff; }
 
-.lily { overflow: visible; }
 .pond { min-height: 360px; padding: 30px 36px 36px; border-radius: 28px; background: linear-gradient(#ffeaf0, #ffdbe5); }
 .pond-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
 .pond-top h2 { font-size: 30px; }
@@ -81,6 +80,20 @@ a.pad.next-one { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(-
 
 .lesson .prompt { margin: 6px 0 20px; font: 500 22px/1.5 "Be Vietnam Pro", sans-serif; text-wrap: wrap; }
 .lesson .prompt:focus { outline: 0; } /* only so a screen reader starts here */
+/* The duckling swims from the left to the right, one step for each right answer. */
+.swim { --duck: 56px; position: relative; height: 60px; margin-bottom: 16px; }
+.swim::before, .swim::after { content: ""; position: absolute; left: 0; bottom: 0; height: 16px; border-radius: 0 0 8px 8px; }
+.swim::before { width: 100%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M0 4Q8 -2 16 4T32 4V16H0Z' fill='%23ffdbe5'/%3E%3C/svg%3E"); }
+.swim::after { width: calc(var(--at) * (100% - var(--duck)) + var(--duck) / 2); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M0 4Q8 -2 16 4T32 4V16H0Z' fill='%23f28bac'/%3E%3C/svg%3E"); }
+.swim svg { position: absolute; z-index: 1; left: calc(var(--at) * (100% - var(--duck))); bottom: 2px; width: var(--duck); }
+.practice.beside .swim { grid-column: 1 / -1; margin-bottom: -32px; }
+#root:has(.swim, .practicing) .app-footer { display: none; } /* nothing to click away from a question */
+@media (prefers-reduced-motion: no-preference) {
+  .swim svg { transition: left .7s ease-in-out; }
+  .swim::after { transition: width .7s ease-in-out; }
+  .swim .hops { animation: hop .7s ease-in-out; }
+}
+@keyframes hop { 35% { transform: translateY(-14px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
 .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .picks button { display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 10px; border-radius: 16px; font-weight: 400; text-align: left; }
 .picks button:disabled { border-color: #ecd0d9; color: inherit; }
@@ -171,9 +184,39 @@ a.pad.next-one { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(-
 .words-bar::-webkit-progress-bar { background: #ffdbe5; }
 .words-bar::-webkit-progress-value { background: var(--rose); }
 .words-bar::-moz-progress-bar { background: var(--rose); }
+.find-mistake { display: flex; flex-wrap: wrap; gap: 8px 6px; margin-bottom: 22px; font-size: 20px; }
+.find-mistake button { padding: 7px 12px; border-color: transparent; border-radius: 12px; background: var(--petal); color: inherit; font-size: inherit; font-weight: 400; }
+.find-mistake button:hover:enabled { background: #ffdbe5; }
+.find-mistake button[aria-pressed="true"] { border-color: var(--rose); background: #ffdbe5; }
+.find-mistake button.wrong { border-color: var(--bad); }
+.find-mistake button.mistake { border-color: var(--good); background: #fff; color: var(--good); font-weight: 500; }
+.find-mistake s { color: var(--soft); font-weight: 400; }
+.dictation-play { display: flex; gap: 10px; margin-bottom: 20px; }
+.dictation-line { font-size: 22px; line-height: 2.2; }
+.dictation-line span { white-space: pre-wrap; }
+.dictation-line b { font-weight: 500; }
+.dictation-line .right { color: var(--good); }
+.dictation-line b.wrong { color: var(--bad); }
+.dictation-line input { width: 150px; margin: 4px 8px; padding: 6px 10px; font-size: 20px; }
+.dictation-line input.wrong { border-color: var(--bad); }
+.dictation-line i { display: inline-block; width: 44px; margin-left: 8px; border-bottom: 2px solid #f28bac; }
+.dictation-says { min-height: 1.5em; margin-top: 14px; }
 .words-gap { font-size: 20px; }
 .words-gap b { color: var(--rose-dark); font-weight: 500; letter-spacing: .12em; }
 .words-said { margin-bottom: 20px; }
+
+.review-of { max-width: 860px; padding-block: 28px 64px; }
+.review-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.review-of fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; padding: 0; border: 0; }
+.review-of legend { margin-bottom: 10px; padding: 0; font: 600 20px/1.3 "Bricolage Grotesque", sans-serif; }
+.chip { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 22px; background: var(--petal); font-size: 16px; font-weight: 400; cursor: pointer; }
+.chip:hover { background: #ffe3eb; }
+.chip:has(:checked) { background: #ffd0dd; font-weight: 500; }
+.chip:has(:focus-visible) { outline: 3px solid var(--rose); outline-offset: 2px; }
+.chip input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--rose); }
+.chip small { flex: none; color: var(--rose-dark); font-size: 14px; font-weight: 400; }
+.review-start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 30px; }
+.review-start button.main { margin: 0; }
 
 .the-end { text-align: center; }
 .the-end .lily { width: 220px; }
@@ -212,6 +255,7 @@ a.pad.next-one { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(-
   .lesson { padding-block: 28px 72px; }
   .lesson h1 { font-size: 30px; }
   .practice.beside { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .practice.beside .swim { margin-bottom: 0; }
   .practice.beside .practice-source { position: static; max-height: none; padding: 0; }
 }
 @media (max-width: 640px) {

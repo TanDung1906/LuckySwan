@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { growthOf, newsOf, nextStop } from "./growth";
+import { nextStop } from "../../shared/marks";
+import { growthOf, newsOf } from "./growth";
 
 test("the duckling leaves the egg when you study, grows with the score and is a swan at 850", () => {
   const grow = (total: number) => growthOf({ studied: [9], best: { id: "1", total, more: 0 } });

@@ -7,7 +7,7 @@ import { notify } from "../../shared/notify";
 import type { Today } from "../../shared/today";
 import { Cards } from "./Cards";
 import { LessonText } from "./LessonText";
-import { Lily } from "./Lily";
+import { Lily } from "../../shared/components/Lily";
 import { type Block, Mixed, type Right } from "./Mixed";
 import { Checked, QuickCheck } from "./QuickCheck";
 import { StepBar } from "./StepBar";
@@ -29,7 +29,8 @@ export function Day() {
   const [result, setResult] = useState<Right>();
   const [practiced, setPracticed] = useState(false);
   const [checked, setChecked] = useState<CheckResult>();
-  useEffect(() => { window.scrollTo(0, 0); }, [step, result]);
+  const [isOver, setIsOver] = useState(false); // the last step is done, also when the lesson did not go well
+  useEffect(() => { window.scrollTo(0, 0); }, [step, result, isOver]);
 
   if (failed) return <p className="wrap error" role="alert">{t("We could not load your day. Refresh to try again.")}</p>;
   if (!today) return <Wait />;
@@ -39,6 +40,22 @@ export function Day() {
   const steps = ([["Review", today.review.waits], ["Words", words], ["Lesson", lesson], ["Practice", words || lesson], ["Quick check", check]] as const).filter(([, isOn]) => isOn).map(([name]) => name);
   const now = step && steps.includes(step) ? step : steps[0];
 
+  if (isOver && lesson) {
+    return (
+      <main className="wrap">
+        <title>{`${t("Today")} - LuckySwan`}</title>
+        <div className="lesson the-end">
+          {checked ? <><Checked result={checked} /><h2>{t("Almost there")}</h2></> : <><Lily state="new" /><h1>{t("Almost there")}</h1></>}
+          <p><strong>{tName(lesson.title)}</strong></p>
+          <p className="soft">{t("You need 80% right. Read the lesson once more.")}</p>
+          <div className="the-end-buttons">
+            <button type="button" className="main" onClick={() => { setIsOver(false); setChecked(undefined); setPracticed(false); setStep("Lesson"); }}>{t("Learn it again")}</button>
+            <Link className="button" to="/">{t("Back to Today")}</Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
   if (!now) {
     return (
       <main className="wrap">
@@ -67,7 +84,7 @@ export function Day() {
           {now === "Words" && words && <NewWords number={words.number} endLabel={t(lesson ? "Go to the lesson" : "Practice")} onEnd={go} />}
           {now === "Lesson" && lesson && <NewLesson id={lesson.id} onEnd={go} />}
           {now === "Practice" && <NewPractice number={words?.number} lesson={lesson} lastLabel={check ? t("Next") : undefined} onEnd={check ? (right) => { setResult(right); setPracticed(true); go(); } : end} />}
-          {now === "Quick check" && check && <QuickCheck lessonId={check.id} onEnd={async (one) => { setChecked(one); await reload(); setStep(undefined); }} />}
+          {now === "Quick check" && check && <QuickCheck lessonId={check.id} onEnd={async (one) => { setChecked(one); await reload(); setIsOver(true); setStep(undefined); }} />}
         </div>
       </main>
     </>

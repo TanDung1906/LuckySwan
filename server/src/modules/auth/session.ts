@@ -29,7 +29,7 @@ export async function me(req: Request, res: Response) {
   if (tokenHash) {
     const { rows } = await db.query(
       `SELECT display_name AS name, role, accent, language, certificates.name AS certificate, asked_certificate AS "askedCertificate",
-         ${TEST_DONE} AS "testDone", ${CAN_LEARN} AS "canLearn"
+         (${TEST_DONE} OR coalesce(start_level IS NOT NULL AND skipped_test_of = certificate_id, false)) AS "testDone", ${CAN_LEARN} AS "canLearn"
        FROM sessions JOIN users ON users.id = sessions.user_id JOIN profiles ON profiles.user_id = users.id
          LEFT JOIN certificates ON certificates.id = certificate_id
        WHERE token_hash = $1 AND expires_at > now() AND blocked_at IS NULL`,

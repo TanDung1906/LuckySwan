@@ -94,7 +94,18 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
 .languages [aria-pressed="false"] svg { scale: .84; }
 .languages button:hover svg { rotate: -12deg; }
 .app-header .languages { margin-left: auto; }
-.app-header .languages + .account { margin-left: -28px; }
+.app-header .languages ~ :is(.bell, .account) { margin-left: -28px; }
+.bell { position: relative; display: grid; flex: none; place-items: center; align-self: center; width: 44px; height: 44px; padding: 0; border-color: transparent; border-radius: 50%; }
+.bell svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bell span { position: absolute; top: 1px; right: 0; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--rose); color: #fff; font-size: 13px; line-height: 20px; }
+.bell:has(+ :popover-open) { background: var(--petal); }
+#notices { inset: calc(var(--header) + 6px) max(40px, calc(50vw - 600px)) auto auto; width: min(360px, calc(100vw - 40px)); max-height: 60vh; overflow: auto; padding: 16px; border: 1px solid #f7c4d2; border-radius: 16px; color: inherit; box-shadow: 0 12px 32px rgb(74 21 40 / .16); }
+#notices h2 { margin: 0 0 8px; font-size: 20px; }
+#notices p { margin: 2px 0; }
+#notices ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+#notices li { padding: 10px 12px; border-radius: 10px; }
+#notices li.new { background: var(--petal); }
+#notices time { font-size: 15px; }
 .join { display: flex; align-items: center; gap: 24px; margin-left: auto; }
 .join .languages { margin: 0; }
 .join a:not(.button) { color: inherit; font-weight: 500; text-decoration: none; }
@@ -168,7 +179,7 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
   .wrap { padding-inline: 20px; }
   .app-header { gap: 0 28px; }
   .app-header nav { gap: 24px; }
-  #account-menu { right: 20px; }
+  #account-menu, #notices { right: 20px; }
 }
 @media (max-width: 1120px) {
   :root { --header: 104px; }
@@ -180,16 +191,21 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
   .account-name { display: none; }
   .app-header nav { order: 1; width: 100%; height: 44px; }
   .app-header nav a { flex: 1; justify-content: center; }
-  #account-menu { top: 62px; }
+  #account-menu, #notices { top: 62px; }
+  .app-header .languages { padding: 2px; }
+  .app-header .languages button { min-height: 40px; } /* big enough for a finger */
 }
 @media (max-width: 520px) {
-  .app-header { column-gap: 10px; }
-  .app-header .logo { font-size: 24px; }
-  .app-header .logo svg { width: 23px; height: 29px; }
+  .app-header { column-gap: 4px; }
+  .bell { width: 40px; }
+  .account { padding-right: 5px; }
+  .account svg { display: none; } /* the bell needs its room */
+  .app-header .logo { font-size: 22px; }
+  .app-header .logo svg { width: 21px; height: 27px; }
   .join { gap: 10px; }
   .join .button { display: none; } /* no room here, the first page and the sign-in page have it too */
-  .app-header .languages + .account { margin-left: 0; }
-  .app-header .languages button { padding: 3px; }
+  .app-header .languages ~ :is(.bell, .account) { margin-left: 0; }
+  .app-header .languages button { padding: 7px; }
   .app-header .languages span { display: none; } /* the flags are enough here */
   .app-header nav { gap: 0; justify-content: space-between; font-size: 14px; }
   .app-header nav a { flex: none; }
@@ -209,3 +225,4 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
 @media (hover: none) {
   .gloss { display: block; font-size: 14px; line-height: 1.4; opacity: .75; }
 }
+.lily { overflow: visible; }

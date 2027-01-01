@@ -3,6 +3,7 @@ import { Logo } from "../shared/components/Logo";
 import { ChooseLanguage } from "../shared/components/ChooseLanguage";
 import type { User } from "../shared/user";
 import { t } from "../shared/language";
+import { Bell } from "./Bell";
 
 type Props = { user?: User; isVisitor: boolean; onSignOut: () => void };
 
@@ -37,9 +38,8 @@ export function Header({ user, isVisitor, onSignOut }: Props) {
                   <NavLink to="/tests">{t("Tests")}</NavLink>
                 </>
               )}
-              <NavLink to="/about">{t("About us")}</NavLink>
             </nav>
-            {user.role !== "admin" && <ChooseLanguage signedIn />}
+            {user.role !== "admin" && <><ChooseLanguage signedIn /><Bell /></>}
             <button type="button" className="account" popoverTarget="account-menu" aria-label={t("Account of {name}", { name: user.name })}>
               <span className="initial" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span>
               <span className="account-name">{user.name}</span>
@@ -49,6 +49,7 @@ export function Header({ user, isVisitor, onSignOut }: Props) {
               <p><strong>{user.name}</strong>{user.certificate && <span className="soft">{t("Studying for {certificate}", { certificate: user.certificate })}</span>}</p>
               <Link to="/help">{t("Help")}</Link>
               <Link to="/contact">{t("Contact")}</Link>
+              <Link to="/about">{t("About us")}</Link>
               <button type="button" onClick={onSignOut}>{t("Sign out")}</button>
             </div>
           </>

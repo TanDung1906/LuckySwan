@@ -15,7 +15,7 @@ export function bigReview(today: number): BigReview | null {
 }
 
 /** A day is finished with one new lesson and one new topic of words, or with the big review of a weekend.
- * `news` has the day each one was first finished, null for those still to learn. When nothing new is left, any study that day is enough.
+ * `news` has the day each one was learned, null for those still to learn. When nothing new is left, any study that day is enough.
  * shortcut: lessons or words added later take such days back, keep the finished days in a table if that happens. */
 export function finishedDays(lessons: (number | null)[], topics: (number | null)[], studied: number[], bigReviews: number[]) {
   const has = (news: (number | null)[]) => {

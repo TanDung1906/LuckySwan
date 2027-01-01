@@ -9,12 +9,7 @@ import scene from "../assets/signup-scene.svg?raw";
 import { type CodeReply, toVerifyState } from "../code-status";
 import { AuthLayout } from "../components/AuthLayout";
 import { messages, passwordAgain, rules } from "../rules";
-import { getLanguage, t, type Text } from "../../../shared/language";
-
-const taken: Record<string, Text> = {
-  email: "This email already has an account.",
-  phone: "This phone number already has an account.",
-};
+import { getLanguage, t } from "../../../shared/language";
 
 const signupRules = { ...rules, passwordAgain };
 
@@ -33,9 +28,9 @@ export function Signup() {
 
     const wrong = data?.field ?? "";
     if (status === 201 && data) {
-      notify(t("Your account is ready. Now confirm your email."));
+      notify(t("Almost done. Now confirm your email."));
       navigate("/verify", { state: toVerifyState(account.email, data) });
-    } else if (status === 409 && taken[wrong]) setServerErrors({ [wrong]: t(taken[wrong]) });
+    } else if (status === 409) setServerErrors({ phone: t("This phone number already has an account.") });
     else if (status === 400 && messages[wrong]) setServerErrors({ [wrong]: t(messages[wrong]) });
     else setServerErrors({ form: t("We could not create your account. Try again in a moment.") });
   }

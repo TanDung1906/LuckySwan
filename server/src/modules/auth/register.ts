@@ -4,7 +4,7 @@ import { db } from "../../database/pool.js";
 import { log } from "../../shared/log.js";
 import { isLanguage } from "./language.js";
 import { parseEmail } from "./parse-email.js";
-import { hashPassword } from "./password.js";
+import { hashOfNobody, hashPassword, verifyPassword } from "./password.js";
 import { sendCode } from "./verify-email.js";
 
 export async function register(req: Request, res: Response) {
@@ -19,31 +19,45 @@ export async function register(req: Request, res: Response) {
   const phoneDigits = phone.replace(/[\s.-]/g, "");
   if (phoneDigits && !/^0\d{9}$/.test(phoneDigits)) return invalid("phone");
 
-  let userId: string;
+  const hash = await hashPassword(password);
   try {
-    // An account that never confirmed its email, often one with a typo, must not hold the phone number.
     if (phoneDigits) {
-      await db.query("UPDATE users SET phone = NULL WHERE phone = $1 AND email_verified_at IS NULL", [phoneDigits]);
+      // Looked up first, so this answer is the same for an email with and without an account.
+      const { rowCount } = await db.query("SELECT 1 FROM users WHERE phone = $1 AND email_verified_at IS NOT NULL", [phoneDigits]);
+      if (rowCount) return void res.status(409).json({ field: "phone" });
+      // An account that never confirmed its email, often one with a typo, must not hold the phone number.
+      await db.query("UPDATE users SET phone = NULL WHERE phone = $1 AND email_verified_at IS NULL AND email <> $2", [phoneDigits, email]);
     }
     // One statement, so the user and the profile are saved together or not at all.
     const { rows } = await db.query<{ user_id: string }>(
       `WITH new_user AS (
-         INSERT INTO users (email, phone, password_hash) VALUES ($1, $2, $3) RETURNING id
+         INSERT INTO users (email, phone, password_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id
        )
        INSERT INTO profiles (user_id, display_name, language) SELECT id, $4, $5 FROM new_user
        RETURNING user_id`,
       // No phone is saved as null: the UNIQUE rule allows many nulls but only one "".
-      [email, phoneDigits || null, await hashPassword(password), name.trim(), isLanguage(language) ? language : null],
+      [email, phoneDigits || null, hash, name.trim(), isLanguage(language) ? language : null],
     );
-    userId = rows[0].user_id;
+    if (rows[0]) await log(rows[0].user_id, "Created an account");
+    await dropUnsurePassword(email, password);
   } catch (error) {
-    // 23505: a UNIQUE rule in the database was broken.
+    // 23505: a UNIQUE rule in the database was broken, here by two sign-ups with one phone number at once.
     if (error instanceof pg.DatabaseError && error.code === "23505") {
-      res.status(409).json({ field: error.constraint === "users_phone_key" ? "phone" : "email" });
+      res.status(409).json({ field: "phone" });
       return;
     }
     throw error;
   }
-  await log(userId, "Created an account");
-  res.status(201).json({ code: await sendCode(req, userId, email) });
+  // The same answer when the email already has an account. Its owner reads that in the email.
+  res.status(201).json({ code: await sendCode("signup", email, req) });
+}
+
+/**
+ * Two sign-ups with different passwords for an email that is not confirmed: one of them may be a stranger.
+ * So neither password stays, and the owner of the email sets a new one.
+ */
+async function dropUnsurePassword(email: string, password: string) {
+  const { rows } = await db.query<{ id: string; password_hash: string | null }>("SELECT id, password_hash FROM users WHERE email = $1 AND email_verified_at IS NULL", [email]);
+  if (await verifyPassword(password, rows[0]?.password_hash)) return;
+  if (rows[0]) await db.query("UPDATE users SET password_hash = $2 WHERE id = $1 AND email_verified_at IS NULL", [rows[0].id, await hashOfNobody()]);
 }

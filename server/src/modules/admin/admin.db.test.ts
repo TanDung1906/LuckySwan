@@ -16,6 +16,7 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
   const { db } = await import("../../database/pool.js");
   const { hashToken } = await import("../../shared/current-user.js");
   const { hashPassword } = await import("../auth/password.js");
+  const { sending } = await import("../auth/verify-email.js");
   const run = Date.now();
   let testId: number;
   let questionIds: number[];
@@ -94,7 +95,9 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
     const email = `noreset.${run}@admin.test`;
     await db.query("INSERT INTO email_codes (user_id, code_hash, expires_at) VALUES ($1, $2, now() + interval '3 minutes')", [user.id, await hashPassword("123456")]);
     await send(`admin/users/${user.id}/block`, admin.cookie, {});
-    assert.deepEqual(await send("auth/forgot-password", "", { email }), { status: 403, data: { blocked: true } });
+    assert.equal((await send("auth/forgot-password", "", { email })).status, 200, "the answer does not tell that the account exists");
+    await Promise.all(sending);
+    assert.equal((await db.query("SELECT 1 FROM email_codes WHERE user_id = $1", [user.id])).rowCount, 0);
     assert.equal((await send("auth/reset-password", "", { email, code: "123456", password: "new password" })).status, 400);
   });
 

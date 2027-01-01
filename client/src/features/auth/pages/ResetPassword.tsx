@@ -13,6 +13,7 @@ export function ResetPassword() {
   return (
     <CodePage
       title={t("Set a new password")}
+      intro={(email) => t("If {email} has an account, we sent it a 6-digit code.", { email })}
       startPage="/forgot-password"
       submitTo="/api/auth/reset-password"
       resendTo="/api/auth/forgot-password"

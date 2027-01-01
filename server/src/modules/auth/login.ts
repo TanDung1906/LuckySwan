@@ -40,7 +40,8 @@ export async function login(req: Request, res: Response) {
 
   // password_hash is null when the account only uses Google.
   // Same answer for a wrong email and a wrong password, so it does not say which one was right.
-  if (!user?.password_hash || !(await verifyPassword(password, user.password_hash))) {
+  const isRight = await verifyPassword(password, user?.password_hash);
+  if (!user?.password_hash || !isRight) {
     if (user) await log(user.id, "Wrong password", "", "warning");
     return refuse();
   }
@@ -58,7 +59,7 @@ export async function login(req: Request, res: Response) {
 
   if (!user.email_verified_at) {
     // Only report the current code. The user decides when to send a new one.
-    res.status(403).json({ code: await getCodeStatus(user.id, req) });
+    res.status(403).json({ code: await getCodeStatus("signup", email, req) });
     return;
   }
 

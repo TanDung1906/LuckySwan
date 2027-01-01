@@ -13,6 +13,7 @@ const incomplete = () => t("Enter all 6 digits.");
 
 type Props = {
   title: string;
+  intro: (email: string) => string;
   /** Where to go when the page is opened without asking for a code first. */
   startPage: string;
   submitTo: string;
@@ -28,7 +29,7 @@ type Props = {
 };
 
 /** A page that asks for the emailed code, with the countdown and the button for a new code. */
-export function CodePage({ title, startPage, submitTo, resendTo, button, busyButton, done, children, checkFields, fieldValues, footer }: Props) {
+export function CodePage({ title, intro, startPage, submitTo, resendTo, button, busyButton, done, children, checkFields, fieldValues, footer }: Props) {
   const navigate = useNavigate();
   const { pathname, state }: { pathname: string; state: VerifyState | null } = useLocation();
   const [code, setCode] = useState("");
@@ -43,7 +44,7 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
 
   if (!state?.expiresAt) return <Navigate to={startPage} replace />;
 
-  const { email, expiresAt, resendAt, sendsLeft, remember, neverSent } = state;
+  const { email, expiresAt, resendAt, sendsLeft, remember } = state;
   const expiresIn = Math.max(0, Math.ceil((expiresAt - now) / 1000));
   const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
   const locked = sendsLeft <= 0 && resendIn > 0;
@@ -94,16 +95,16 @@ export function CodePage({ title, startPage, submitTo, resendTo, button, busyBut
     setNow(Date.now());
     navigate(pathname, { replace: true, state: next });
     if (data.code.expiresIn === 0) setError(t("We could not send a new code. Try again in a moment."));
-    else notify(t("We sent a new code. Check your email."));
+    else notify(t("Check your email for the new code."));
   }
 
   return (
     <AuthLayout title={title} scene={scene}>
-      <p className="soft">{t(neverSent ? "We could not send a code to {email}." : "We sent a 6-digit code to {email}.", { email })}</p>
+      <p className="soft">{intro(email)}</p>
       <form onSubmit={handleSubmit} noValidate>
         <CodeField value={code} onChange={handleCode} error={error || undefined} />
         <p className={expiresIn > 0 ? "" : "error"}>
-          {neverSent ? t("Send a new code to try again.") : expiresIn > 0 ? <>{t("Code expires in")} <strong className="time">{formatTime(expiresIn)}</strong></> : t("Your code has expired. Send a new one when you are ready.")}
+          {expiresIn > 0 ? <>{t("Code expires in")} <strong className="time">{formatTime(expiresIn)}</strong></> : t("Your code has expired. Send a new one when you are ready.")}
         </p>
         {children}
         <button className="main">{sending === "check" ? <><RunningDuckling />{busyButton}</> : button}</button>

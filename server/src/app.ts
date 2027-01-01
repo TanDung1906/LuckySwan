@@ -18,6 +18,16 @@ export const app = express();
 // shortcut: trusts a web server on the same computer only, change this when it runs on another one
 app.set("trust proxy", "loopback");
 
+app.disable("x-powered-by");
+app.use((_req: Request, res: Response, next: NextFunction) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    // A reply is data or a picture, never a page that may run something.
+    "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+  });
+  next();
+});
 app.use(compression()); // only text, sound and pictures are small already
 app.use(express.json());
 
@@ -32,6 +42,8 @@ app.use("/api/today", todayRoutes);
 app.use("/api/notices", noticesRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/admin", requireUser, requireAdmin, adminRoutes, messagesRoutes, papersRoutes, lessonsAdminRoutes);
+
+app.use("/api", (_req: Request, res: Response) => void res.status(404).json({ error: "Not found" }));
 
 // Express calls this when a route fails. The browser gets no details, the Logs page does.
 app.use(async (error: Error & { status?: number }, req: Request, res: Response, next: NextFunction) => {

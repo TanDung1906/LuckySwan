@@ -1,18 +1,20 @@
-import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
+import { hash, verify } from "@node-rs/argon2";
+
+// Argon2id with 46 MB and 2 rounds. OWASP asks for at least 1 round with this much memory.
+const strength = { memoryCost: 46 * 1024, timeCost: 2, parallelism: 1 };
+
+/** Returns "$argon2id$...", which also holds the salt and the strength. */
+export const hashPassword = (password: string) => hash(password, strength);
+
+/** Passwords from before 2027 are saved as "salt:hash", made with scrypt. They change to the new kind at the next sign-in. */
+export const isOldHash = (saved: string) => !saved.startsWith("$argon2id$");
 
 const scryptAsync = promisify<string, Buffer, number, { N: number; r: number; p: number }, Buffer>(scrypt);
-const derive = (password: string, salt: Buffer) => scryptAsync(password, salt, 64, { N: 16384, r: 8, p: 5 });
 
-/** Returns "salt:hash". The salt makes equal passwords look different in the database. */
-export async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16);
-  const hash = await derive(password, salt);
-  return `${salt.toString("hex")}:${hash.toString("hex")}`;
-}
-
-/** Hashes the password again with the saved salt and compares the two hashes. */
 export async function verifyPassword(password: string, saved: string): Promise<boolean> {
-  const [salt, hash] = saved.split(":").map((part) => Buffer.from(part, "hex"));
-  return timingSafeEqual(await derive(password, salt), hash);
+  if (!isOldHash(saved)) return verify(saved, password);
+  const [salt, old] = saved.split(":").map((part) => Buffer.from(part, "hex"));
+  return timingSafeEqual(await scryptAsync(password, salt, 64, { N: 16384, r: 8, p: 5 }), old);
 }

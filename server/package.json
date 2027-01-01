@@ -7,10 +7,11 @@
     "migrate": "tsx --env-file=../.env src/database/migrate.ts",
     "import-book": "tsx --env-file=../.env src/modules/lessons/import.ts",
     "make-voices": "tsx --env-file=../.env src/modules/lessons/make-voices.ts",
-    "test": "tsx --test \"src/**/*.test.ts\"",
+    "test": "tsx --test --test-concurrency=1 \"src/**/*.test.ts\"",
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
     "compression": "^1.8.2",
     "express": "^5.3.0",
     "mupdf": "^1.28.6",

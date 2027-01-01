@@ -1,5 +1,6 @@
 // Needs a spare database: set TEST_DATABASE_URL and run the migrations on it. Skipped otherwise.
 import assert from "node:assert/strict";
+import { scryptSync } from "node:crypto";
 import { after, describe, mock, test } from "node:test";
 import { startServer } from "../../testing/start-server.js";
 
@@ -234,6 +235,18 @@ describe("accounts with a real database", { skip: !databaseUrl && "TEST_DATABASE
     await post("register", late);
     const reply = await post("verify-email", { email: late.email, code: latest(late.email), remember: true });
     assert.equal(reply.maxAge, String(30 * 86400));
+  });
+
+  test("a password saved the old way still signs in, and is saved the new way after that", async () => {
+    const { email, password } = await verified();
+    const old = `${"07".repeat(16)}:${scryptSync(password, Buffer.alloc(16, 7), 64, { N: 16384, r: 8, p: 5 }).toString("hex")}`;
+    const saved = async () => (await db.query("SELECT password_hash FROM users WHERE email = $1", [email])).rows[0].password_hash as string;
+    await db.query("UPDATE users SET password_hash = $2 WHERE email = $1", [email, old]);
+    assert.equal((await post("login", { email, password: "wrong password" })).status, 401);
+    assert.equal(await saved(), old);
+    assert.equal((await post("login", { email, password })).status, 200);
+    assert.ok((await saved()).startsWith("$argon2id$"));
+    assert.equal((await post("login", { email, password })).status, 200);
   });
 
   test("a new password needs the emailed code, and signs out every device", async () => {

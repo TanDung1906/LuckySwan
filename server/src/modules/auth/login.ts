@@ -3,7 +3,7 @@ import { db } from "../../database/pool.js";
 import { log } from "../../shared/log.js";
 import { clearUses, countUse, giveBack, placeOf } from "./limits.js";
 import { parseEmail } from "./parse-email.js";
-import { verifyPassword } from "./password.js";
+import { hashPassword, isOldHash, verifyPassword } from "./password.js";
 import { startSession } from "./session.js";
 import { getCodeStatus } from "./verify-email.js";
 
@@ -45,6 +45,10 @@ export async function login(req: Request, res: Response) {
     return refuse();
   }
   await Promise.all([clearUses(mine), giveBack(place)]);
+  if (isOldHash(user.password_hash)) {
+    // Only if it is still the same password: a reset at this moment must win.
+    await db.query("UPDATE users SET password_hash = $3 WHERE id = $1 AND password_hash = $2", [user.id, user.password_hash, await hashPassword(password)]);
+  }
 
   if (user.blocked_at) {
     await log(user.id, "Inactive user tried to sign in", "", "warning");

@@ -26,6 +26,7 @@ export function ForgotPassword() {
 
     if (status === 200 && data) navigate("/reset-password", { state: toVerifyState(values.email, data) });
     else if (status === 404) setServerErrors({ email: t("No account uses this email.") });
+    else if (status === 403) setServerErrors({ form: t("This account is inactive. Write to us on the Contact page.") });
     else if (status === 400) setServerErrors({ email: t(messages.email) });
     else setServerErrors({ form: t("We could not send a code. Try again in a moment.") });
   }

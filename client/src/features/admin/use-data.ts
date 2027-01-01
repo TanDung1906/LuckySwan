@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { tellSignedOut } from "../../shared/api";
 
 /** Loads JSON for an admin page. With "every" (milliseconds) it loads again and again. */
 export function useData<T>(path: string, every?: (data: T) => number | undefined) {
@@ -10,6 +11,7 @@ export function useData<T>(path: string, every?: (data: T) => number | undefined
     const request = ++latest.current;
     try {
       const response = await fetch(path);
+      if (response.status === 401) return void tellSignedOut();
       if (!response.ok) throw new Error(`Status ${response.status}`);
       const next = await response.json();
       if (request !== latest.current) return; // a newer request is on its way

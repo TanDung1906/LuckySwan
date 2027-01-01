@@ -101,7 +101,8 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
 .bell:has(+ :popover-open) { background: var(--petal); }
 #notices { inset: calc(var(--header) + 6px) max(40px, calc(50vw - 600px)) auto auto; width: min(360px, calc(100vw - 40px)); max-height: 60vh; overflow: auto; padding: 16px; border: 1px solid #f7c4d2; border-radius: 16px; color: inherit; box-shadow: 0 12px 32px rgb(74 21 40 / .16); }
 #notices h2 { margin: 0 0 8px; font-size: 20px; }
-#notices p { margin: 2px 0; }
+#notices p { margin: 2px 0; white-space: pre-line; }
+#notices li { overflow-wrap: anywhere; }
 #notices ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 #notices li { padding: 10px 12px; border-radius: 10px; }
 #notices li.new { background: var(--petal); }

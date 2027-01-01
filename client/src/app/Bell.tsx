@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { post } from "../shared/api";
+import { post, tellSignedOut } from "../shared/api";
 import { showDay, t } from "../shared/language";
 
-type Notice = { id: string; kind: "blank_warning" | "blank_ban"; day: string; isNew: boolean; until: string | null };
+/** title and text are only there for a message that an admin wrote. */
+type Notice = { id: string; kind: "blank_warning" | "blank_ban" | "message"; day: string; isNew: boolean; until: string | null; title: string | null; text: string | null };
 
 /** What the site tells the learner. A dot shows something new, and opening the list marks it as read. */
 export function Bell() {
@@ -15,6 +16,10 @@ export function Bell() {
   useEffect(() => {
     let isHere = true;
     fetch("/api/notices")
+      .then((response) => {
+        if (response.status === 401) tellSignedOut();
+        return response;
+      })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`Status ${response.status}`))))
       .then((data) => { if (isHere) setNotices(data.notices); })
       .catch(() => {}); // the bell is an extra, the page works without it
@@ -36,10 +41,10 @@ export function Bell() {
         <h2>{t("Notices")}</h2>
         {notices.length === 0 ? <p className="soft">{t("Nothing new.")}</p> : (
           <ul>
-            {notices.map(({ id, kind, day, isNew, until }) => (
+            {notices.map(({ id, kind, day, isNew, until, title, text }) => (
               <li key={id} className={isNew ? "new" : ""}>
-                <strong>{kind === "blank_ban" ? t("The level test is closed for 3 days") : t("You handed in an empty paper")}</strong>
-                <p>{kind === "blank_ban" ? t("This was your second empty paper. You can try again on {date}.", { date: showDay(until!) }) : t("This is a warning. Next time the level test closes for 3 days.")}</p>
+                <strong>{title ?? (kind === "blank_ban" ? t("The level test is closed for 3 days") : t("You handed in an empty paper"))}</strong>
+                <p>{text ?? (kind === "blank_ban" ? t("This was your second empty paper. You can try again on {date}.", { date: showDay(until!) }) : t("This is a warning. Next time the level test closes for 3 days."))}</p>
                 <time className="soft" dateTime={day}>{showDay(day)}</time>
               </li>
             ))}

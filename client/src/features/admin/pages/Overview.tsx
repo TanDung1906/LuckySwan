@@ -9,6 +9,7 @@ type Data = {
   questions: number;
   toCheck: number;
   users: number;
+  inactive: number;
   messages: number;
   errors: number;
   work: { id: number; title: string; state: PaperState; progress: string; problems: number }[];
@@ -29,7 +30,7 @@ export function Overview() {
         <div><dt>Published papers</dt><dd>{data.published}</dd></div>
         <div><dt>Questions</dt><dd>{data.questions}</dd></div>
         <div><dt>To check</dt><dd>{data.toCheck ? <Link className="error" to="/admin/to-check">{data.toCheck}</Link> : 0}</dd></div>
-        <div><dt>Users</dt><dd>{data.users}</dd></div>
+        <div><dt>Active users</dt><dd>{data.users}</dd>{data.inactive > 0 && <dd className="aside"><Link to="/admin/users?status=inactive">{data.inactive} inactive</Link></dd>}</div>
         <div><dt>New messages</dt><dd>{data.messages ? <Link to="/admin/messages">{data.messages}</Link> : 0}</dd></div>
       </dl>
       {data.errors > 0 && (

@@ -15,10 +15,14 @@ export async function forgotPassword(req: Request, res: Response) {
     res.status(400).json({ field: "email" });
     return;
   }
-  const { rows } = await db.query<{ id: string }>("SELECT id FROM users WHERE email = $1", [email]);
+  const { rows } = await db.query<{ id: string; blocked_at: Date | null }>("SELECT id, blocked_at FROM users WHERE email = $1", [email]);
   // Saying "no account" gives nothing new away: sign-up already tells when an email is taken.
   if (!rows[0]) {
     res.status(404).json({ field: "email" });
+    return;
+  }
+  if (rows[0].blocked_at) {
+    res.status(403).json({ blocked: true }); // a new password would not let them in
     return;
   }
   res.json({ code: await sendCode(req, rows[0].id, email) });

@@ -7,7 +7,8 @@ export async function getOverview(_req: Request, res: Response) {
       `SELECT (SELECT count(*)::int FROM tests WHERE state = 'published') AS published,
          (SELECT count(*)::int FROM questions JOIN test_questions ON question_id = questions.id JOIN tests ON tests.id = test_id WHERE book_id IS NOT NULL) AS questions,
          (SELECT count(*)::int FROM questions WHERE problems <> '{}') AS "toCheck",
-         (SELECT count(*)::int FROM users) AS users,
+         (SELECT count(*)::int FROM users WHERE blocked_at IS NULL) AS users,
+         (SELECT count(*)::int FROM users WHERE blocked_at IS NOT NULL) AS inactive,
          (SELECT count(*)::int FROM messages WHERE done_at IS NULL) AS messages`,
     ),
     db.query(

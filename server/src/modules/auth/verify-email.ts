@@ -129,7 +129,7 @@ export async function resendCode(req: Request, res: Response) {
   const email = parseEmail(req.body?.email);
   if (email) {
     const { rows } = await db.query<{ id: string; email: string }>(
-      "SELECT id, email FROM users WHERE email = $1 AND email_verified_at IS NULL",
+      "SELECT id, email FROM users WHERE email = $1 AND email_verified_at IS NULL AND blocked_at IS NULL",
       [email],
     );
     if (rows[0]) {

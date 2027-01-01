@@ -47,7 +47,7 @@ export async function login(req: Request, res: Response) {
   await Promise.all([clearUses(mine), giveBack(place)]);
 
   if (user.blocked_at) {
-    await log(user.id, "Blocked user tried to sign in", "", "warning");
+    await log(user.id, "Inactive user tried to sign in", "", "warning");
     res.status(403).json({ blocked: true });
     return;
   }

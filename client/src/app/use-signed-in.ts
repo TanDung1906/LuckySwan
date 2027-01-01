@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAsk } from "../shared/components/use-ask";
-import { act } from "../shared/notify";
+import { act, notify } from "../shared/notify";
 import { getLanguage, setLanguage, t } from "../shared/language";
 import type { User } from "../shared/user";
 
@@ -30,6 +30,16 @@ export function useSignedIn(visitorsMayStay = false) {
     }
     loadUser().catch(() => setError(t("We could not load your page. Refresh to try again.")));
   }, [navigate, visitorsMayStay]);
+
+  // The account was made inactive, or the time to stay signed in ran out, while a page was open.
+  useEffect(() => {
+    function leave() {
+      notify(t("You are signed out. Sign in again to go on."), "error");
+      navigate("/login", { replace: true });
+    }
+    window.addEventListener("signed-out", leave);
+    return () => window.removeEventListener("signed-out", leave);
+  }, [navigate]);
 
   async function signOut() {
     if (!(await ask({ title: t("Sign out?"), text: t("Your work is saved."), action: t("Sign out") }))) return;

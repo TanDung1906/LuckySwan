@@ -66,6 +66,7 @@ a.pad.next-one { background: #fff; font-weight: 500; box-shadow: 0 0 0 2px var(-
 
 .lesson { max-width: 860px; margin: 0 auto; padding-block: 40px 88px; }
 .lesson h1 { margin-bottom: 10px; font-size: 38px; text-wrap: balance; }
+.lesson .language-note { margin-bottom: 14px; }
 .lesson:has(.cards-one) { padding-block: 24px 40px; }
 .lesson button.main { margin-top: 28px; }
 .cards { display: grid; grid-template-columns: 1fr 1fr; margin-block: 26px 24px; overflow: hidden; border-radius: 24px; }

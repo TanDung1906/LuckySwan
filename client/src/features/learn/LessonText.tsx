@@ -1,3 +1,4 @@
+import { getLanguage } from "../../shared/language";
 import { Example } from "./Example";
 import type { LessonBody } from "./types";
 
@@ -6,6 +7,7 @@ export function LessonText({ title, body }: { title: string; body: LessonBody })
   return (
     <>
       <h1>{title}</h1>
+      {getLanguage() === "en" && <p className="soft language-note">This lesson is explained in Vietnamese. The examples and questions are in English.</p>}
       <p lang="vi">{body.intro}</p>
       <div className="cards">
         {body.cards.map(({ word, note, examples }) => (

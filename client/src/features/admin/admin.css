@@ -65,7 +65,7 @@
 .filters label { flex: 0 1 340px; }
 .filters label:has(select) { flex-basis: 180px; }
 
-.table { overflow-x: auto; margin-block: 16px 20px; padding-block: 10px; }
+.table { position: relative; overflow-x: auto; margin-block: 16px 20px; padding-block: 10px; }
 .admin table { width: 100%; border-collapse: collapse; }
 .admin th { text-align: left; font-weight: 500; color: var(--soft); padding: 8px 16px 8px 0; }
 .admin td { vertical-align: top; padding: 12px 16px 12px 0; border-top: 1px solid #f3d5de; }
@@ -252,3 +252,24 @@
 .lesson-questions audio, .lesson-questions img { display: block; width: min(100%, 420px); margin-top: 10px; }
 .lesson-questions form { max-width: 760px; margin-top: 14px; }
 .message-text { margin-block: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.figures .aside { font: inherit; font-size: 15px; }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--soft); white-space: nowrap; }
+.status::before { content: ""; width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
+.status.is-active { color: var(--good); }
+.status.is-active::before { background: currentColor; }
+.sent-title { margin-top: 32px; }
+.notice-form { display: grid; gap: 16px; max-width: 640px; }
+.notice-form label { margin: 0; }
+.notice-form button { justify-self: start; }
+.notice-form fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.notice-form legend { margin-bottom: 8px; padding: 0; font-weight: 500; }
+.notice-form fieldset label, .people li label { display: flex; align-items: center; gap: 10px; font-weight: 400; cursor: pointer; }
+.notice-form :is([type="radio"], [type="checkbox"]) { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--rose); }
+.people ul { max-height: 260px; margin: 0 0 10px; padding: 0; overflow-y: auto; border: 1px solid #f3d5de; border-radius: 10px; list-style: none; }
+.people ul:empty { display: none; }
+.people li label { padding: 9px 14px; }
+.people li label:hover { background: var(--petal); }
+.people li + li { border-top: 1px solid #f3d5de; }
+
+@media (min-width: 1280px) { .admin td .actions { flex-wrap: nowrap; } }
+.admin .email { overflow-wrap: anywhere; }

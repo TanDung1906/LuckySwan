@@ -22,7 +22,9 @@ export function AdminLayout() {
             <NavLink to="/admin/to-check">To check</NavLink>
             <NavLink to="/admin/questions">Questions</NavLink>
             <NavLink to="/admin/lessons">Lessons</NavLink>
+            <NavLink to="/admin/words">Words</NavLink>
             <NavLink to="/admin/users">Users</NavLink>
+            <NavLink to="/admin/notices">Notices</NavLink>
             <NavLink to="/admin/messages">Messages</NavLink>
             <NavLink to="/admin/logs">Logs</NavLink>
           </nav>

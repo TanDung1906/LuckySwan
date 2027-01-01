@@ -32,7 +32,7 @@ export function Login() {
     if (status === 200) {
       notify(t("Welcome back!"));
       navigate("/");
-    } else if (data?.blocked) setServerErrors({ form: t("This account is blocked. Ask the admin for help.") });
+    } else if (data?.blocked) setServerErrors({ form: t("This account is inactive. Write to us on the Contact page.") });
     else if (status === 403 && data) navigate("/verify", { state: toVerifyState(values.email, data, remember) });
     else if (status === 429 && data?.wait) setServerErrors({ form: t("Too many wrong tries. Wait {n} min, or set a new password.", { n: Math.ceil(data.wait / 60) }) });
     else if (status === 401) setServerErrors({ form: t("The email or password is wrong.") });

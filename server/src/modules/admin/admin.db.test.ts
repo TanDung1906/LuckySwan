@@ -69,8 +69,8 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
 
   test("every admin address refuses visitors and learners", async () => {
     const learner = await signedIn("learner");
-    const reads = ["to-check", "overview", "logs", "users", "papers", "job", `tests/${testId}`, "questions", `questions/${questionIds[0]}`, `questions/${questionIds[0]}/scans/0`, `questions/${questionIds[0]}/key`, `questions/${questionIds[0]}/suggestion`, `questions/${questionIds[0]}/audio`, `questions/${questionIds[0]}/picture`];
-    const writes = ["publish-ready", "line", `users/${learner.id}/make-admin`, "books", "books/1/continue", "books/1/stop", "books/1/remove", `tests/${testId}/read`, `tests/${testId}/stop`, `tests/${testId}/publish`, `tests/${testId}/take-back`, `questions/${questionIds[0]}`, `questions/${questionIds[0]}/picture`];
+    const reads = ["to-check", "overview", "logs", "users", "papers", "job", "notices", "words", `tests/${testId}`, "questions", `questions/${questionIds[0]}`, `questions/${questionIds[0]}/scans/0`, `questions/${questionIds[0]}/key`, `questions/${questionIds[0]}/suggestion`, `questions/${questionIds[0]}/audio`, `questions/${questionIds[0]}/picture`];
+    const writes = ["notices", "notices/1/remove", "words/1/hide", "publish-ready", "line", `users/${learner.id}/make-admin`, "books", "books/1/continue", "books/1/stop", "books/1/remove", `tests/${testId}/read`, `tests/${testId}/stop`, `tests/${testId}/publish`, `tests/${testId}/take-back`, `questions/${questionIds[0]}`, `questions/${questionIds[0]}/picture`];
     for (const [path, body] of [...reads.map((path) => [path, undefined] as const), ...writes.map((path) => [path, {}] as const)]) {
       assert.equal((await send(`admin/${path}`, "", body)).status, 401, path);
       assert.equal((await send(`admin/${path}`, learner.cookie, body)).status, 403, path);
@@ -87,6 +87,66 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
     assert.equal((await db.query("SELECT role FROM users WHERE id = $1", [user.id])).rows[0].role, "user");
     assert.equal((await send(`admin/users/${user.id}/unblock`, admin.cookie, {})).status, 204);
     assert.equal((await login()).status, 200);
+  });
+
+  test("an inactive user cannot set a new password, also not with a code from before", async () => {
+    const user = await signedIn("noreset");
+    const email = `noreset.${run}@admin.test`;
+    await db.query("INSERT INTO email_codes (user_id, code_hash, expires_at) VALUES ($1, $2, now() + interval '3 minutes')", [user.id, await hashPassword("123456")]);
+    await send(`admin/users/${user.id}/block`, admin.cookie, {});
+    assert.deepEqual(await send("auth/forgot-password", "", { email }), { status: 403, data: { blocked: true } });
+    assert.equal((await send("auth/reset-password", "", { email, code: "123456", password: "new password" })).status, 400);
+  });
+
+  test("two admins who switch each other off at once leave one admin", async () => {
+    const [one, two] = [await signedIn("boss1", "admin"), await signedIn("boss2", "admin")];
+    for (let round = 0; round < 5; round++) {
+      await db.query("UPDATE users SET role = 'admin' WHERE id = ANY($1)", [[one.id, two.id]]);
+      const replies = await Promise.all([send(`admin/users/${two.id}/remove-admin`, one.cookie, {}), send(`admin/users/${one.id}/remove-admin`, two.cookie, {})]);
+      assert.deepEqual(replies.map((reply) => reply.status).sort(), [204, 403]);
+    }
+  });
+
+  test("users can be listed by active and inactive", async () => {
+    const user = await signedIn("status");
+    const list = async (status: string) => (await send(`admin/users?search=status.${run}&status=${status}`, admin.cookie)).data.length;
+    assert.deepEqual([await list("active"), await list("inactive"), await list("constructor")], [1, 0, 1]);
+    await send(`admin/users/${user.id}/block`, admin.cookie, {});
+    assert.deepEqual([await list("active"), await list("inactive"), await list("")], [0, 1, 1]);
+  });
+
+  test("a notice reaches the chosen learners or everyone who is active, and can be taken back", async () => {
+    const [one, two, off] = [await signedIn("notice1"), await signedIn("notice2"), await signedIn("notice3")];
+    await send(`admin/users/${off.id}/block`, admin.cookie, {});
+    const bell = async (cookie: string) => (await send("notices", cookie)).data.notices.map((notice: { title: string }) => notice.title);
+    const notice = { title: "Hi", text: "Two\nlines" };
+    for (const wrong of [{ title: " " }, { title: "a".repeat(101) }, { text: "" }, { text: "a".repeat(1001) }, { to: [] }, { to: ["x"] }, { to: "some" }, { to: undefined }]) {
+      assert.equal((await send("admin/notices", admin.cookie, { ...notice, to: "all", ...wrong })).status, 400, JSON.stringify(wrong).slice(0, 40));
+    }
+    assert.equal((await send("admin/notices", one.cookie, { ...notice, to: "all" })).status, 403);
+    assert.equal((await send("admin/notices", admin.cookie, { ...notice, to: [off.id, admin.id] })).status, 409); // nobody can get it
+
+    assert.deepEqual(await send("admin/notices", admin.cookie, { ...notice, to: [one.id, one.id, off.id] }), { status: 201, data: { sent: 1 } });
+    assert.deepEqual([await bell(one.cookie), await bell(two.cookie)], [["Hi"], []]);
+    await send("admin/notices", admin.cookie, { ...notice, title: "All", to: "all" });
+    assert.deepEqual([await bell(one.cookie), await bell(two.cookie)], [["All", "Hi"], ["All"]]);
+
+    await send("notices/read", one.cookie, {});
+    const [all, chosen] = (await send("admin/notices", admin.cookie)).data;
+    assert.deepEqual([all.isForAll, all.read, chosen.sent, chosen.read, chosen.names], [true, 1, 1, 1, ["Test"]]);
+    for (const { id } of [all, chosen]) assert.equal((await send(`admin/notices/${id}/remove`, admin.cookie, {})).status, 204);
+    assert.equal((await send(`admin/notices/${all.id}/remove`, admin.cookie, {})).status, 404);
+    assert.deepEqual(await bell(one.cookie), []);
+  });
+
+  test("a word can be hidden and shown again", async () => {
+    const find = async () => (await send("admin/words", admin.cookie)).data.find((word: { isHidden: boolean; id: number }) => word.id === id);
+    const id = (await send("admin/words", admin.cookie)).data.find((word: { isHidden: boolean }) => !word.isHidden).id;
+    assert.equal((await send(`admin/words/${id}/hide`, admin.cookie, {})).status, 204);
+    assert.equal((await find()).isHidden, true);
+    assert.equal((await send(`admin/words/${id}/show`, admin.cookie, {})).status, 204);
+    assert.equal((await find()).isHidden, false);
+    assert.equal((await send("admin/words/0/hide", admin.cookie, {})).status, 404);
   });
 
   test("a role change works at once, and admins cannot change themselves", async () => {
@@ -360,7 +420,7 @@ describe("admin with a real database", { skip: !databaseUrl && "TEST_DATABASE_UR
     await send("auth/login", "", { email: `admin.${run}@admin.test`, password: "wrong password" });
     const { data } = await send(`admin/logs?search=${run}`, admin.cookie);
     const actions = data.logs.map((row: { action: string }) => row.action);
-    for (const action of ["Blocked a user", "Wrong password", "Signed in"]) assert.ok(actions.includes(action), action);
+    for (const action of ["Made an account inactive", "Wrong password", "Signed in"]) assert.ok(actions.includes(action), action);
     assert.ok(!JSON.stringify(data).includes("wrong password"));
     const older = await send(`admin/logs?search=${run}&before=${data.logs[0].id}`, admin.cookie);
     assert.equal(older.data.logs[0].id, data.logs[1].id);

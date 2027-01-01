@@ -38,7 +38,7 @@ export function Questions() {
                   <td><Link to={`/admin/papers/${row.testId}?question=${row.number}`}>{row.number}</Link>{row.toCheck && <span className="error"> to check</span>}</td>
                   <td>{row.prompt ?? <span className="soft">A blank in the text</span>}</td>
                   <td>{row.correct ?? <span className="error">None</span>}</td>
-                  <td>{row.title}, {row.part}</td>
+                  <td className="time">{row.title}<span className="soft line">{row.part}</span></td>
                 </tr>
               ))}
             </tbody>

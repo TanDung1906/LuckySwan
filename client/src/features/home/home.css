@@ -63,9 +63,9 @@
 .tasks { display: grid; gap: 4px; max-width: 300px; padding: 0; list-style: none; }
 .tasks li { display: flex; align-items: center; line-height: 1.35; }
 .tasks svg { flex: none; width: 34px; height: 32px; margin-right: 10px; }
-.week { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: -2px; padding: 0; list-style: none; font-size: 14px; text-align: center; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: -2px; padding: 0; list-style: none; font-size: 14px; text-align: center; }
 .week li { display: grid; justify-items: center; gap: 2px; }
-.week li > svg { width: 46px; height: 46px; border: 2px solid transparent; border-radius: 50%; }
+.week li > svg { width: min(46px, 100%); height: auto; aspect-ratio: 1; border: 2px solid transparent; border-radius: 50%; }
 .week li:nth-child(even):not([aria-current]) > .footprint { translate: 0 6px; }
 .week .footprint { padding: 6px; fill: rgb(255 255 255 / .35); stroke: #c98a64; stroke-width: 1.5; overflow: visible; }
 .week .studied .footprint { fill: var(--rose); stroke: var(--rose); }

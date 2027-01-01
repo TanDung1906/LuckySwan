@@ -142,6 +142,12 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
 .chat-button:is(:hover, :focus-visible) .hand { rotate: 95deg; } /* it wakes up and waves */
 .chat-button:is(:hover, :focus-visible) .lids { opacity: 0; }
 #root:has(.chat-button) .notices { bottom: 126px; }
+@media (max-width: 1340px) {
+  /* No free place beside the text here, so the duckling sits at the end of the page, in the corner the footer keeps free. */
+  .app { position: relative; }
+  .app > .chat-button { position: absolute; right: 14px; bottom: 12px; width: 72px; height: 75px; }
+  #root:has(.chat-button) .notices { bottom: 18px; }
+}
 .not-ready { padding-block: 72px; }
 .not-ready .button { margin-top: 28px; }
 
@@ -212,8 +218,6 @@ button .cygnet { width: 44px; margin: -14px 10px -12px 0; vertical-align: middle
   .app-header nav a { flex: none; }
   .footer-top { grid-template-columns: 1fr 1fr; }
   .footer-about { grid-column: 1 / -1; }
-  .app > .chat-button { right: 14px; bottom: 12px; width: 72px; height: 75px; }
-  #root:has(.chat-button) .notices { bottom: 98px; }
 }
 
 /* A name that stays in English, and what it means. */
